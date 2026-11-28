@@ -55,9 +55,10 @@ is edited concurrently.
 
 ## 1. What is justified here
 
-The manuscript marks, beside each claim, how it was established: `P` when
-the statement is proved and machine-checked in Lean, `N` when it is
-verified numerically with the name of the test that checks it. The mark is a small, immutable
+The manuscript marks, beside each claim, on which pair of artefact and
+check it rests: `P` when a declaration of the project's Lean module is
+checked by that module's kernel under a pinned toolchain, `N` when a
+numerical test checks the number, named by the test that performs the check. The mark is a small, immutable
 bracket in its own colour (`\witness{P}`, `\witness{N}`,
 `\witness[ids]{X}`), or a right-aligned line of its own when the claim
 carries several witnesses — the same macro, `\witness[ids]{X}`, written
@@ -98,10 +99,10 @@ read from external sources — that omission has three concrete consequences:
    reading the bibliography as the provenance of the statement, not as its
    verification. The mark separates the two planes: the citation sits
    beside the claim in its own form (`[N]~\cite{key}` for a value read off
-   a source, `[P] in~\cite{key}` for a result proved in one), and the mark
+   a source, `[P] in~\cite{key}` for a statement whose formal artefact is carried by the cited work), and the mark
    carries the internal witness, by identifier.
 
-2. **The referent is not unique.** When a claim rests on several proofs of
+2. **The referent is not unique.** When a claim rests on several declarations of
    the repository's Lean file and on several tests of the suite, citing
    "the proof" in the singular forces a choice of one and the hiding of
    the others, or the writing of an enumeration in prose that breaks the
@@ -329,10 +330,10 @@ prose and the apparatus would begin to read as noise.
 
 ## 5. What it is and what it is not
 
-**It is not a peer-review class.** The mark `P` says that a proof is
-formalised and machine-checked in the project's file; `N` says that a
-number is recomputed in the suite and checked against a declared
-tolerance. Neither says that a third party has read the paper, nor that
+**It is not a peer-review class.** The mark `P` records a declaration of the
+project's Lean file, checked by its kernel under the pinned toolchain; `N`
+records a test of the suite, its invocation, and the tolerance and
+conditions the test declares. Neither says that a third party has read the paper, nor that
 the proof has been reviewed by a human, nor that the result is published.
 Confusing machine verification with peer review would be the gravest error
 this device could induce, and that is why the gloss at the first mark
@@ -348,28 +349,20 @@ before anything else, so a mark bracket never prints a reference number.
 A bracket that said "it is cited" would be redundant with the citation
 that is already there.
 
-**The witness serves the manuscript's own claim.** The statement a mark
-attaches to is a mathematical statement whose origin is the manuscript
-itself: the manuscript as a whole makes claims, and each claim is one
-claim. The machine-verified proof behind a mark stands as a *witness* —
-it tries to replicate exactly what is in the paper and, in replicating
-it, sustains that claim. The direction does not reverse: the proof is in
-the manuscript, not the manuscript in the proof. A mark therefore never
-originates a statement and never upgrades one; it points at the evidence
-that sustains a claim the text already made, and where the two disagree
-§6.0 reads the text first.
-
 **One claim, one mark.** There are no two adjacent marks, nor a mark and a
 `\cite` saying the same thing, nor marks in figure captions (rule 8 of
 §6.5). The gloss is exempt from the mandatory-witness
 rule because it defines, it does not assert.
 
-**`P*` is internal.** The class exists and works in the preamble (dispatch
+**`P*` is internal.** The symbol
+exists and works in the preamble (dispatch
 `\@namedef{markcol@P*}`, ochre colour) to mark between compilations a
 statement written but not yet verified against the corpus —
 the star's one denotation (§6.6) —; the printed text never invokes it,
 the gloss does not mention it and the prose does not speak of it. It is a
-work tool, not a class of the published alphabet.
+work tool, not a class of the published alphabet. Its denotation is a
+state of the work, not a kind of evidence: a `P*` printed in a released
+text is a defect of that text (§6.6), not a third class.
 
 **`L` and `R` were eliminated, and why.** Both carried information the
 paper already gave:
@@ -407,7 +400,10 @@ leave undecided.
 **The manuscript is king.** A mark never overrides what the text states:
 where the text and a mark disagree, the text is read first and the mark is
 corrected to it. A mark is a pointer to evidence, never a verdict — it
-tells a reader where the check lives, not that the claim is true. A count
+tells a reader where the check lives, not that the claim is true. The
+pointer is exact: a mark names a pair (artefact, check) by an id that
+resolves in the repository at the stated revision; §6.2 fixes the pair.
+A count
 in a document is a measurement with a date, not an argument.
 
 ### 6.1 The set and its syntax
@@ -440,22 +436,58 @@ tool, not a class of the printed alphabet.
 
 ### 6.2 What each mark asserts
 
-- **`P`** — an artefact of the named formalization, checked by that
-  formalization's own machine. The correspondence between that artefact
-  and the statement of the paper is a human reading of both, and is not
-  asserted by the mark.
+**The pair, and what a mark denotes.** A *witness* for a sentence S is a pair
+(A, c): an artefact A — a file, a declaration, a script, a test — and a check
+procedure c for A, a predicate on executions whose arguments are A and a
+declared environment E = (pinned toolchain or interpreter, tolerances,
+invocation, revision). The pair carries an id ι. A mark written beside S
+denotes ι and records that the pair exists and that c(A) returned *pass*
+under E. It records nothing else: the proposition the mark carries is about A,
+and the truth of S is not among its terms.
+
+For the formal class, A is a formalization S_f = (φ, π) and c is elaboration
+followed by the kernel check under a pinned toolchain T. What returns *pass*
+is π : φ, i.e. φ is derivable in the rules of T: a finite derivation
+certificate of a formal sentence, relative to the axioms the module declares
+and indexed by T. What no execution decides is the relation between φ and S.
+That relation is an interpretation declared by the paper — the formal
+statement is printed beside the mark, and the identification S_f ↦ S is a
+reading of both texts. `P` therefore denotes a certificate of φ together with
+a declared reading; the second conjunct is not machine-checked.
+
+**How the pair comes to be.** A statement of the manuscript is first written
+in prose, as the hypothesis the argument is to test; its formal statement is
+a second encoding of the same sentence. Writing it and running the derivation
+tests the hypotheses the prose made without stating them: an obligation the
+elaboration cannot close names an assumption the prose left implicit, and the
+two encodings are revised together until they agree clause by clause. The
+correspondence between them is then a reading of both — not a machine-checked
+fact — and for a statement whose content is finite the reading is short
+enough to be checked by hand against the sentence printed beside the
+artefact, which is why the fidelity of the encoding is highest there.
+Neither encoding is authoritative by default: the object of the paper is the
+mathematical statement, the artefact is evidence about it, and a
+disagreement between them may be a defect of either. The diagnostic value of
+keeping both is that a derivation that fails can be localised — to an
+ambiguous prose clause, to a wrong formalisation, to a wrong correspondence,
+or to the derivation itself.
+
+- **`P`** — a declaration of the named Lean module, elaborated and checked by
+  that module's kernel under the pinned toolchain: a finite derivation
+  certificate of a formal sentence S_f. The correspondence S_f ↦ S between
+  that sentence and the statement of the paper is an interpretation declared
+  by the paper, and is not asserted by the mark.
 - **`N`** — an executable numerical test with a stated tolerance and
-  condition. The test is evidence; it is not a proof.
+  condition, run under a declared environment. What the test returns is a
+  verdict on the value it computes; it is not a derivation of the statement
+  and not a proof.
 - **A mark** is never an alias for *proved*, and no mark carries a degree
   of confidence, a provenance grade or a citation.
-- **A mark is never a verb, and never a synonym of *proven*.** The tags
-  are not conjugated — a sentence never turns `N` or `P` into a verb —
-  and they are not read as interchangeable with *proved*. The phrase
-  "proven in Lean" is banned: it makes the verification the source of a
-  statement whose origin is the manuscript (§5), mixing cause and
-  effect. Where such a use appears, it is replaced by literal prose
-  that states the position: a witness of a claim the paper already
-  makes.
+
+The word *proved* is predicated of the sentence; a mark is predicated of the
+pair. Naming a class *proved* would move the certificate across the reading
+that the paper declares and the machine does not check, and would leave `P`
+and `P*` indistinguishable.
 
 ### 6.3 Placement is prose, never semantics
 
@@ -523,7 +555,7 @@ ids inside the brackets** — `P[name1, name2]`, `N[test_x]`. The ids never
 precede the tag either, so a test witnessed in prose appears as
 `\witness{N} (\testref{test_x})`, never as `(\testref{test_x}) \witness{N}`.
 External sources stay outside the tag: the claim keeps its `\cite` next to
-it, in the standard form `[P] in~\cite{key}` for a result proved in a
+it, in the standard form `[P] in~\cite{key}` for a statement whose formal artefact is carried by the
 source and `[N]~\cite{key}` for a value quoted from one. Two bracket
 groups in a row (`[P] in [12]`) are then the tag's own bracket plus the
 citation's, each printed by its own macro — and a tag alone never carries
@@ -534,9 +566,12 @@ They were the artefact of the previous convention: a name printed in tt
 brackets of its own, standing next to the tag of the same claim (`P[…]`
 beside `N[test_x]`), which is the duplication this standard replaced. Every
 internal name now lives **inside** the tag — `\witness[name1, name2]{P}` — or
-inside a `\witness{}` block, and an external name (a theorem of a sibling
-repository) is never printed at all: the claim keeps its citation,
-`in~\cite{key}`.
+inside a `\witness{}` block; an external name (a declaration of a sibling
+repository) is printed in the same tag and set beside the citation of the work that
+carries it — `\witness[name]{P}~in~\cite{key}`, printing `P[name] in [12]`,
+or the citation preceding the mark in the same clause when the sentence
+quotes the theorem it names — the citation identifies the module, not an
+unwritten convention.
 
 #### The writing rules
 
@@ -553,7 +588,8 @@ repository) is never printed at all: the claim keeps its citation,
    errors on anything else.
 3. **A bare tag needs a witness in its sentence.** If the sentence has
    none, add the most honest one (the `\testref{}` of the test that checks
-   the number, the Lean declaration that proves it — written inside the
+   the number, the Lean declaration
+that carries it — written inside the
    tag, so the tag is bare no longer — or an `\eqref`/`\ref`); never
    invent a citation.
 4. **Every `\witness{N}` carries a `\testref{}`** when a test verifies it —
@@ -562,8 +598,8 @@ repository) is never printed at all: the claim keeps its citation,
    of that same sentence, after the tag. The set of cited tests is pinned
    by the census test of the repository, so a new witness is added there
    too, after checking the test really recomputes the number next to it.
-5. **`\witness{P}` without a bracket** means proved here, with no theorem
-   name quoted at that point; the name, when it is quoted, goes into the
+5. **`\witness{P}` without a bracket** records a formal artefact of this
+   note's module, with no declaration name quoted at that point; the name, when it is quoted, goes into the
    tag itself (`\witness[name]{P}`) or, when the claim carries two ids or
    more and closes its sentence, into a `\witness{}` block — the criterion
    of §6.10 (four gates and two labelled heuristics) decides which of the
@@ -578,21 +614,17 @@ repository) is never printed at all: the claim keeps its citation,
    functional in the preamble — the dispatch `\@namedef{markcol@P*}` and
    the ochre `tierPs` colour — so `\witness{P*}` renders `[P*]` exactly like
    any other class, and it is there for intermediate commits between
-   builds (an agent without Lean, in draft) that need to tag a claim as
+   builds (an agent without Lean, in draft) that need to record a claim as
    written but not yet verified against the corpus — the star's one
    denotation (§6.6), which lives only in intermediate layers, the
    release gate being zero stars. The printed text never invokes it: the
    body marks those claims `P`, the gloss does not mention it and the
    prose no longer speaks of it.
-8. **No status tags in captions.** A caption already names the test that
+8. **No marks in
+captions.** A caption already names the test that
    generates the figure (`\testref{…}` of that test, and the test of the
-   claim itself), which carries the status; a `\witness` inside
-   `\caption{…}` is removed, not kept. Tags belong to the body.
-9. **A script filename is provenance, not witness.** A tag with an id
-   never carries a filename: the id routes the reader to the test, and
-   the deposit is the repository's own snapshot, where a search finds
-   that id. An appendix route stays only where the table lists the
-   deposit.
+   claim itself), which is where the pointer to the check is; a `\witness` inside
+   `\caption{…}` is removed, not kept. Marks belong to the body.
 
 ### 6.6 The star
 
@@ -644,7 +676,8 @@ requires a new measurement.
    argument may equal an id of `citation.csl.json` or contain a `\cite`
    token; it runs with the suite and reports `file:line`.
 2. **Zero stars** at release (§6.6).
-3. **No `Tier` column** in a ledger table; a table carries no tier label.
+3. **No column of classes** in a ledger table (the retired header is
+   `Tier`); a table carries no `P`, `N` or `P*` label.
 4. **Render** — tag before ids, `P`/`N` only, colour redundant with the
    letter.
 
@@ -663,7 +696,8 @@ admitted. Until a gate is passed, the alphabet does not grow.
   that states it. An environment asserts belief-status, so it is never
   assigned for tidiness and never attributes a position the source did
   not take; ambiguous sites stay prose.
-- **No new tier labels in ledger tables.** Redesigning what the tables
+- **No new class
+labels in ledger tables.** Redesigning what the tables
   carry is a change candidate, noted here and decided elsewhere.
 - **The decorations `°` and `†` are held**: not adopted while their use
   stays marginal, and nothing in this contract certifies them.
