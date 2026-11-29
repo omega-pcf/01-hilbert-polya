@@ -534,11 +534,13 @@ that does not is a work item, not an exception.
 
 ### 6.5 Grammar of the tag argument
 
-The optional argument of a tag holds **internal ids only** — a
-`\testref{…}` or the raw names of the repository's own declarations,
+The optional argument of a tag holds **ids only** — a `\testref{…}` or the
+raw names of declarations, the repository's own or a sibling repository's,
 several of them separated by `,` — and a citation key is never written
-inside a tag; an external source stays an adjacent `\cite`, printed beside
-the mark, never fused into it.
+inside a tag; the source itself stays an adjacent `\cite`, printed beside
+the mark, never fused into it. What the tag may hold is the external
+*name*, printed there and never wrapped in `\code`; what it may never hold
+is the *key*.
 
 The macro does not enforce this by the shape of its argument. A
 character-shape test (`\_`, `,` or `\testref` present, otherwise an error)
@@ -551,8 +553,8 @@ underscore, every other token passes through unchanged, and the only error
 the macro raises at run time is a literal `\cite` token inside the
 argument, which is never an id.
 
-The rule that the bracket holds no external source is enforced where the
-key set exists: a test reads every `\witness[…]` argument of the
+The rule that the bracket holds no external citation key is enforced where
+the key set exists: a test reads every `\witness[…]` argument of the
 argument of the manuscript, splits it on the commas that sit outside
 `\testref{…}`, and fails when a part equals the id of a record of
 `citation.csl.json` or contains a `\cite` token, reporting `file:line` and
@@ -569,9 +571,12 @@ The render of a legal tag is always the same shape: **the tag first, its
 ids inside the brackets** — `P[name1, name2]`, `N[test_x]`. The ids never
 precede the tag either, so a test witnessed in prose appears as
 `\witness{N} (\testref{test_x})`, never as `(\testref{test_x}) \witness{N}`.
-External sources stay outside the tag: the claim keeps its `\cite` next to
+The citation stays outside the tag — only the external name, when the
+sentence quotes it, prints inside: the claim keeps its `\cite` next to
 it, in the standard form `[P] in~\cite{key}` for a statement whose formal artefact is carried by the
-source and `[N]~\cite{key}` for a value quoted from one. Two bracket
+source and `[N]~\cite{key}` for a value quoted from one; with that name
+the tag carries it and the render is
+`P[name] in [12]`. Two bracket
 groups in a row (`[P] in [12]`) are then the tag's own bracket plus the
 citation's, each printed by its own macro — and a tag alone never carries
 a number.
@@ -583,24 +588,30 @@ beside `N[test_x]`), which is the duplication this standard replaced. Every
 internal name now lives **inside** the tag — `\witness[name1, name2]{P}` — or
 inside a `\witness{}` block; an external name (a declaration of a sibling
 repository) is printed in the same tag and set beside the citation of the work that
-carries it — `\witness[name]{P}~in~\cite{key}`, printing `P[name] in [12]`,
-or the citation preceding the mark in the same clause when the sentence
-quotes the theorem it names — the citation identifies the module, not an
-unwritten convention.
+carries it — **`\witness[name]{P}~in~\cite{key}`**, printing `P[name] in [12]` —
+or beside the citation preceding the mark in the same clause when the sentence
+quotes the theorem it names; the citation identifies the module, not an
+unwritten convention. In that form the external name is printed **in the
+tag** and never wrapped in `\code` (`\code` is for a code mention, S2,
+never for a witness).
 
 #### The writing rules
 
 1. **One claim, one tag.** No two tags are ever adjacent — `\witness{P}
    \witness{N}` is a bug, not a summary.
-2. **An external source is the citation, not a tag — and never the key of
-   one.** The source of a claim is its `\cite`, set immediately after the
-   claim it supports: no tag says "this is cited", because the bracket of
-   the citation already says it, and in numeric style a repeat carries its
-   number like any other reference. What a tag carries is an *internal*
-   witness, by identifier: a Lean name inside its brackets,
-   `\witness{}` or `\testref{}`. `\witness[key]{X}` does not exist — the
-   optional argument of `\witness` holds internal ids only and the preamble
-   errors on anything else.
+2. **An external source is the citation plus the name printed in the tag —
+   never the key of one.** The source of a claim is its `\cite`, set
+   immediately after the claim it supports: no tag says "this is cited",
+   because the bracket of the citation already says it, and in numeric
+   style a repeat carries its number like any other reference. What a tag
+   carries is a witness, by name: a Lean name inside its brackets — the
+   repository's own, or an external declaration set beside its citation,
+   `\witness[name]{P}~in~\cite{key}` — together with `\witness{}` and
+   `\testref{}`. Two things are forbidden: the *key*, `\witness[key]{X}`,
+   which does not exist — the optional argument holds no citation key and
+   the preamble errors on a `\cite` token — and an external name printed
+   without its citation: no `\code` ever wraps a witness name, and a tag
+   that carries an external name always has its `\cite` beside it.
 3. **A bare tag needs a witness in its sentence.** If the sentence has
    none, add the most honest one (the `\testref{}` of the test that checks
    the number, the Lean declaration
