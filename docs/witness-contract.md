@@ -349,6 +349,15 @@ before anything else, so a mark bracket never prints a reference number.
 A bracket that said "it is cited" would be redundant with the citation
 that is already there.
 
+**The witness serves the manuscript's own claim.** Its origin is the
+manuscript itself: the manuscript makes claims, each claim is one claim,
+and the machine-checked proof stands as a *witness* replicating exactly
+what the paper states and, in replicating it, sustains it. The direction
+does not reverse: the proof is in the manuscript, not the manuscript in
+the proof. A mark therefore never originates a statement and never
+upgrades one; it points at the evidence that sustains a claim the text
+already made, and where the two disagree §6.0 reads the text first.
+
 **One claim, one mark.** There are no two adjacent marks, nor a mark and a
 `\cite` saying the same thing, nor marks in figure captions (rule 8 of
 §6.5). The gloss is exempt from the mandatory-witness
@@ -483,6 +492,12 @@ or to the derivation itself.
   and not a proof.
 - **A mark** is never an alias for *proved*, and no mark carries a degree
   of confidence, a provenance grade or a citation.
+- **A mark is never a verb, and never a synonym of *proven*.** No
+  conjugation — a sentence never turns `P` or `N` into a verb —, no swap
+  for *proved*, and the phrase "proven in Lean" is banned: verification
+  presented as the source of a statement whose origin is the manuscript
+  (§5) inverts cause and effect, and the remedy is literal prose that
+  states the position — a witness of a claim the paper already makes.
 
 The word *proved* is predicated of the sentence; a mark is predicated of the
 pair. Naming a class *proved* would move the certificate across the reading
@@ -625,6 +640,12 @@ captions.** A caption already names the test that
    generates the figure (`\testref{…}` of that test, and the test of the
    claim itself), which is where the pointer to the check is; a `\witness` inside
    `\caption{…}` is removed, not kept. Marks belong to the body.
+
+9. **A script filename is provenance, not witness.** A tag with an id
+   never carries a filename: the id routes the reader to the test, and
+   the deposit is the repository's own snapshot, where a search finds
+   that id. An appendix route stays only where the table declares the
+   deposit.
 
 ### 6.6 The star
 
