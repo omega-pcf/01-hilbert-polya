@@ -191,9 +191,10 @@ practice consolidated in software engineering and interface design:
 
 - **Semantic typing:** names say what they are. An identifier
   `test_…` needs no gloss; the reader who looks for the check finds it.
-  The bracket of the witness inherits that discipline: it admits only
-  internal identifiers, never bibliography keys or printed numbers, so its
-  content is always a searchable name.
+  The bracket of the witness inherits that discipline: it admits internal
+  ids and the external names of sibling repositories — the name, never the
+  key — so its content is always a searchable name and never a printed
+  number.
 - **Colour as a *UX* marker, redundant with the label:** in serious
   interfaces colour speeds up reading, but the label still carries the
   meaning; colour is never the only path. Applied to the manuscript: blue
