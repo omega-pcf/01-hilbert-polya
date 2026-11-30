@@ -342,10 +342,14 @@ lives in this documentation, not in that gloss.
 
 **It does not replace the citation.** The external source is and remains
 the `\cite`, in its own form beside the claim: `[N]~\cite{key}` and
-`[P] in~\cite{key}`. The optional argument of `\witness` admits **only**
-internal identifiers — a `\testref` or the raw name of a declaration of
-the repository's Lean file — and the preamble raises a `\PackageError`
-before anything else, so a mark bracket never prints a reference number.
+`[P] in~\cite{key}`. The optional argument of `\witness` admits **the
+repository's internal identifiers or the external names of sibling
+repositories** — a `\testref` or the raw name of a declaration, the
+repository's own or a sibling's; an external name prints in the tag,
+beside its `\cite`, and is never wrapped in `\code` (§6.5, D11.1). The
+preamble raises a `\PackageError` on a citation key — a `\cite` token
+inside the argument — and never on an external name, so a mark bracket
+never prints a reference number.
 A bracket that said "it is cited" would be redundant with the citation
 that is already there.
 
@@ -524,7 +528,7 @@ before editing:
 | Class | Route |
 |---|---|
 | **S1** witness id | stays inside the mark — `\witness[ids]{X}`, `\testref{…}` — written raw, never beside the tag |
-| **S2** code mention | `\code` |
+| **S2** code mention | `\code`; a **witness name is not a code mention** and is never wrapped in `\code` (§6.5, D11.1) |
 | **S3** decorated name (`*`, `°`, `†`) | `*` under §6.6; `°` and `†` under §6.9 |
 | **S4** `Lean:` accounting line | no canonical form yet: the sites stay where they are and are not migrated in bulk |
 | **S5** unclassifiable | recorded as an open site in the generated census, never guessed |
