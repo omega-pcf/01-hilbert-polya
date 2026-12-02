@@ -81,7 +81,7 @@ fails the build otherwise.
 2. Append one CSL JSON object to `citation.csl.json`, keeping the array
    order stable (existing ids first, new entries appended).
 3. Fields that apply to the type — omit, never null-pad:
-   - `type`: `book`, `article-journal`, `posted-content` (preprint), …
+   - `type`: `book`, `article-journal`, `article` (a preprint or working paper posted to a repository: `container-title` `arXiv` or `Zenodo`, the status in `note`; `posted-content` is Crossref's vocabulary, not a CSL type), …
    - `author`: array of `{"given": "...", "family": "..."}` objects.
    - `container-title`, `volume`, `issue`, `page`, `publisher`, `DOI`, `URL`.
    - `issued`: `{"date-parts": [[year]]}` — the PUBLICATION year, not the
@@ -136,7 +136,7 @@ fails the build otherwise.
 
 - URL duplication with DOI in the rendered bibliography: **suppressed** via
   the `\AtEveryBibitem` hook (see §5); stored metadata keeps both. Applied
-  identically to all five repositories.
+  identically across the repositories of the family.
 - Reference ordering: **alphabetical** (`sorting=nyt`) per AMS convention;
   rendered author names: **initials** (`giveninits=true`).
 

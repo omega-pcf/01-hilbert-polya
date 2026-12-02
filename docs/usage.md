@@ -39,9 +39,10 @@ by hand with the reason recorded, never rewritten by the task.
 
 ## Shared files
 
-Most of the build pipeline is shared by **byte, not by copy**: the five
+Most of the build pipeline is shared by **byte, not by copy**: the
 repositories of the family (`01-hilbert-polya`, `02-odd-zeta`,
-`03-crystalline-worldsheet`, `04-mersenne-cr`, `05-kk-golden-throat`) carry the
+`03-crystalline-worldsheet`, `04-mersenne-cr`, `05-kk-golden-throat`,
+`06-law-instrument`) carry the
 same `scripts/tasks/*.ts`, `scripts/types*`, `scripts/schemas/*`,
 `scripts/utils/git.ts`, `tsconfig.json`, `.latexmkrc` and the toolchain pins.
 What must stay identical is pinned in
@@ -58,8 +59,8 @@ file is a **family** file: changing it in one repository only fails the gate.
 A deliberate change is ported to every repository, `pnpm run manifest`
 refreshes the manifest in each one, and the refreshed manifest is committed
 together with the change; a file that legitimately stops being shared moves to
-the manifest's `excluded` table with its reason, again in all five
-repositories, so the manifest itself stays byte-identical family-wide.
+the manifest's `excluded` table with its reason, again across
+the repositories of the family, so the manifest itself stays byte-identical family-wide.
 
 The `excluded` table is part of the contract, not a footnote: `package.json`
 and `CITATION.cff` are per-repository identity roots (asserted by `parity`),
