@@ -4,7 +4,7 @@ title: "The Hilbert–Pólya Operator and the Primitive Structure of the Complex
   Plane: Between 𝔽₁, String Theory, and Ancient Geometry"
 type: software
 version: 2.6.0
-date-released: 2026-11-29
+date-released: 2026-12-02
 authors:
   - family-names: González García
     given-names: Jorge Armando
@@ -214,7 +214,8 @@ references:
     url: https://arxiv.org/abs/2211.01899
     date-published: 2022-01-01
     year: 2022
-    type: generic
+    journal: arXiv
+    type: article
   - abstract: We introduce a Hamiltonian to address the Hilbert–Pólya conjecture.
       The eigenfunctions of the introduced Hamiltonian, subject to the Dirichlet
       boundary conditions on the positive half-line, vanish at the origin by the
@@ -499,7 +500,7 @@ references:
     date-published: 1940-01-01
     year: 1940
     notes: "In: Collected Papers, Vol. I, pp. 244–255."
-    type: generic
+    type: personal-communication
   - authors:
       - family-names: Weil
         given-names: André
@@ -1093,7 +1094,8 @@ references:
     url: https://arxiv.org/abs/0909.0069
     date-published: 2009-01-01
     year: 2009
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Weil
         given-names: A.
@@ -1271,7 +1273,7 @@ references:
     year: 1996
     publisher:
       name: American Institute of Physics
-    type: generic
+    type: book
   - authors:
       - family-names: Baez
         given-names: John C.
@@ -1535,7 +1537,8 @@ references:
     url: https://arxiv.org/abs/math/0304444
     date-published: 2003-01-01
     year: 2003
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Katz
         given-names: Nicholas M.
@@ -1687,7 +1690,8 @@ references:
     url: https://arxiv.org/abs/2509.13016
     date-published: 2025-01-01
     year: 2025
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Hart
         given-names: Vaughan
@@ -1725,7 +1729,7 @@ references:
     year: 2000
     publisher:
       name: MacTutor History of Mathematics Archive. University of St Andrews
-    type: generic
+    type: website
   - abstract: We develop a formalism for computing sums over random surfaces which
       arise in all problems containing gauge invariance (like QCD,
       three-dimensional Ising model etc.). These sums are reduced to the exactly
@@ -1809,7 +1813,8 @@ references:
     url: https://arxiv.org/abs/0809.2926
     date-published: 2009-01-01
     year: 2009
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Buium
         given-names: Alexandru
@@ -1960,7 +1965,8 @@ references:
     url: https://arxiv.org/abs/0809.1564
     date-published: 2009-01-01
     year: 2009
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Lorscheid
         given-names: Oliver
@@ -1988,7 +1994,8 @@ references:
     url: https://arxiv.org/abs/1509.00797
     date-published: 2015-01-01
     year: 2015
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Riemann
         given-names: B.
@@ -2349,7 +2356,8 @@ references:
     url: https://arxiv.org/abs/1209.5352
     date-published: 2018-01-01
     year: 2018
-    type: generic
+    journal: arXiv
+    type: article
   - authors:
       - family-names: Görtz
         given-names: Ulrich
@@ -2408,7 +2416,7 @@ references:
     year: 2015
     publisher:
       name: American Institute of Mathematics
-    type: generic
+    type: website
   - authors:
       - family-names: González García
         given-names: Jorge Armando
@@ -2429,7 +2437,7 @@ references:
     url: https://doi.org/10.5281/zenodo.19492791
     date-published: 2026-01-01
     year: 2026
-    journal: Preprint
+    journal: Zenodo
     notes: Companion paper to <i>The Hilbert–Pólya Operator and the Primitive
       Structure of the Complex Plane</i>
     type: article
@@ -2463,5 +2471,5 @@ references:
     date-published: 1982-01-03
     year: 1982
     notes: Correspondence regarding the origin of the Hilbert-Pólya conjecture
-    type: generic
+    type: personal-communication
 doi: 10.5281/zenodo.17619486

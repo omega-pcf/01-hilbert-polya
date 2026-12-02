@@ -208,7 +208,7 @@
         "family": "Yakaboylu"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "yakaboylu22",
     "citation-key": "yakaboylu22",
     "issued": {
@@ -219,7 +219,8 @@
       ]
     },
     "title": "Formally Self-Adjoint Hamiltonian for the Hilbert–Pólya Conjecture",
-    "URL": "https://arxiv.org/abs/2211.01899"
+    "URL": "https://arxiv.org/abs/2211.01899",
+    "container-title": "arXiv"
   },
   {
     "container-title": "Journal of Physics A: Mathematical and Theoretical",
@@ -579,7 +580,7 @@
       }
     ],
     "container-title": "arXiv preprint arXiv:0906.3146 [math.NT]",
-    "type": "article-journal",
+    "type": "article",
     "id": "borger09",
     "citation-key": "borger09",
     "issued": {
@@ -599,7 +600,7 @@
         "family": "Weil"
       }
     ],
-    "type": "document",
+    "type": "personal_communication",
     "id": "weil_letter40",
     "citation-key": "weil_letter40",
     "issued": {
@@ -1464,7 +1465,7 @@
         "family": "Lorscheid"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "lopezpena09mapping",
     "citation-key": "lopezpena09mapping",
     "issued": {
@@ -1475,7 +1476,8 @@
       ]
     },
     "title": "Mapping F₁-land: An overview of geometries over the field with one element",
-    "URL": "https://arxiv.org/abs/0909.0069"
+    "URL": "https://arxiv.org/abs/0909.0069",
+    "container-title": "arXiv"
   },
   {
     "author": [
@@ -1683,7 +1685,7 @@
         "family": "Finkelstein"
       }
     ],
-    "type": "document",
+    "type": "book",
     "id": "adler1996quaternionic",
     "citation-key": "adler1996quaternionic",
     "issued": {
@@ -2032,7 +2034,7 @@
         "family": "Soulé"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "soule03",
     "citation-key": "soule03",
     "issued": {
@@ -2043,7 +2045,8 @@
       ]
     },
     "title": "Les variétés sur le corps à un élément",
-    "URL": "https://arxiv.org/abs/math/0304444"
+    "URL": "https://arxiv.org/abs/math/0304444",
+    "container-title": "arXiv"
   },
   {
     "author": [
@@ -2248,7 +2251,7 @@
         "family": "Milne"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "milne2025arithmeticduality",
     "citation-key": "milne2025arithmeticduality",
     "issued": {
@@ -2259,7 +2262,8 @@
       ]
     },
     "title": "Arithmetic Duality",
-    "URL": "https://arxiv.org/abs/2509.13016"
+    "URL": "https://arxiv.org/abs/2509.13016",
+    "container-title": "arXiv"
   },
   {
     "author": [
@@ -2318,7 +2322,7 @@
         "family": "Robertson"
       }
     ],
-    "type": "document",
+    "type": "webpage",
     "id": "mactutor_argand",
     "citation-key": "mactutor_argand",
     "issued": {
@@ -2426,7 +2430,7 @@
         "family": "Consani"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "connes08",
     "citation-key": "connes08",
     "issued": {
@@ -2437,7 +2441,8 @@
       ]
     },
     "title": "On the notion of geometry over 𝔽₁",
-    "URL": "https://arxiv.org/abs/0809.2926"
+    "URL": "https://arxiv.org/abs/0809.2926",
+    "container-title": "arXiv"
   },
   {
     "author": [
@@ -2653,7 +2658,7 @@
         "family": "Manin"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "manin09",
     "citation-key": "manin09",
     "issued": {
@@ -2664,7 +2669,8 @@
       ]
     },
     "title": "Cyclotomy and analytic geometry over 𝔽₁",
-    "URL": "https://arxiv.org/abs/0809.1564"
+    "URL": "https://arxiv.org/abs/0809.1564",
+    "container-title": "arXiv"
   },
   {
     "container-title": "Forum of Mathematics, Sigma",
@@ -2697,7 +2703,7 @@
         "family": "Milne"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "milne15",
     "citation-key": "milne15",
     "issued": {
@@ -2708,7 +2714,8 @@
       ]
     },
     "title": "The Riemann Hypothesis over Finite Fields: From Weil to the Present Day",
-    "URL": "https://arxiv.org/abs/1509.00797"
+    "URL": "https://arxiv.org/abs/1509.00797",
+    "container-title": "arXiv"
   },
   {
     "container-title": "Journal für die reine und angewandte Mathematik",
@@ -3227,7 +3234,7 @@
         "family": "Lafforgue"
       }
     ],
-    "type": "document",
+    "type": "article",
     "id": "vlafforgue18",
     "citation-key": "vlafforgue18",
     "issued": {
@@ -3238,7 +3245,8 @@
       ]
     },
     "title": "Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale",
-    "URL": "https://arxiv.org/abs/1209.5352"
+    "URL": "https://arxiv.org/abs/1209.5352",
+    "container-title": "arXiv"
   },
   {
     "container-title": "Jahresbericht der Deutschen Mathematiker-Vereinigung",
@@ -3319,7 +3327,7 @@
         "family": "Conrey"
       }
     ],
-    "type": "document",
+    "type": "webpage",
     "id": "conrey15",
     "citation-key": "conrey15",
     "issued": {
@@ -3334,7 +3342,7 @@
     "URL": "https://aimath.org/~kaur/publicystuff/conrey-rh.pdf"
   },
   {
-    "container-title": "Preprint",
+    "container-title": "Zenodo",
     "author": [
       {
         "given": "Jorge Armando",
@@ -3354,7 +3362,7 @@
       }
     ],
     "DOI": "10.5281/zenodo.19492791",
-    "type": "article-journal",
+    "type": "article",
     "id": "gonzalez26",
     "citation-key": "gonzalez26",
     "issued": {
@@ -3402,7 +3410,7 @@
         "family": "Pólya"
       }
     ],
-    "type": "document",
+    "type": "personal_communication",
     "id": "polya1982letter",
     "citation-key": "polya1982letter",
     "issued": {
