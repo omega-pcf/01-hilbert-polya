@@ -8,6 +8,7 @@ import '@citation-js/plugin-csl';
 import '@citation-js/plugin-cff';
 import '@citation-js/plugin-bibtex';
 import '@citation-js/plugin-zenodo';
+import { CslSchemaValidator, formatFinding } from './csl-validate.js';
 import type { CslItem } from '@citestyle/types';
 import type {
   CitationFileFormat,
@@ -25,6 +26,7 @@ const PATHS = {
   BIB: 'src/bibliography.bib',
   CFF_SCHEMA: 'scripts/schemas/cff-schema.json',
   ZENODO_SCHEMA: 'scripts/schemas/zenodo-schema.json',
+  CSL_SCHEMA: 'scripts/schemas/csl-data.json',
   BUILD: 'build'
 };
 
@@ -55,8 +57,29 @@ class ValidationEngine {
   private ajv = new Ajv({ allErrors: true, strict: false });
   private validators: Map<string, ValidateFunction> = new Map();
 
+  private csl = new CslSchemaValidator(PATHS.CSL_SCHEMA);
+
   constructor() {
     (addFormats as any)(this.ajv);
+  }
+
+  /**
+   * Validates the CSL input against the vendored v1.0.2 schema.
+   *
+   * `enum` / `additionalProperties` failures throw (a foreign type or field
+   * is the defect this gate exists for); the rest are reported as warnings
+   * because citation-js will still consume the item.
+   */
+  public validateCsl(data: unknown): void {
+    const report = this.csl.check(data);
+    for (const warning of report.warnings) {
+      console.warn(`  ! citation.csl.json ${formatFinding(warning)}`);
+    }
+    if (report.errors.length > 0) {
+      const details = report.errors.map(formatFinding).join('\n    ');
+      throw new Error(`[citation.csl.json] CSL schema validation failed:\n    ${details}`);
+    }
+    console.log(`  ✓ citation.csl.json validated (${report.items} items).`);
   }
 
   public validate(data: unknown, schemaPath: string, label: string): void {
@@ -120,7 +143,9 @@ export class MetadataPipeline {
 
   private loadCsl(): CslItem[] {
     if (!existsSync(PATHS.CSL)) throw new Error(`Missing source: ${PATHS.CSL}`);
-    return JSON.parse(readFileSync(PATHS.CSL, 'utf8'));
+    const items: CslItem[] = JSON.parse(readFileSync(PATHS.CSL, 'utf8'));
+    this.validator.validateCsl(items);
+    return items;
   }
 
   private sanitizeCsl(items: CslItem[]): CslItem[] {

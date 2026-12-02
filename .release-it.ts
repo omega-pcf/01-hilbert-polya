@@ -25,6 +25,9 @@ export default {
       // SPEC-004 §2 guardrail (a): a suffixed package.json.version must fail
       // the release before anything is written.
       `node --input-type=commonjs -e "const v=JSON.parse(require('fs').readFileSync('package.json','utf8')).version;if(!/^\\d+\\.\\d+\\.\\d+$/.test(v)){console.error('before:init: package.json.version must be a clean X.Y.Z, got '+v);process.exit(1)}"`,
+      // The CSL input is the bibliography's source of truth: a release must
+      // not be cut from a citation.csl.json the schema rejects.
+      'pnpm run csl:check',
     ],
     'after:bump': [
       'pnpm run generate:figures',
