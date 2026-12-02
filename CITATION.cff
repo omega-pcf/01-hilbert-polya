@@ -2349,15 +2349,20 @@ references:
   - authors:
       - family-names: Lafforgue
         given-names: Vincent
+    doi: 10.1090/jams/897
     identifiers:
-      - type: url
-        value: https://arxiv.org/abs/1209.5352
+      - type: doi
+        value: 10.1090/jams/897
     title: Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale
-    url: https://arxiv.org/abs/1209.5352
     date-published: 2018-01-01
     year: 2018
-    journal: arXiv
+    issue: "3"
+    journal: Journal of the American Mathematical Society
+    notes: arXiv:1209.5352
+    start: "719"
+    end: "891"
     type: article
+    volume: "31"
   - authors:
       - family-names: Görtz
         given-names: Ulrich

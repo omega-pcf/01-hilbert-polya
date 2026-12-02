@@ -117,7 +117,7 @@
     "Kontsevich, Maxim; Zagier, Don (2001). Periods. Mathematics unlimited—2001 and beyond., 771–808.",
     "Korobov, Nikolai Mikhailovich (1958). Estimates of trigonometric sums and their applications. Uspekhi Matematicheskikh Nauk. 13(4), 185–192.",
     "Lafforgue, Laurent (2002). Chtoucas de Drinfeld et correspondance de Langlands. Inventiones mathematicae. 147(1), 1–241. https://doi.org/10.1007/s002220100174",
-    "Lafforgue, Vincent (2018). Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale. arXiv. https://arxiv.org/abs/1209.5352",
+    "Lafforgue, Vincent (2018). Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale. Journal of the American Mathematical Society. 31(3), 719–891. https://doi.org/10.1090/jams/897",
     "Langlands, Robert P. (2015). Letter to André Weil. Emil Artin and Beyond: Class Field Theory and L-functions., 165–173.",
     "Lawvere, F. William (1969). Diagonal arguments and cartesian closed categories. Category Theory, Homology Theory and their Applications II., 134–145. https://doi.org/10.1007/BFb0080769",
     "Lehman, R Sherman (1970). On the Distribution of Zeros of the Riemann Zeta-Function. Proceedings of the London Mathematical Society. 3(2), 303–320.",
@@ -464,6 +464,11 @@
     },
     {
       "identifier": "10.1007/s002220100174",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1090/jams/897",
       "relation": "cites",
       "resource_type": "publication-article"
     },
