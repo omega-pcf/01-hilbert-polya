@@ -3228,15 +3228,15 @@
     "volume": "147"
   },
   {
+    "id": "vlafforgue18",
+    "type": "article-journal",
+    "title": "Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale",
     "author": [
       {
         "given": "Vincent",
         "family": "Lafforgue"
       }
     ],
-    "type": "article",
-    "id": "vlafforgue18",
-    "citation-key": "vlafforgue18",
     "issued": {
       "date-parts": [
         [
@@ -3244,9 +3244,14 @@
         ]
       ]
     },
-    "title": "Chtoucas pour les groupes réductifs et paramétrisation de Langlands globale",
-    "URL": "https://arxiv.org/abs/1209.5352",
-    "container-title": "arXiv"
+    "container-title": "Journal of the American Mathematical Society",
+    "container-title-short": "J. Amer. Math. Soc.",
+    "volume": "31",
+    "issue": "3",
+    "page": "719-891",
+    "DOI": "10.1090/jams/897",
+    "note": "arXiv:1209.5352",
+    "citation-key": "vlafforgue18"
   },
   {
     "container-title": "Jahresbericht der Deutschen Mathematiker-Vereinigung",
