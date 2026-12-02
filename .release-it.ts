@@ -29,7 +29,16 @@ export default {
       // not be cut from a citation.csl.json the schema rejects.
       'pnpm run csl:check',
     ],
+    // The version is already bumped here, so the preprint note written by
+    // `preprint-notes` carries the version being released — the same number
+    // the tag will name, `CITATION.cff` will record and page 1 will print.
+    // (In `before:init` package.json still holds the outgoing version, so the
+    // note would state the previous release; that is why this runs after the
+    // bump and before the render.)  The schema gate runs again on the edited
+    // input: the note must not be able to smuggle in an invalid record.
     'after:bump': [
+      'pnpm run preprint-notes',
+      'pnpm run csl:check',
       'pnpm run generate:figures',
       'pnpm exec tsx scripts/build.ts ${version}',
     ],

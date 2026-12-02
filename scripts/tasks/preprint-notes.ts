@@ -1,0 +1,162 @@
+#!/usr/bin/env tsx
+/**
+ * The preprint version printed in the self-citation note of `citation.csl.json`.
+ *
+ * The paper is cited by its siblings while it is still a preprint, and a
+ * citation of "the preprint" that does not name the version read is a claim
+ * with no referent: the record at `concept-DOI` moves with every deposit.  So
+ * the note carries `Preprint, version X`, and X is the version of record —
+ * `package.json.version`, the same number the paper prints on page 1 and the
+ * tag carries.  Nothing here is typed twice: the note follows the release.
+ *
+ * WHICH RECORD GETS THE NOTE.  Only the entry that *is* this repository's own
+ * paper: the one whose `DOI` equals `package.json`'s `metadata.doi` (the
+ * concept DOI) and whose key is in SELF_CITATION_KEYS.  A sibling's record
+ * (`CW6`, `F1`, `HP26`, …) is a citation of another paper at another version,
+ * and stamping this repository's number on it would be a fabricated version —
+ * exactly the defect this file exists to prevent.  Those entries keep the
+ * note they carry.
+ *
+ * Idempotent by construction: the desired note is a pure function of (note
+ * minus any trailing version clause, version), so f(f(x)) = f(x) and a second
+ * run writes nothing.  Deterministic: no Date, no network, no locale; the
+ * array is re-serialised with JSON.stringify(…, null, 2) + "\n", which
+ * reproduces the committed bytes exactly when nothing changed.
+ *
+ * Modes:
+ *   (default)  rewrite the notes that carry a stale version
+ *   --check    write nothing; exit 1 when the file is out of sync
+ *
+ * Usage: tsx scripts/tasks/preprint-notes.ts [--check] [<dir>]
+ *        (<dir> holds citation.csl.json and package.json; default ".")
+ */
+import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
+
+/**
+ * The family's Zenodo self-citations.  A record outside this list is never
+ * touched, even when its DOI collides: the list is the licence to edit.
+ */
+export const SELF_CITATION_KEYS = [
+  'gonzalez26',
+  'gonzalez25hp',
+  'gonzalez26oddzeta',
+  'gonzalez26cw',
+  'gonzalez26mersenne',
+  'gonzalez26ds',
+  'gonzalez26granularity',
+  'CW6',
+  'F1',
+  'HP26',
+] as const;
+
+const CLEAN_VERSION = /^\d+\.\d+\.\d+$/;
+
+/** `Preprint, version 1.2.3`, optionally closing a sentence. */
+const VERSION_CLAUSE = /(?:^|\s)Preprint, version \d+\.\d+\.\d+\.?\s*$/;
+
+interface CslItem {
+  id?: string;
+  'citation-key'?: string;
+  DOI?: string;
+  note?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * `note` carrying the clause for `version`, with the rest of the note intact.
+ *
+ * The clause is appended, never prepended, so a note that already explains
+ * itself (`Concept DOI; this-version 10.5281/…`) keeps its sentence order and
+ * the version reads as the closing statement.  An empty note is the clause
+ * alone.
+ */
+export function withVersion(note: string | undefined, version: string): string {
+  const clause = `Preprint, version ${version}`;
+  const prose = (note ?? '').replace(VERSION_CLAUSE, '').trim();
+  if (!prose) return clause;
+  // Close the sentence the note was already in: a period unless it has one.
+  return `${prose}${/[.!?]$/.test(prose) ? ' ' : '. '}${clause}`;
+}
+
+interface Plan {
+  changed: number;
+  total: number;
+  skipped: string[];
+}
+
+function main(argv: string[]): number {
+  const check = argv.includes('--check');
+  const root = argv.find((arg) => !arg.startsWith('--')) ?? '.';
+  const cslPath = join(root, 'citation.csl.json');
+  const pkgPath = join(root, 'package.json');
+
+  if (!existsSync(cslPath) || !existsSync(pkgPath)) {
+    console.error(`[preprint-notes] missing ${cslPath} or ${pkgPath}`);
+    return 1;
+  }
+
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+    version?: string;
+    metadata?: { doi?: string };
+  };
+  const version = pkg.version;
+  if (typeof version !== 'string' || !CLEAN_VERSION.test(version)) {
+    console.error(`[preprint-notes] package.json version must be a clean X.Y.Z, got ${String(version)}`);
+    return 1;
+  }
+  const ownDoi = pkg.metadata?.doi;
+
+  const source = readFileSync(cslPath, 'utf8');
+  const items = JSON.parse(source) as CslItem[];
+  const plan: Plan = { changed: 0, total: 0, skipped: [] };
+
+  for (const item of items) {
+    const key = item.id ?? item['citation-key'];
+    if (!key || !(SELF_CITATION_KEYS as readonly string[]).includes(key)) continue;
+    plan.total += 1;
+
+    // Only this repository's own record may carry this repository's version.
+    if (!ownDoi || item.DOI !== ownDoi) {
+      plan.skipped.push(key);
+      continue;
+    }
+
+    const note = withVersion(item.note, version);
+    if (item.note !== note) {
+      item.note = note;
+      plan.changed += 1;
+    }
+  }
+
+  const rendered = `${JSON.stringify(items, null, 2)}\n`;
+  const stale = rendered !== source;
+
+  if (check) {
+    if (stale) {
+      console.error(
+        `[preprint-notes] ${cslPath} is out of sync with package.json's version ${version}. ` +
+          `Run \`pnpm run preprint-notes\`.`
+      );
+      return 1;
+    }
+    console.log(`[preprint-notes] ${cslPath}: up to date (version ${version}).`);
+    return 0;
+  }
+
+  if (stale) {
+    writeFileSync(cslPath, rendered);
+    console.log(
+      `  ✓ ${cslPath} notes set to "Preprint, version ${version}" (${plan.changed} record(s); ` +
+        `${plan.skipped.length} sibling record(s) left untouched).`
+    );
+  } else {
+    console.log(`  ✓ ${cslPath} notes already state version ${version}.`);
+  }
+  return 0;
+}
+
+const invokedDirectly = process.argv[1] !== undefined && process.argv[1].endsWith('preprint-notes.ts');
+if (invokedDirectly) {
+  process.exitCode = main(process.argv.slice(2));
+}

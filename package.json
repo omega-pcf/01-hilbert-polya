@@ -22,6 +22,8 @@
     "counts": "pnpm exec tsx scripts/tasks/counts.ts",
     "counts:check": "pnpm exec tsx scripts/tasks/counts.ts --check",
     "csl:check": "pnpm exec tsx scripts/tasks/csl-validate.ts --strict",
+    "preprint-notes": "pnpm exec tsx scripts/tasks/preprint-notes.ts",
+    "preprint-notes:check": "pnpm exec tsx scripts/tasks/preprint-notes.ts --check",
     "witness:inventory": "pnpm exec tsx scripts/tasks/witness-inventory.ts",
     "inventory:check": "pnpm exec tsx scripts/tasks/witness-inventory.ts --check",
     "manifest": "pnpm exec tsx scripts/tasks/manifest.ts",
