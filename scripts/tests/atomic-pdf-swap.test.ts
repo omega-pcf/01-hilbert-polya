@@ -29,6 +29,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'crypto';
+import { spawnSync } from 'child_process';
 import {
   existsSync,
   mkdirSync,
@@ -39,10 +40,10 @@ import {
   writeFileSync,
 } from 'fs';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { basename, join } from 'path';
 import { compilePDF, spawnLatexmk } from '../tasks/compile.js';
 import type { SpawnFn } from '../tasks/compile.js';
-import { cleanBuildIntermediates, cleanupOldVersions } from '../tasks/cleanup.js';
+import { cleanBuildDir, cleanBuildIntermediates, cleanupOldVersions, resetGeneratedFiles } from '../tasks/cleanup.js';
 import type { ReleaseConfig } from '../types.js';
 
 const VERSION = '1.0.0';
@@ -285,4 +286,52 @@ test('a PATH that lost docker falls back to the absolute locations without waiti
   assert.deepEqual(seen, ['docker', '/usr/bin/docker'], 'PATH first, then the absolute location');
   assert.equal(result.status, 0, 'the fallback attempt is the successful one');
   assert.equal(result.error, undefined);
+});
+
+test('build:cleanup leaves only the current versioned PDF behind', () => {
+  withFixture(dir => {
+    const build = join(dir, 'build');
+    writeFileSync(join(build, 'document-v0.4.0.pdf'), makePdf('previous release'));
+    writeFileSync(join(build, 'document-v0.6.0.pdf'), makePdf('failed bump'));
+    writeFileSync(join(build, 'main.aux'), 'stale');
+    writeFileSync(join(build, 'main.log'), 'stale');
+    mkdirSync(join(build, 'src'));
+    writeFileSync(join(build, 'src', 'chapter.aux'), 'stale');
+    const before = readFileSync(join(dir, OUTPUT_PDF));
+
+    cleanBuildDir('build', VERSION);
+
+    assert.deepEqual(readdirSync(build), [basename(OUTPUT_PDF)], 'only the current artifact survives');
+    assert.deepEqual(readFileSync(join(dir, OUTPUT_PDF)), before, 'the kept PDF is untouched');
+    assert.ok(existsSync(join(dir, 'main.tex')), 'the source is out of scope');
+  });
+});
+
+test('resetGeneratedFiles resets only the named tracked files, never the repo', () => {
+  withFixture(dir => {
+    const git = (...args: string[]): ReturnType<typeof spawnSync> =>
+      spawnSync('git', ['-c', 'core.fileMode=false', '-c', 'user.email=t@t', '-c', 'user.name=t', ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+    assert.equal(git('init', '-q').status, 0);
+    writeFileSync(join(dir, 'generated.txt'), 'committed');
+    writeFileSync(join(dir, 'foreign.txt'), 'committed');
+    assert.equal(git('add', '.').status, 0);
+    assert.equal(git('commit', '-qm', 'fixture').status, 0);
+
+    // The residue of a failed release: the derived file modified, a foreign
+    // file modified, and an untracked file added.
+    writeFileSync(join(dir, 'generated.txt'), 'dirty');
+    writeFileSync(join(dir, 'foreign.txt'), 'dirty');
+    writeFileSync(join(dir, 'untracked.txt'), 'dirty');
+
+    const reset = resetGeneratedFiles(['generated.txt', 'untracked.txt'], dir);
+
+    assert.deepEqual(reset, ['generated.txt'], 'only the tracked, named file is reset');
+    assert.equal(readFileSync(join(dir, 'generated.txt'), 'utf8'), 'committed');
+    assert.equal(readFileSync(join(dir, 'foreign.txt'), 'utf8'), 'dirty', 'files outside the list are never touched');
+    assert.equal(readFileSync(join(dir, 'untracked.txt'), 'utf8'), 'dirty', 'an untracked file has no committed state');
+    assert.equal(String(git('status', '--porcelain').stdout).trimEnd(), ' M foreign.txt\n?? untracked.txt');
+  });
 });
