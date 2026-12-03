@@ -158,6 +158,25 @@ from these subjects at each release.
   the pipeline detail lives in [architecture.md](architecture.md), and the
   row-by-row chain (source → generator → derived file) in
   [architecture.md §Sources of truth](architecture.md#sources-of-truth).
+- **Two printed forms (SPEC-004, amended 2026-12-02).** The page-1 line
+  prints the *release* identifier `vX.Y.Z` on the release path and a
+  *development* identifier `vX.Y.Z-dev@<id>` (`…-dirty` while the render's
+  sources differ from HEAD) on every other build. The development identifier
+  derives from the source content, not from the commit: `<id>` is the leading
+  hex of the same SHA-256 digest of the enumerated sources that yields the
+  build epoch, so the same tree prints the same id before and after the
+  commit that records it, and `-dirty` compares the working-tree digest
+  against HEAD's (a change outside the render — a document, a script — never
+  marks it). `scripts/tests/dev-identifier.test.ts` pins the property
+  (`pnpm run test:build`). The string is display-only: it never enters
+  `package.json`, `CITATION.cff`, `.zenodo.json`, the changelog, any tag,
+  **nor `main.tex` in git** — `scripts/build.ts` injects it for the render and
+  restores the original bytes, so the committed token is always the clean
+  `vX.Y.Z` of `package.json`. `selfcitations:check` fails when the committed
+  token is not that clean form (a wrong base such as `v9.9.9`, or any
+  `-dev@<id>` suffix in git), so a committed tree stays green at rest.
+  `.release-it.ts` guards the release side with a `before:init` check that
+  `package.json.version` is a clean `X.Y.Z`.
 - **The paper prints it.** The page-1 footnote of the family is standardised
   as:
 
