@@ -50,6 +50,9 @@ export const SELF_CITATION_KEYS = [
   'HP26',
 ] as const;
 
+/** The conventional CSL export of a repository; absence of it is a skip. */
+export const DEFAULT_CSL = 'citation.csl.json';
+
 const CLEAN_VERSION = /^\d+\.\d+\.\d+$/;
 
 /** `Preprint, version 1.2.3`, optionally closing a sentence. */
@@ -87,12 +90,27 @@ interface Plan {
 
 function main(argv: string[]): number {
   const check = argv.includes('--check');
-  const root = argv.find((arg) => !arg.startsWith('--')) ?? '.';
-  const cslPath = join(root, 'citation.csl.json');
+  const explicitRoot = argv.find((arg) => !arg.startsWith('--'));
+  const root = explicitRoot ?? '.';
+  const cslPath = join(root, DEFAULT_CSL);
   const pkgPath = join(root, 'package.json');
 
-  if (!existsSync(cslPath) || !existsSync(pkgPath)) {
-    console.error(`[preprint-notes] missing ${cslPath} or ${pkgPath}`);
+  // A repository of the family may carry no CSL export at all — a paper not yet
+  // deposited has no `citation.csl.json` — and its absence is not a defect: the
+  // gate skips with a message so `validate` and the release hooks run unchanged
+  // there. An explicitly named directory stays an error when the file is
+  // missing, because there the caller asked for that very file.
+  if (!existsSync(cslPath)) {
+    if (explicitRoot === undefined) {
+      console.log(`[preprint-notes] no ${DEFAULT_CSL} in this repository — preprint notes skipped`);
+      return 0;
+    }
+    console.error(`[preprint-notes] missing source: ${cslPath}`);
+    return 1;
+  }
+
+  if (!existsSync(pkgPath)) {
+    console.error(`[preprint-notes] missing ${pkgPath}`);
     return 1;
   }
 
