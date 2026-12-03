@@ -1,6 +1,6 @@
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'fs';
-import { getCommitEpoch } from '../utils/git.js';
+import { getSourceEpoch } from '../utils/git.js';
 import type { ReleaseConfig } from '../types.js';
 
 /**
@@ -28,9 +28,12 @@ const DOCKER_TEX_ENV = [
   '-e TEXMFSYSVAR=/opt/texlive/texmf-var',
 ].join(' ');
 
-export function compilePDF(config: ReleaseConfig): void {
+export function compilePDF(
+  config: ReleaseConfig,
+  epoch: number = getSourceEpoch({ sourceTex: config.sourceTex })
+): void {
   const { sourceTex, outputPdf } = config;
-  const commitEpoch = getCommitEpoch();
+  const commitEpoch = epoch;
 
   console.log(`\n📄 Compiling PDF with SOURCE_DATE_EPOCH=${commitEpoch}...`);
   mkdirSync('build', { recursive: true });

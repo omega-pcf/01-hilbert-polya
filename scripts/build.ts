@@ -6,6 +6,7 @@ import { syncCounts } from './tasks/counts.js';
 import { cleanupOldVersions } from './tasks/cleanup.js';
 import { compilePDF } from './tasks/compile.js';
 import { generateChecksums } from './tasks/checksums.js';
+import { getSourceEpoch } from './utils/git.js';
 import type { ReleaseConfig } from './types.js';
 
 function createReleaseConfig(version: string): ReleaseConfig {
@@ -53,9 +54,15 @@ async function main(): Promise<void> {
     // here, never from `git checkout`, so a failing compile cannot leave a
     // suffixed token behind.
     const originalTex = readFileSync(config.sourceTex, 'utf8');
+    // The epoch is derived from the CONTENT of the sources (scripts/utils/git.ts),
+    // so committing the tree cannot move it.  It is computed from the COMMITTED
+    // main.tex bytes, before the development token is injected below: the
+    // injected token carries the short sha, and hashing it would put the HEAD
+    // back into the stamp.
+    const epoch = getSourceEpoch({ sourceTex: config.sourceTex, sourceTexBytes: originalTex });
     writeFileSync(config.sourceTex, injectDevVersion(originalTex, process.argv[2]));
     try {
-      compilePDF(config);
+      compilePDF(config, epoch);
     } finally {
       writeFileSync(config.sourceTex, originalTex);
     }
