@@ -118,11 +118,16 @@ test('a failed compile keeps the committed PDF byte-identical', () => {
     assert.throws(
       () =>
         compilePDF(config(), 0, {
-          runLatexmk: () => ({
-            status: 1,
-            stdout: '',
-            stderr: '! Undefined control sequence.\n',
-          }),
+          runLatexmk: () => {
+            // A real broken render leaves a truncated PDF behind; the failure
+            // path must remove it along with the staging file.
+            writeFileSync(join(dir, 'build', 'main.pdf'), '%PDF-1.4 partial');
+            return {
+              status: 1,
+              stdout: '',
+              stderr: '! Undefined control sequence.\n',
+            };
+          },
         }),
       /latexmk failed with exit code 1/
     );

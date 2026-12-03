@@ -9,6 +9,7 @@ import '@citation-js/plugin-cff';
 import '@citation-js/plugin-bibtex';
 import '@citation-js/plugin-zenodo';
 import { CslSchemaValidator, formatFinding } from './csl-validate.js';
+import { cleanBuildIntermediates } from './cleanup.js';
 import type { CslItem } from '@citestyle/types';
 import type {
   CitationFileFormat,
@@ -130,15 +131,18 @@ export class MetadataPipeline {
 
   private cleanup(): void {
     console.log('  Purging rebuildable artifacts...');
-    [PATHS.BUILD, PATHS.BIB, PATHS.ZENODO].forEach(path => {
+    // The generated bibliography and Zenodo metadata are rebuilt from
+    // citation.csl.json, so they are deleted whole.
+    [PATHS.BIB, PATHS.ZENODO].forEach(path => {
       if (existsSync(path)) {
         rmSync(path, { recursive: true, force: true });
         console.log(`    - Deleted ${path}`);
       }
     });
-    if (!existsSync(PATHS.BUILD)) {
-      mkdirSync(PATHS.BUILD, { recursive: true });
-    }
+    // `build/` loses its intermediates only: one of the versioned PDFs is a
+    // TRACKED artifact, and wiping the whole directory before the render is
+    // what used to leave the committed document missing after a failed build.
+    cleanBuildIntermediates(PATHS.BUILD);
   }
 
   private loadCsl(): CslItem[] {

@@ -124,54 +124,53 @@ export function compilePDF(
   if (result.stderr) process.stderr.write(result.stderr);
 
   const baseName = sourceTex.replace('.tex', '');
-
-  // Fail loudly: a non-zero latexmk exit must abort the build even if a
-  // stale PDF from a previous run is still on disk.
-  if (result.status !== 0) {
-    printLogTail(`build/${baseName}.log`);
-    throw new Error(
-      `latexmk failed with exit code ${result.status} - see log tail above.`
-    );
-  }
-  const bcfPath = `build/${baseName}.bcf`;
-  if (existsSync(bcfPath)) {
-    const bcfContent = readFileSync(bcfPath, 'utf8');
-    const versionMatch = bcfContent.match(/bltxversion="(\d+\.\d+)"/);
-    if (versionMatch && versionMatch[1] !== '3.20') {
-      throw new Error(
-        `Biber/biblatex version mismatch: bcf has bltxversion=${versionMatch[1]}, expected 3.20.`
-      );
-    }
-  }
-
-  // A biber abort (e.g. malformed bibliography data) can leave the build
-  // without entries; catch it instead of shipping a PDF with no references.
-  const bblPath = `build/${baseName}.bbl`;
-  if (existsSync(bcfPath)
-      && !(existsSync(bblPath) && readFileSync(bblPath, 'utf8').includes('\\entry'))) {
-    printLogTail(`build/${baseName}.log`);
-    throw new Error(
-      'biber produced no or an empty .bbl - the bibliography would be missing.'
-    );
-  }
-
   const sourcePdf = `build/${baseName}.pdf`;
-  if (!existsSync(sourcePdf)) {
-    printLogTail(`build/${baseName}.log`);
-    throw new Error(
-      `PDF compilation failed - ${sourcePdf} not found.\n` +
-      `Docker exit: ${result.status}`
-    );
-  }
-
   // Compile -> verify -> rename, never compile straight onto the final name.
   // `build/<document>.pdf.tmp` is written in the SAME directory as the final
   // artifact, so the last rename is atomic: the versioned name either holds the
-  // previous document or the complete new one, never a half-written file.  A
-  // failing build removes its temporaries and leaves the committed PDF as it
+  // previous document or the complete new one, never a half-written file.  Any
+  // failure path removes the temporaries and leaves the committed PDF as it
   // was (the old versioned PDFs are pruned only after a successful swap).
   const stagedPdf = `${outputPdf}.tmp`;
   try {
+    // Fail loudly: a non-zero latexmk exit must abort the build even if a
+    // stale PDF from a previous run is still on disk.
+    if (result.status !== 0) {
+      printLogTail(`build/${baseName}.log`);
+      throw new Error(
+        `latexmk failed with exit code ${result.status} - see log tail above.`
+      );
+    }
+    const bcfPath = `build/${baseName}.bcf`;
+    if (existsSync(bcfPath)) {
+      const bcfContent = readFileSync(bcfPath, 'utf8');
+      const versionMatch = bcfContent.match(/bltxversion="(\d+\.\d+)"/);
+      if (versionMatch && versionMatch[1] !== '3.20') {
+        throw new Error(
+          `Biber/biblatex version mismatch: bcf has bltxversion=${versionMatch[1]}, expected 3.20.`
+        );
+      }
+    }
+
+    // A biber abort (e.g. malformed bibliography data) can leave the build
+    // without entries; catch it instead of shipping a PDF with no references.
+    const bblPath = `build/${baseName}.bbl`;
+    if (existsSync(bcfPath)
+        && !(existsSync(bblPath) && readFileSync(bblPath, 'utf8').includes('\\entry'))) {
+      printLogTail(`build/${baseName}.log`);
+      throw new Error(
+        'biber produced no or an empty .bbl - the bibliography would be missing.'
+      );
+    }
+
+    if (!existsSync(sourcePdf)) {
+      printLogTail(`build/${baseName}.log`);
+      throw new Error(
+        `PDF compilation failed - ${sourcePdf} not found.\n` +
+        `Docker exit: ${result.status}`
+      );
+    }
+
     verifyPdf(sourcePdf);
     renameSync(sourcePdf, stagedPdf);
     verifyPdf(stagedPdf);
