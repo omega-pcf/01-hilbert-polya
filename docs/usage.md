@@ -18,6 +18,11 @@ versions only afterwards. A failed build therefore leaves the committed PDF
 byte-identical instead of deleting it; `scripts/tests/atomic-pdf-swap.test.ts`
 pins that property (`pnpm run test:build`).
 
+The date printed on page 1 derives from the content epoch, not the wall clock:
+the build writes `build/builddate.tex` from the same epoch that stamps the PDF,
+so the printed date and `/CreationDate` follow the source tree together
+(`scripts/tests/build-date.test.ts`).
+
 ## Counts
 
 The numbers the documentation states about the repository — the figure
@@ -189,10 +194,10 @@ from these subjects at each release.
 
   ```latex
   \renewcommand{\datename}{\textbf{Received:}}
-  \date{<Month D, YYYY>; \textbf{Last modified:} \today; \textbf{Version:} \texttt{vX.Y.Z}}
+  \date{<Month D, YYYY>; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{vX.Y.Z}}
   ```
 
-  which renders `Received: <Month D, YYYY>; Last modified: <today>; Version:
+  which renders `Received: <Month D, YYYY>; Last modified: <builddate>; Version:
   vX.Y.Z.` — with only the identifier in monospace: the labels stay
   `\textbf`, `Version: ` itself is not typed, and the token sits inside
   `\texttt{…}`. The first label lives in `\datename` because amsart prefixes
