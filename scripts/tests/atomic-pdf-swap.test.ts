@@ -1,0 +1,217 @@
+/**
+ * Property test for the ATOMIC PDF SWAP.
+ *
+ * The invariant: a versioned artifact (`build/document-vX.Y.Z.pdf`) is a
+ * TRACKED file, so a failed render must leave it byte-identical in the working
+ * tree — the build compiles into a temporary, verifies it, renames it over the
+ * final name atomically, and prunes the earlier versions only afterwards.
+ *
+ * The properties pinned here are:
+ *
+ *   (i)   a non-zero latexmk exit leaves the committed PDF byte-identical and
+ *         removes the temporaries (no half-written `*.tmp`, no `build/*.pdf`);
+ *   (ii)  a render that exits 0 but produces an empty or text-less PDF is a
+ *         FAILURE, with the same guarantees (exit status alone proves nothing);
+ *   (iii) a successful render publishes the new bytes and leaves no temporary
+ *         behind;
+ *   (iv)  the intermediate purge preserves the versioned PDFs, and the version
+ *         prune keeps only the artifact that was just published.
+ *
+ * Each case runs in a throwaway directory; the real `compilePDF` is driven
+ * through its injected latexmk runner, so the swap logic under test is the one
+ * the release build uses.
+ *
+ * Run: `pnpm run test:build` (node:test through tsx - no extra dependency).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'crypto';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { compilePDF } from '../tasks/compile.js';
+import { cleanBuildIntermediates, cleanupOldVersions } from '../tasks/cleanup.js';
+import type { ReleaseConfig } from '../types.js';
+
+const VERSION = '1.0.0';
+const OUTPUT_PDF = `build/document-v${VERSION}.pdf`;
+
+function config(): ReleaseConfig {
+  return {
+    version: VERSION,
+    buildDir: 'build',
+    sourceTex: 'main.tex',
+    outputPdf: OUTPUT_PDF,
+    checksumsFile: 'checksums.txt',
+  };
+}
+
+function sha256(bytes: Buffer): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** A minimal, valid single-page PDF carrying `text` (pdftotext reads it). */
+function makePdf(text: string): Buffer {
+  const content = `BT /F1 24 Tf 72 700 Td (${text}) Tj ET\n`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ' +
+      '/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${content.length} >>\nstream\n${content}endstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((object, index) => {
+    offsets.push(body.length);
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+
+  const xrefAt = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets) {
+    body += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  }
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\n`;
+  body += `startxref\n${xrefAt}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+}
+
+function withFixture(run: (dir: string) => void): void {
+  const dir = mkdtempSync(join(tmpdir(), 'pcf-pdf-swap-'));
+  const previousCwd = process.cwd();
+  const previousEpoch = process.env.SOURCE_DATE_EPOCH;
+  delete process.env.SOURCE_DATE_EPOCH;
+  try {
+    mkdirSync(join(dir, 'build'));
+    writeFileSync(join(dir, 'main.tex'), '\\documentclass{article}\n');
+    writeFileSync(join(dir, OUTPUT_PDF), makePdf('previous release'));
+    process.chdir(dir);
+    run(dir);
+  } finally {
+    process.chdir(previousCwd);
+    if (previousEpoch === undefined) delete process.env.SOURCE_DATE_EPOCH;
+    else process.env.SOURCE_DATE_EPOCH = previousEpoch;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function stagedFiles(dir: string): string[] {
+  return readdirSync(join(dir, 'build')).filter(name => name.endsWith('.tmp'));
+}
+
+test('a failed compile keeps the committed PDF byte-identical', () => {
+  withFixture(dir => {
+    const before = readFileSync(join(dir, OUTPUT_PDF));
+    const beforeHash = sha256(before);
+
+    assert.throws(
+      () =>
+        compilePDF(config(), 0, {
+          runLatexmk: () => ({
+            status: 1,
+            stdout: '',
+            stderr: '! Undefined control sequence.\n',
+          }),
+        }),
+      /latexmk failed with exit code 1/
+    );
+
+    const after = readFileSync(join(dir, OUTPUT_PDF));
+    assert.equal(sha256(after), beforeHash, 'the committed PDF must not change');
+    assert.deepEqual(after, before, 'the committed PDF must stay byte-identical');
+    assert.deepEqual(stagedFiles(dir), [], 'no staging file survives a failure');
+    assert.ok(!existsSync(join(dir, 'build', 'main.pdf')), 'no intermediate PDF survives');
+  });
+});
+
+test('exit 0 with an empty or text-less PDF is a failed build, not a swap', () => {
+  withFixture(dir => {
+    const beforeHash = sha256(readFileSync(join(dir, OUTPUT_PDF)));
+
+    // An empty file: latexmk "succeeded", the artifact is garbage.
+    assert.throws(
+      () =>
+        compilePDF(config(), 0, {
+          runLatexmk: () => {
+            writeFileSync(join(dir, 'build', 'main.pdf'), '');
+            return { status: 0, stdout: '', stderr: '' };
+          },
+        }),
+      /is empty/
+    );
+    assert.equal(sha256(readFileSync(join(dir, OUTPUT_PDF))), beforeHash);
+    assert.deepEqual(stagedFiles(dir), []);
+    assert.ok(!existsSync(join(dir, 'build', 'main.pdf')));
+
+    // A file that is not a readable PDF: pdftotext cannot extract text.
+    assert.throws(
+      () =>
+        compilePDF(config(), 0, {
+          runLatexmk: () => {
+            writeFileSync(join(dir, 'build', 'main.pdf'), '%PDF-1.4 truncated');
+            return { status: 0, stdout: '', stderr: '' };
+          },
+        }),
+      /pdftotext|no extractable text/
+    );
+    assert.equal(sha256(readFileSync(join(dir, OUTPUT_PDF))), beforeHash);
+    assert.deepEqual(stagedFiles(dir), []);
+    assert.ok(!existsSync(join(dir, 'build', 'main.pdf')));
+  });
+});
+
+test('a successful compile swaps the new PDF in and leaves no temporary', () => {
+  withFixture(dir => {
+    const previousHash = sha256(readFileSync(join(dir, OUTPUT_PDF)));
+    const fresh = makePdf('new release');
+
+    compilePDF(config(), 0, {
+      runLatexmk: () => {
+        writeFileSync(join(dir, 'build', 'main.pdf'), fresh);
+        return { status: 0, stdout: '', stderr: '' };
+      },
+    });
+
+    const published = readFileSync(join(dir, OUTPUT_PDF));
+    assert.notEqual(sha256(published), previousHash);
+    assert.deepEqual(published, fresh, 'the published bytes are the rendered bytes');
+    assert.deepEqual(stagedFiles(dir), [], 'the staging file is renamed away');
+    assert.ok(!existsSync(join(dir, 'build', 'main.pdf')));
+  });
+});
+
+test('the intermediate purge preserves versioned PDFs and the prune keeps the new one', () => {
+  withFixture(dir => {
+    const build = join(dir, 'build');
+    const previous = join(build, 'document-v0.9.0.pdf');
+    writeFileSync(previous, makePdf('0.9.0'));
+    writeFileSync(join(build, 'main.aux'), 'stale');
+    writeFileSync(join(build, 'main.pdf'), 'stale');
+    writeFileSync(join(dir, `${OUTPUT_PDF}.tmp`), 'stale');
+    mkdirSync(join(build, 'src'));
+    writeFileSync(join(build, 'src', 'chapter.aux'), 'stale');
+
+    cleanBuildIntermediates(build);
+    assert.ok(existsSync(previous), 'an existing versioned PDF is not an intermediate');
+    assert.ok(existsSync(join(dir, OUTPUT_PDF)), 'the committed PDF survives the purge');
+    assert.ok(!existsSync(join(build, 'main.aux')));
+    assert.ok(!existsSync(join(build, 'main.pdf')));
+    assert.ok(!existsSync(join(build, `${OUTPUT_PDF}.tmp`)));
+    assert.ok(!existsSync(join(build, 'src')));
+
+    cleanupOldVersions(build, `document-v${VERSION}.pdf`);
+    assert.ok(!existsSync(previous), 'the earlier version is pruned after the swap');
+    assert.ok(existsSync(join(dir, OUTPUT_PDF)), 'the published version is kept');
+  });
+});
