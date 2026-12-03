@@ -40,7 +40,7 @@ Order of operations (`scripts/build.ts`):
    `src/bibliography.bib` (BibLaTeX, keys renamed to the CSL `id`s), updates
    `CITATION.cff` and `.zenodo.json`.
 3. `compilePDF` — `latexmk -pdf` inside Docker (`kjarosh/latex:2024.4-full`),
-   `SOURCE_DATE_EPOCH` pinned to the last commit; biber runs automatically
+   `SOURCE_DATE_EPOCH` derived from the content of the sources; biber runs automatically
    through latexmk's `bcf → bbl` rule.
 4. `generateChecksums` — `checksums.txt`.
 
