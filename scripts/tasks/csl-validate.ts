@@ -24,6 +24,9 @@ import addFormats from 'ajv-formats';
 
 export const CSL_SCHEMA = 'scripts/schemas/csl-data.json';
 
+/** The conventional CSL export of a repository; absence of it is a skip. */
+export const DEFAULT_CSL = 'citation.csl.json';
+
 const FATAL_KEYWORDS = new Set(['enum', 'additionalProperties']);
 
 /** Non-CSL keys seen in exports, with the CSL field that says the same thing. */
@@ -154,9 +157,18 @@ export class CslSchemaValidator {
 
 function main(argv: string[]): number {
   const strict = argv.includes('--strict');
-  const file = argv.find((arg) => !arg.startsWith('--')) ?? 'citation.csl.json';
+  const file = argv.find((arg) => !arg.startsWith('--')) ?? DEFAULT_CSL;
 
+  // A repository of the family may carry no CSL export at all — a paper not yet
+  // deposited has no `citation.csl.json` — and its absence is not a defect: the
+  // gate skips with a message so `validate` and the release hooks (`before:init`
+  // and `after:bump`) run unchanged there. An explicitly named path stays an
+  // error when missing, because there the caller asked for that very file.
   if (!existsSync(file)) {
+    if (file === DEFAULT_CSL) {
+      console.log(`[csl] no ${DEFAULT_CSL} in this repository — CSL validation skipped`);
+      return 0;
+    }
     console.error(`[csl] missing source: ${file}`);
     return 1;
   }
