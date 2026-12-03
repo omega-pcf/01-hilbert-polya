@@ -86,7 +86,11 @@ fails the build otherwise.
    - `container-title`, `volume`, `issue`, `page`, `publisher`, `DOI`, `URL`.
    - `issued`: `{"date-parts": [[year]]}` — the PUBLICATION year, not the
      preprint year (the most common defect; arXiv year ≠ journal year).
-   - `note`: series names (GTM 42, …) or scholarly remarks only.
+   - `note`: series names (GTM 42, …) or scholarly remarks only. A
+     self-citation of one of our own preprints carries the bare status —
+     `Preprint`, or `Preprint, version X` when a concrete version is the one
+     read — and nothing else: how the work relates to a sibling paper belongs
+     in the prose, never in the printed `note`.
 4. `\cite{the-new-id}` in the text (or `\nocite` it deliberately).
 5. `pnpm run build` and check the rendered entry in the PDF.
 
