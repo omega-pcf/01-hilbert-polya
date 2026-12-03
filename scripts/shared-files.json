@@ -30,6 +30,7 @@
     "scripts/tests/atomic-pdf-swap.test.ts": "f95f2ab6f67ee5b08390a028d94491eeb954a2f39ab5826012bdec6863e0cabb",
     "scripts/tests/build-date.test.ts": "1ec8f70772dacf5124e1629ca5500b8bb6caba73a62566612e8ded0386d17683",
     "scripts/tests/dev-identifier.test.ts": "607d0fb8fc280c9cd14ca58c42c392366aa08f30d0f92878fe2623b4868d6733",
+    "scripts/tests/keywords-parity.test.ts": "9bbc8a5c97f85cc40d9aa6018b1ac9a22ee953fd55387c31d624b92ccd723aed",
     "scripts/types.ts": "e7fc5ee14bb47d5c6ece4134c03a367f4996196852ebf5caee012506b6156249",
     "scripts/types/global.d.ts": "4db2b226aabceeaeb8044153383732af681c086fca3199b2246b9babde324c39",
     "scripts/utils/builddate.ts": "8d38c5ca13efc5e694b551351fe39167ae78c1ee7fdfc376080e4af929927eea",
