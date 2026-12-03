@@ -33,6 +33,8 @@ export interface LatexmkResult {
   status: number | null;
   stdout: string;
   stderr: string;
+  /** Why `status` is null (spawn failure) or who killed the client (signal). */
+  error?: string;
 }
 
 export interface CompileOptions {
@@ -42,6 +44,56 @@ export interface CompileOptions {
    * the swap is exercised without a TeX installation.
    */
   runLatexmk?: () => LatexmkResult;
+}
+
+/** The slice of `spawnSync` the runner needs; the test fakes it. */
+export type SpawnFn = (args: string[]) => {
+  status: number | null;
+  stdout: string | null;
+  stderr: string | null;
+  error?: Error;
+  signal?: NodeJS.Signals | null;
+};
+
+const spawnDocker: SpawnFn = args =>
+  spawnSync('docker', args, {
+    stdio: 'pipe',
+    encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
+  });
+
+function waitMs(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * `status: null` means the client itself never ran: the spawn failed (a fork
+ * under load returns EAGAIN, an exhausted cgroup refuses the pid) or it was
+ * killed before reporting. Both causes are transient by nature, so they get
+ * exactly one retry after a short wait; a real latexmk exit code is never
+ * retried, and the cause rides along so the failure names it instead of only
+ * "exit code null".
+ */
+export function spawnLatexmk(args: string[], spawn: SpawnFn = spawnDocker): LatexmkResult {
+  for (let attempt = 0; ; attempt += 1) {
+    const result = spawn(args);
+    const cause =
+      result.error !== undefined
+        ? result.error.message
+        : result.signal !== undefined && result.signal !== null
+          ? `killed by ${result.signal}`
+          : undefined;
+    if (cause !== undefined && attempt === 0) {
+      waitMs(500);
+      continue;
+    }
+    return {
+      status: result.status,
+      stdout: result.stdout ?? '',
+      stderr: result.stderr ?? '',
+      ...(cause !== undefined ? { error: cause } : {}),
+    };
+  }
 }
 
 /**
@@ -107,18 +159,9 @@ export function compilePDF(
     'latexmk', '-pdf', '-interaction=nonstopmode', sourceTex,
   ];
 
-  const runLatexmk =
-    options.runLatexmk ??
-    ((): LatexmkResult => {
-      const result = spawnSync('docker', args, {
-        stdio: 'pipe',
-        encoding: 'utf8',
-        maxBuffer: 10 * 1024 * 1024,
-      });
-      return { status: result.status, stdout: result.stdout, stderr: result.stderr };
-    });
+  const run = options.runLatexmk ?? ((): LatexmkResult => spawnLatexmk(args));
 
-  const result = runLatexmk();
+  const result = run();
 
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
@@ -136,9 +179,10 @@ export function compilePDF(
     // Fail loudly: a non-zero latexmk exit must abort the build even if a
     // stale PDF from a previous run is still on disk.
     if (result.status !== 0) {
-      printLogTail(`build/${baseName}.log`);
+      const cause = result.error === undefined ? '' : ` (${result.error})`;
+      if (cause === '') printLogTail(`build/${baseName}.log`);
       throw new Error(
-        `latexmk failed with exit code ${result.status} - see log tail above.`
+        `latexmk failed with exit code ${result.status}${cause} - see log tail above.`
       );
     }
     const bcfPath = `build/${baseName}.bcf`;

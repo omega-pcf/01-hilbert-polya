@@ -15,7 +15,10 @@
  *   (iii) a successful render publishes the new bytes and leaves no temporary
  *         behind;
  *   (iv)  the intermediate purge preserves the versioned PDFs, and the version
- *         prune keeps only the artifact that was just published.
+ *         prune keeps only the artifact that was just published;
+ *   (v)   a spawn-level failure (the docker client never ran: `status` null)
+ *         is retried exactly once and the failure names its cause, while a
+ *         real latexmk exit code is never retried.
  *
  * Each case runs in a throwaway directory; the real `compilePDF` is driven
  * through its injected latexmk runner, so the swap logic under test is the one
@@ -37,7 +40,8 @@ import {
 } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { compilePDF } from '../tasks/compile.js';
+import { compilePDF, spawnLatexmk } from '../tasks/compile.js';
+import type { SpawnFn } from '../tasks/compile.js';
 import { cleanBuildIntermediates, cleanupOldVersions } from '../tasks/cleanup.js';
 import type { ReleaseConfig } from '../types.js';
 
@@ -218,5 +222,47 @@ test('the intermediate purge preserves versioned PDFs and the prune keeps the ne
     cleanupOldVersions(build, `document-v${VERSION}.pdf`);
     assert.ok(!existsSync(previous), 'the earlier version is pruned after the swap');
     assert.ok(existsSync(join(dir, OUTPUT_PDF)), 'the published version is kept');
+  });
+});
+test('a spawn-level failure is retried once and its cause rides along', () => {
+  let calls = 0;
+  const flaky: SpawnFn = () => {
+    calls += 1;
+    if (calls === 1) {
+      return { status: null, stdout: null, stderr: null, error: new Error('spawnSync docker EAGAIN') };
+    }
+    return { status: 0, stdout: '', stderr: '' };
+  };
+  const result = spawnLatexmk(['latexmk'], flaky);
+  assert.equal(calls, 2, 'the transient spawn failure is retried exactly once');
+  assert.equal(result.status, 0, 'the retry succeeds');
+  assert.equal(result.error, undefined, 'a success carries no cause');
+});
+
+test('a real latexmk exit code is never retried', () => {
+  let calls = 0;
+  const failing: SpawnFn = () => {
+    calls += 1;
+    return { status: 1, stdout: '', stderr: '! Undefined control sequence.\n' };
+  };
+  const result = spawnLatexmk(['latexmk'], failing);
+  assert.equal(calls, 1, 'only a spawn-level failure is retried');
+  assert.equal(result.status, 1);
+});
+
+test('a persistent spawn failure fails the build naming its cause', () => {
+  withFixture(() => {
+    assert.throws(
+      () =>
+        compilePDF(config(), 0, {
+          runLatexmk: () => ({
+            status: null,
+            stdout: '',
+            stderr: '',
+            error: 'spawnSync docker EAGAIN',
+          }),
+        }),
+      /latexmk failed with exit code null \(spawnSync docker EAGAIN\)/
+    );
   });
 });
