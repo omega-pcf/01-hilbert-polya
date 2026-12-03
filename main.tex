@@ -149,11 +149,15 @@
 % -> \@setdate, which prefixes \datename), so the first label lives in
 % \datename and the line carries the other two: without this the class would
 % prefix its own "Date:" and the footnote would read "Date: Received: ...".
-% \today is reproducible: scripts/tasks/compile.ts compiles with
-% SOURCE_DATE_EPOCH set to the HEAD commit's timestamp (scripts/utils/git.ts).
+% The page-1 dates never come from the wall clock: `Received` is the fixed
+% date below, and `Last modified` is printed from \builddate, defined in
+% build/builddate.tex by scripts/tasks/compile.ts from the same content epoch
+% that stamps the PDF (scripts/utils/git.ts). Running `latexmk` by hand (not
+% `pnpm run build`) fails on the missing definition on purpose.
 % The version token mirrors the "version" field of package.json.
+\input{build/builddate}
 % selfcite:begin id="version"
-\date{November 15, 2025; \textbf{Last modified:} \today; \textbf{Version:} \texttt{v2.6.0}}
+\date{November 15, 2025; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{v2.6.0}}
 % selfcite:end id="version"
 
 \keywords{Riemann Hypothesis, Hilbert--P\'olya conjecture, $\mathbb{F}_1$ (field with one element), $\Lambda$-rings, String theory, Category theory, Golden ratio, Mersenne primes, Moduli spaces, Formal verification}

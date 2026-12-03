@@ -1,6 +1,7 @@
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'fs';
 import { getSourceEpoch } from '../utils/git.js';
+import { writeBuildDate } from '../utils/builddate.js';
 import type { ReleaseConfig } from '../types.js';
 
 /**
@@ -142,6 +143,12 @@ export function compilePDF(
 
   console.log(`\n📄 Compiling PDF with SOURCE_DATE_EPOCH=${commitEpoch}...`);
   mkdirSync('build', { recursive: true });
+  // The date the paper prints cannot come from `\today`: pdfTeX honours
+  // SOURCE_DATE_EPOCH for the PDF timestamps but reads `\today` from the wall
+  // clock, which made the render reproducible only on the day it ran. The
+  // frontmatter inputs `build/builddate.tex`, written here from the same epoch
+  // that stamps the PDF, so the printed date and /CreationDate move together.
+  writeBuildDate(commitEpoch);
 
   console.log('  Running latexmk in Docker...');
   const cwd = process.cwd();
@@ -153,13 +160,12 @@ export function compilePDF(
     '-e', `SOURCE_DATE_EPOCH=${commitEpoch}`,
     '-e', 'LC_ALL=C',
     '-e', 'LANG=C',
-    // The paper prints `\today` ("last modified") in its date footnote, so the
-    // calendar date must be the commit's own date as git records it (%ci,
-    // UTC-6) and not the same instant read in UTC, which after 18:00 local
-    // would be the next day.  Still deterministic: the zone is fixed and the
-    // timestamp still comes from SOURCE_DATE_EPOCH, never from the clock.
-    // POSIX form, not America/Mexico_City: the build image carries no
-    // /usr/share/zoneinfo, so a named zone silently falls back to UTC.
+    // The printed date comes from build/builddate.tex, not from `\today`, so
+    // TZ only governs the timestamps of any task that formats a date itself.
+    // It must still be the project zone and not the same instant read in UTC,
+    // which after 18:00 local would be the next day.  POSIX form, not
+    // America/Mexico_City: the build image carries no /usr/share/zoneinfo, so
+    // a named zone silently falls back to UTC.
     '-e', 'TZ=CST6',
     ...DOCKER_TEX_ENV.split(' '),
     DOCKER_IMAGE,

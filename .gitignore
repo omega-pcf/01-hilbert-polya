@@ -21,6 +21,7 @@ build/*.synctex*
 build/src
 build/main.pdf
 !build/*.pdf
+build/builddate.tex
 
 # Node
 node_modules/
