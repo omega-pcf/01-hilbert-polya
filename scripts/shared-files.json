@@ -18,7 +18,7 @@
     "scripts/schemas/zenodo-schema.json": "ccffd1fb26e74e30295051e5dffc39130be28291d6fe75f5adad649c2a71a6ab",
     "scripts/tasks/checksums.ts": "6c3e4bfc7e7019285794bfe614bed1d6bad4db4a2fdae3f8a857446894ac5f52",
     "scripts/tasks/citation.ts": "e0ccd0f977486337e6f5a2fd6982c989a3a09facad976503cae475e15f6b2038",
-    "scripts/tasks/cleanup.ts": "e29b4b6a9ca98ddac68eeb35795b08513d8b3ddb7e248a54a0c4ca2983efa983",
+    "scripts/tasks/cleanup.ts": "a1b291960b53ea3b8f76977236d34f73ff08114b436b0eea4d15801a9ab62b0c",
     "scripts/tasks/compile.ts": "8481c9e343c9d26f3c6f46f04091e969836af16b621ed347604950de0b672799",
     "scripts/tasks/csl-validate.ts": "7f239d19b2d8f70343199d63125800504a9833dca6fa78c93052bb3721c7039f",
     "scripts/tasks/manifest.ts": "6ae8c337a28ef181b1a609da2f430f6e50a848df9206f5ae29452c4a586cdf5b",

@@ -1,5 +1,6 @@
-import { rmSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { rmSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { pathToFileURL } from 'url';
 
 /** A published artifact, as opposed to an intermediate or a staging file. */
 const VERSIONED_PDF = /^document-v\d+\.\d+\.\d+\.pdf$/;
@@ -57,4 +58,30 @@ export function cleanupOldVersions(buildDir: string, keep?: string): void {
       rmSync(join(buildDir, pdf), { force: true });
     }
   }
+}
+/**
+ * Leave `buildDir` holding exactly the current release: the intermediates and
+ * staging files gone, every versioned PDF except `document-v<version>.pdf`
+ * removed.  The entry point of `pnpm run build:cleanup` — the same two purges
+ * the build runs itself, available on demand after a failed render or before
+ * a release.  A removed versioned PDF that was TRACKED shows up as a deletion
+ * in `git status`; that is the family's model (one published PDF lives in the
+ * repository), and committing the deletion is the caller's decision.
+ */
+export function cleanBuildArtifacts(buildDir: string, version: string): void {
+  cleanBuildIntermediates(buildDir);
+  cleanupOldVersions(buildDir, `document-v${version}.pdf`);
+}
+
+function main(): void {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  console.log(
+    `🧹 build:cleanup — purging intermediates and non-current PDFs in build/ ` +
+      `(keeping document-v${pkg.version}.pdf)`
+  );
+  cleanBuildArtifacts('build', pkg.version);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
 }

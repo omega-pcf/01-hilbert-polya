@@ -32,6 +32,7 @@
     "validate": "pnpm run selfcitations:check && pnpm exec tsx scripts/tasks/parity.ts && pnpm run counts:check && pnpm run inventory:check && pnpm run manifest:check && pnpm run csl:check && pnpm run verify",
     "build": "pnpm exec tsx scripts/build.ts",
     "build:full": "pnpm run generate:figures && pnpm run build",
+    "build:cleanup": "pnpm exec tsx scripts/tasks/cleanup.ts",
     "release": "dotenv -e .env -- release-it",
     "release:dry-run": "pnpm run build:full && dotenv -e .env -- release-it --dry-run --no-git.requireCleanWorkingDir"
   },
