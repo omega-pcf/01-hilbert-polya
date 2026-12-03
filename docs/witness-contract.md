@@ -1054,6 +1054,31 @@ the measurable targets: 13/15/16 px sizes, right edge on the margin,
 `\medskip` both sides, indent 11.95 after the block, 0 overfull, letter
 colour on ids.
 
+**S10. The own-line multi-id form — `\witnessblock[ids]{X}{note}`.** A block
+whose ids carry a scope note is still *one* object: the mark and the note sit
+inside a single `\parbox{\dimexpr\linewidth-1em\relax}` set `\raggedleft`,
+with the ids in `\ttfamily` and the note glossed inside the same box (`\par
+\smallskip`, `\normalfont\small`); the block opens with `\par\medskip
+\noindent\hfill` and closes with `\par\medskip`, as S2–S4 prescribe for
+`\witness`. There is **no indented body paragraph after the box**: the note
+states what the ids cover ("(i), (ii) from Mathlib", "on the counting law of
+the corpus"), so it belongs to the mark, never to the prose that follows. An
+empty `#3` renders the plain own-line block exactly.
+
+**Why it exists.** The migration first wrote these sites as a bare
+`{\raggedright …}` paragraph and set the note as the next own-line text. That
+split one mark into two own-lines with different left edges — the box flush
+right, the gloss at the `\parindent` — and the note read as the opening of a
+new paragraph. Folding the note into the box is what makes the pair one object
+again.
+
+**Signature and census.** `\witnessblock[ids]{X}{note}`, with the same tag
+argument as `\witness` (§6.5): the ids are optional and read as an arbitrary
+string, `X` is the class, `note` is the gloss. The witness census
+(`scripts/tasks/witness-inventory.ts`, §0) counts `\witnessblock` as a mark —
+the same tally as `\witness`, because it is the same mark with the note folded
+in — and gives it its own row in the decoration table.
+
 #### Sources
 
 1. **amsthm manual (AMS, v2.20.3, 2017)** — theorem-like blocks declare
