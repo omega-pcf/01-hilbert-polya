@@ -47,16 +47,16 @@ export interface CompileOptions {
 }
 
 /** The slice of `spawnSync` the runner needs; the test fakes it. */
-export type SpawnFn = (args: string[]) => {
+export type SpawnFn = (command: string, args: string[]) => {
   status: number | null;
   stdout: string | null;
   stderr: string | null;
-  error?: Error;
+  error?: Error & { code?: string };
   signal?: NodeJS.Signals | null;
 };
 
-const spawnDocker: SpawnFn = args =>
-  spawnSync('docker', args, {
+const spawnDocker: SpawnFn = (command, args) =>
+  spawnSync(command, args, {
     stdio: 'pipe',
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
@@ -76,7 +76,14 @@ function waitMs(ms: number): void {
  */
 export function spawnLatexmk(args: string[], spawn: SpawnFn = spawnDocker): LatexmkResult {
   for (let attempt = 0; ; attempt += 1) {
-    const result = spawn(args);
+    // PATH first, then the absolute locations: a shell whose PATH has lost the
+    // system directories must still find the docker CLI (a release run once
+    // failed with `spawnSync docker ENOENT` while /usr/bin/docker was there).
+    let result = spawn('docker', args);
+    for (const bin of ['/usr/bin/docker', '/snap/bin/docker']) {
+      if (result.error?.code !== 'ENOENT') break;
+      result = spawn(bin, args);
+    }
     const cause =
       result.error !== undefined
         ? result.error.message

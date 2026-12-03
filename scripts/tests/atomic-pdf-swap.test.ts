@@ -266,3 +266,23 @@ test('a persistent spawn failure fails the build naming its cause', () => {
     );
   });
 });
+
+test('a PATH that lost docker falls back to the absolute locations without waiting', () => {
+  const seen: string[] = [];
+  const noPath: SpawnFn = command => {
+    seen.push(command);
+    if (command === 'docker') {
+      return {
+        status: null,
+        stdout: null,
+        stderr: null,
+        error: Object.assign(new Error('spawnSync docker ENOENT'), { code: 'ENOENT' }),
+      };
+    }
+    return { status: 0, stdout: '', stderr: '' };
+  };
+  const result = spawnLatexmk(['latexmk'], noPath);
+  assert.deepEqual(seen, ['docker', '/usr/bin/docker'], 'PATH first, then the absolute location');
+  assert.equal(result.status, 0, 'the fallback attempt is the successful one');
+  assert.equal(result.error, undefined);
+});
