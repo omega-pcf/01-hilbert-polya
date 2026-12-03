@@ -34,7 +34,7 @@ const MANIFEST = 'scripts/shared-files.json';
 const ALGORITHM = 'sha256';
 
 /** The family the manifest speaks for — stated in every failure message. */
-const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat';
+const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat, 06-law-instrument';
 
 interface Manifest {
   algorithm?: string;
@@ -105,7 +105,7 @@ function check(): number {
         `  · deliberate change: port it to every repository, run \`pnpm run manifest\` in each one,\n` +
         `    and commit the refreshed ${MANIFEST} together with the change;\n` +
         `  · the file is no longer shared: move it to "excluded" in ${MANIFEST} with its reason,\n` +
-        `    in all five repositories.\n`
+        `    in all six repositories.\n`
     );
     return 1;
   }
