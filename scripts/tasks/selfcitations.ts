@@ -13,11 +13,15 @@
  * It also owns the version printed by the paper: the marked line of main.tex
  * (id="version") always carries the clean release form `vX.Y.Z` read from
  * package.json, so the committed tree is green by construction (SPEC-004 §2
- * as amended 2026-11-20).  The development form `vX.Y.Z-dev@<shortsha>`
- * (+`-dirty` while `git status --porcelain` is not empty) never enters the
- * file: scripts/build.ts injects it with injectDevVersion() right before the
- * render and restores the original bytes from memory afterwards.  --check
- * fails on a mismatch; the default mode rewrites the token in place.
+ * as amended 2026-11-20).  The development form `vX.Y.Z-dev@<id>[-dirty]`
+ * never enters the file: scripts/build.ts injects it with injectDevVersion()
+ * right before the render and restores the original bytes from memory
+ * afterwards.  `<id>` derives from the CONTENT of the render's sources, not
+ * from HEAD (amended 2026-12-02, §2): it is the leading hex of the same
+ * digest that yields the build epoch (scripts/utils/git.ts), so the same tree
+ * prints the same id before and after the commit that records it, and
+ * `-dirty` marks a working tree whose source digest differs from HEAD's.
+ * --check fails on a mismatch; the default mode rewrites the token in place.
  *
  * Determinism: no Date, no Math.random, no locale-dependent formatting, no
  * network, fixed bibtex field order, LF, exactly one trailing newline per
@@ -37,8 +41,8 @@
  *              otherwise.
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
-import { execSync } from 'child_process';
 import { parse as parseYaml } from 'yaml';
+import { DEV_ID_LENGTH, getSourceDigest, isSourceTreeDirty } from '../utils/git.js';
 
 const PATHS = {
   README: 'README.md',
@@ -65,9 +69,10 @@ const TEX_VERSION_END = `% selfcite:end id="${TEX_VERSION_ID}"`;
 /**
  * The version token as it prints in the paper.  The committed form is always
  * the clean release `v0.1.0`; the rendered form may be the development shape
- * `v0.1.0-dev@a1b2c3d` / `v0.1.0-dev@a1b2c3d-dirty` (SPEC-004 §2 as amended
- * 2026-11-20 — that shape exists only inside the PDF, injected at build time).
- * Applied only inside the `id="version"` region.
+ * `v0.1.0-dev@a1b2c3d` / `v0.1.0-dev@a1b2c3d-dirty` — where the seven hex
+ * characters are the content-derived id, not a short SHA (SPEC-004 §2 as
+ * amended 2026-12-02; that shape exists only inside the PDF, injected at build
+ * time).  Applied only inside the `id="version"` region.
  */
 export const VERSION_TOKEN = /v\d+\.\d+\.\d+(?:-dev@[0-9a-f]{7,}(?:-dirty)?)?/;
 
@@ -280,20 +285,32 @@ function packageVersion(): string {
   return version;
 }
 
-function git(args: string): string {
-  return execSync(`git ${args}`, { encoding: 'utf8' }).trim();
-}
-
 /**
- * The two-tier display version (SPEC-004 §2).
+ * The two-tier display version (SPEC-004 §2, amended 2026-12-02).
  *
  * Tier 1 (release): an explicit clean version — `scripts/build.ts ${version}`
  * as run by `.release-it.ts`'s `after:bump` — or a release environment
  * (`RELEASE_IT` set) → `vX.Y.Z`.  Tier 2 (development): everything else →
- * `vX.Y.Z-dev@<shortsha>`, with `-dirty` while `git status --porcelain` is not
- * empty.  It is a display string for the PDF only: it never enters
- * `package.json`, `CITATION.cff`, `.zenodo.json`, a tag — nor `main.tex` on
- * disk (SPEC-004 §2 as amended 2026-11-20); it reaches the page only through
+ * `vX.Y.Z-dev@<id>`, where `<id>` is the first DEV_ID_LENGTH hex characters of
+ * the SOURCE-CONTENT digest (scripts/utils/git.ts, the digest that also
+ * produces the build epoch) — not a short SHA of HEAD — with `-dirty` when
+ * that working-tree digest differs from the digest of the same source set as
+ * recorded at HEAD.
+ *
+ * Why content and not HEAD: a HEAD-derived id moved on every commit, so the
+ * same tree printed a different identifier before and after the commit that
+ * recorded it, exactly the non-idempotence the epoch already shed.  Two
+ * properties follow and are pinned by `test:build`
+ * (scripts/tests/dev-identifier.test.ts): same tree → same id (also across a
+ * commit), changed source → different id.
+ *
+ * `-dirty` therefore reads as "the rendered sources are not what HEAD
+ * records"; a change outside the render (a doc, a script) does not dirty it,
+ * because such a change cannot reach the PDF.
+ *
+ * It is a display string for the PDF only: it never enters `package.json`,
+ * `CITATION.cff`, `.zenodo.json`, a tag — nor `main.tex` on disk (SPEC-004 §2
+ * as amended 2026-11-20); it reaches the page only through
  * injectDevVersion(), applied by build.ts around the render and undone right
  * after it.
  */
@@ -305,16 +322,17 @@ export function computeDisplayVersion(releaseVersion?: string): string {
     }
     return `v${release}`;
   }
-  const sha = git('rev-parse --short HEAD');
-  if (!/^[0-9a-f]{7,}$/.test(sha)) throw new Error(`cannot derive a short git sha (got "${sha}")`);
-  const dirty = git('status --porcelain') !== '';
-  return `v${packageVersion()}-dev@${sha}${dirty ? '-dirty' : ''}`;
+  const digest = getSourceDigest();
+  const id = digest.slice(0, DEV_ID_LENGTH);
+  if (!/^[0-9a-f]+$/.test(id)) throw new Error(`cannot derive a content id (got "${id}")`);
+  const dirty = isSourceTreeDirty({ workTreeDigest: digest });
+  return `v${packageVersion()}-dev@${id}${dirty ? '-dirty' : ''}`;
 }
 
 /**
  * Return `tex` with the token of the `id="version"` region replaced by the
  * display version (SPEC-004 §2): the clean `vX.Y.Z` on the release path, the
- * development `vX.Y.Z-dev@<sha>[-dirty]` otherwise.
+ * development `vX.Y.Z-dev@<id>[-dirty]` (content-derived id) otherwise.
  *
  * This is the *only* place the development shape is produced, and it works on
  * a string: scripts/build.ts writes the result, compiles, and writes the
@@ -373,7 +391,7 @@ function findTexVersionRegion(tex: string): TexRegion {
  * and keep it monospaced.
  *
  * The committed token is always the release form `vX.Y.Z` (SPEC-004 §2 as
- * amended 2026-11-20): the `-dev@<sha>` suffix exists only in the rendered
+ * amended 2026-11-20): the `-dev@<id>` suffix exists only in the rendered
  * PDF, injected by build.ts and never written here.  It must additionally sit
  * inside `\texttt{…}` on the page-1 line — only the identifier is monospace
  * (order of 2026-11-20).  (--check compares and fails on either violation;
