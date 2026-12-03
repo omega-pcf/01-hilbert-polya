@@ -11,6 +11,13 @@
 pnpm run build
 ```
 
+The build never writes the versioned PDF in place: it renders `build/main.pdf`,
+verifies the result (latexmk exit 0, non-empty file, non-empty `pdftotext`) and
+renames it atomically onto `build/document-vX.Y.Z.pdf`, pruning the earlier
+versions only afterwards. A failed build therefore leaves the committed PDF
+byte-identical instead of deleting it; `scripts/tests/atomic-pdf-swap.test.ts`
+pins that property (`pnpm run test:build`).
+
 ## Counts
 
 The numbers the documentation states about the repository — the figure

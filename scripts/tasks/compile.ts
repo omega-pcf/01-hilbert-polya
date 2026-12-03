@@ -1,5 +1,5 @@
 import { spawnSync } from 'child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'fs';
 import { getSourceEpoch } from '../utils/git.js';
 import type { ReleaseConfig } from '../types.js';
 
@@ -28,9 +28,55 @@ const DOCKER_TEX_ENV = [
   '-e TEXMFSYSVAR=/opt/texlive/texmf-var',
 ].join(' ');
 
+/** The outcome of one latexmk invocation (injected by the property test). */
+export interface LatexmkResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+export interface CompileOptions {
+  /**
+   * Runs latexmk and reports its exit status.  The default shells out to the
+   * family's Docker image; the atomic-swap property test injects a runner so
+   * the swap is exercised without a TeX installation.
+   */
+  runLatexmk?: () => LatexmkResult;
+}
+
+/**
+ * A non-zero latexmk exit is not the only failure mode: a render can exit 0
+ * and still leave a truncated, empty or text-less PDF.  The swap only happens
+ * once the staged file is a PDF that actually carries extractable text, so a
+ * broken render never replaces the committed document.
+ */
+function verifyPdf(path: string): void {
+  if (!existsSync(path)) {
+    throw new Error(`PDF compilation failed - ${path} not found.`);
+  }
+  const size = statSync(path).size;
+  if (size === 0) {
+    throw new Error(`PDF compilation failed - ${path} is empty.`);
+  }
+  const text = spawnSync('pdftotext', ['-q', path, '-'], {
+    encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
+  });
+  if (text.status !== 0) {
+    throw new Error(
+      `PDF compilation failed - pdftotext exited ${text.status} on ${path}: ` +
+        `${(text.stderr || '').trim() || 'no diagnostic'}`
+    );
+  }
+  if (!text.stdout.trim()) {
+    throw new Error(`PDF compilation failed - ${path} carries no extractable text.`);
+  }
+}
+
 export function compilePDF(
   config: ReleaseConfig,
-  epoch: number = getSourceEpoch({ sourceTex: config.sourceTex })
+  epoch: number = getSourceEpoch({ sourceTex: config.sourceTex }),
+  options: CompileOptions = {}
 ): void {
   const { sourceTex, outputPdf } = config;
   const commitEpoch = epoch;
@@ -61,11 +107,18 @@ export function compilePDF(
     'latexmk', '-pdf', '-interaction=nonstopmode', sourceTex,
   ];
 
-  const result = spawnSync('docker', args, {
-    stdio: 'pipe',
-    encoding: 'utf8',
-    maxBuffer: 10 * 1024 * 1024,
-  });
+  const runLatexmk =
+    options.runLatexmk ??
+    ((): LatexmkResult => {
+      const result = spawnSync('docker', args, {
+        stdio: 'pipe',
+        encoding: 'utf8',
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+    });
+
+  const result = runLatexmk();
 
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
@@ -102,7 +155,7 @@ export function compilePDF(
     );
   }
 
-  const sourcePdf = 'build/main.pdf';
+  const sourcePdf = `build/${baseName}.pdf`;
   if (!existsSync(sourcePdf)) {
     printLogTail(`build/${baseName}.log`);
     throw new Error(
@@ -111,6 +164,21 @@ export function compilePDF(
     );
   }
 
-  renameSync(sourcePdf, outputPdf);
+  // Compile -> verify -> rename, never compile straight onto the final name.
+  // `build/<document>.pdf.tmp` is written in the SAME directory as the final
+  // artifact, so the last rename is atomic: the versioned name either holds the
+  // previous document or the complete new one, never a half-written file.  A
+  // failing build removes its temporaries and leaves the committed PDF as it
+  // was (the old versioned PDFs are pruned only after a successful swap).
+  const stagedPdf = `${outputPdf}.tmp`;
+  try {
+    verifyPdf(sourcePdf);
+    renameSync(sourcePdf, stagedPdf);
+    verifyPdf(stagedPdf);
+    renameSync(stagedPdf, outputPdf);
+  } finally {
+    rmSync(stagedPdf, { force: true });
+    rmSync(sourcePdf, { force: true });
+  }
   console.log(`✓ Compiled ${outputPdf} with SOURCE_DATE_EPOCH=${commitEpoch}`);
 }
