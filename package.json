@@ -16,7 +16,7 @@
     "generate:figures:list": "uv run python scripts/figures/main.py --list",
     "verify:py": "uv run python tests/verify_t_star.py",
     "verify:lean": "cd lean && lake build",
-    "test:build": "pnpm exec tsx --test scripts/tests/dev-identifier.test.ts scripts/tests/atomic-pdf-swap.test.ts",
+    "test:build": "pnpm exec tsx --test scripts/tests/dev-identifier.test.ts scripts/tests/build-date.test.ts scripts/tests/atomic-pdf-swap.test.ts",
     "verify": "pnpm run test:build && pnpm run verify:py && pnpm run verify:lean && pnpm run type-check",
     "selfcitations": "pnpm exec tsx scripts/tasks/selfcitations.ts",
     "selfcitations:check": "pnpm exec tsx scripts/tasks/selfcitations.ts --check",
