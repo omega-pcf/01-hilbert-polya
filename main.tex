@@ -119,7 +119,7 @@
   \parbox{\dimexpr\linewidth-1em\relax}{\raggedleft
     \normalfont\footnotesize\bfseries\markcol{#2}#2%
     \ifx\relax#1\relax\else\mdseries{\upshape\small\ttfamily[\tierids{#1}]}\fi
-    \if\relax\detokenize{#3}\relax\else\par\smallskip{\normalfont\small #3}\fi}%
+    \if\relax\detokenize{#3}\relax\else\par\smallskip{\normalfont\small\normalcolor #3}\fi}%
   \par\medskip}
 \makeatother
 \newcommand{\pcfrepo}{https://github.com/omega-pcf/01-hilbert-polya}
