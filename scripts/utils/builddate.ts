@@ -2,8 +2,9 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 /**
- * The date the document PRINTS, derived from the same content epoch that
- * stamps the PDF (scripts/utils/git.ts).
+ * The date the document PRINTS, derived from the build epoch
+ * (scripts/utils/git.ts): the commit time of the last change to the render's
+ * sources - or an explicit `SOURCE_DATE_EPOCH`, which wins.
  *
  * The build passes `SOURCE_DATE_EPOCH` to latexmk, which pdfTeX honours for
  * /CreationDate and /ModDate but NOT for `\today`: the page-1 "Last modified"

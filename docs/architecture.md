@@ -34,20 +34,19 @@ pnpm run release
 
 ## Reproducibility
 
-**SOURCE_DATE_EPOCH:** derived from the content hash of the sources, not from the commit. `scripts/utils/git.ts` digests `main.tex` plus every `.tex`, `.cls`, `.sty` and `.bib` file under `src/`, sorted by path — `build/`, `checksums.txt` and `node_modules/` are never inputs — as
+**SOURCE_DATE_EPOCH:** the commit time of the last change to the document's sources. `scripts/utils/git.ts` runs
 
-    digest = SHA-256( concat, over the sorted sources, of "<path> NUL <sha256 of the file bytes>" )
-    epoch  = BASE + ( int(digest) mod WINDOW )
+    git log -1 --format=%ct -- <sources>
 
-with `BASE = 2025-01-01T00:00:00Z` and `WINDOW = 2 x 365 days`. An explicitly exported `SOURCE_DATE_EPOCH` still wins.
+where `<sources>` is `main.tex` plus every `.tex`, `.cls`, `.sty` and `.bib` file under `src/`, sorted by path — the same ordered set the development identifier fingerprints, and never `build/`, `checksums.txt` or `node_modules/`. Restricting the query to the sources is what closes the build loop: a commit that only lands artifacts (`build/`, `checksums.txt`, `CITATION.cff`, `.zenodo.json`, `README.md`) does not move the date, while a commit that touches a source does. A HEAD-wide `git log -1` would instead print, in the PDF it records, the commit *before* that artifact's own commit, and the next build would print another date forever. An explicitly exported `SOURCE_DATE_EPOCH` still wins; without git, or when the source set carries no history, the epoch falls back to a SHA-256 digest of the same sources mapped into a fixed window (`BASE = 2025-01-01T00:00:00Z`, `WINDOW = 2 x 365 days`).
 
-**Printed date:** the page-1 "Last modified" date derives from the content epoch, not the wall clock. `compile.ts` writes `build/builddate.tex` (`\def\builddate{Month D, YYYY}`) from that epoch and the frontmatter prints `\builddate`; `\today` is never rendered. The printed date and `/CreationDate` therefore move together, and a tree rendered two days apart is byte-identical (`scripts/tests/build-date.test.ts`).
+**Printed date:** the page-1 "Last modified" date derives from that commit epoch, not the wall clock. `compile.ts` writes `build/builddate.tex` (`\def\builddate{Month D, YYYY}`) from that epoch and the frontmatter prints `\builddate`; `\today` is never rendered. The printed date and `/CreationDate` therefore move together, and a tree rendered two days apart is byte-identical (`scripts/tests/build-date.test.ts`).
 
 **LaTeX primitives:** `\pdfinfoomitdate=1`, `\pdftrailerid{}`, etc. (see `main.tex`).
 
 **Docker pinned:** `kjarosh/latex:2024.4-full` (explicit version).
 
-The build is deterministic **and idempotent per source tree**: the embedded epoch derives from the content hash of the sources, not from the commit, so one source tree yields one PDF — before and after the commit that records it. The `Last modified` date the paper prints is that derived stamp, never the wall clock.
+The build is deterministic **and idempotent for a fixed source HEAD**: the embedded epoch is the commit time of the last source change, so rebuilding one tree yields the same PDF byte for byte, a commit that touches a source moves the date, and a commit that only lands artifacts does not. The `Last modified` date the paper prints is that epoch, never the wall clock.
 
 **Atomic swap:** the versioned PDF is a tracked file, so it is never written in place. latexmk renders `build/main.pdf`, the render is verified (exit 0, non-empty file, non-empty `pdftotext` output) and only then renamed atomically onto `build/document-vX.Y.Z.pdf`; the previous versions are pruned afterwards. A failed build leaves the committed PDF byte-identical and removes its temporaries (`scripts/tasks/compile.ts`, pinned by `scripts/tests/atomic-pdf-swap.test.ts`).
 

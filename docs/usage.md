@@ -18,10 +18,10 @@ versions only afterwards. A failed build therefore leaves the committed PDF
 byte-identical instead of deleting it; `scripts/tests/atomic-pdf-swap.test.ts`
 pins that property (`pnpm run test:build`).
 
-The date printed on page 1 derives from the content epoch, not the wall clock:
-the build writes `build/builddate.tex` from the same epoch that stamps the PDF,
-so the printed date and `/CreationDate` follow the source tree together
-(`scripts/tests/build-date.test.ts`).
+The date printed on page 1 derives from the commit epoch of the last change to
+the sources, not the wall clock: the build writes `build/builddate.tex` from the
+same epoch that stamps the PDF, so the printed date and `/CreationDate` follow
+the last source change together (`scripts/tests/build-date.test.ts`).
 
 ## Counts
 
@@ -175,11 +175,11 @@ from these subjects at each release.
   *development* identifier `vX.Y.Z-dev@<id>` (`…-dirty` while the render's
   sources differ from HEAD) on every other build. The development identifier
   derives from the source content, not from the commit: `<id>` is the leading
-  hex of the same SHA-256 digest of the enumerated sources that yields the
-  build epoch, so the same tree prints the same id before and after the
-  commit that records it, and `-dirty` compares the working-tree digest
-  against HEAD's (a change outside the render — a document, a script — never
-  marks it). `scripts/tests/dev-identifier.test.ts` pins the property
+  hex of a SHA-256 digest over the enumerated sources (`scripts/utils/git.ts`;
+  the epoch is the last commit touching that same set), so the same tree
+  prints the same id before and after the commit that records it, and
+  `-dirty` compares the working-tree digest against HEAD's (a change outside
+  the render — a document, a script — never marks it). `scripts/tests/dev-identifier.test.ts` pins the property
   (`pnpm run test:build`). The string is display-only: it never enters
   `package.json`, `CITATION.cff`, `.zenodo.json`, the changelog, any tag,
   **nor `main.tex` in git** — `scripts/build.ts` injects it for the render and

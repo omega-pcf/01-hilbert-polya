@@ -1,35 +1,46 @@
 /**
- * Property test for the PRINTED DATE.
+ * Property tests for the BUILD EPOCH and the PRINTED DATE.
  *
- * The date the paper prints on page 1 ("Last modified") must derive from the
- * same content epoch that stamps the PDF, never from the wall clock. The two
- * properties pinned here are:
+ * The epoch that stamps the PDF (and the page-1 "Last modified" date) is the
+ * commit time of the LAST CHANGE TO THE SOURCES:
  *
- *   (i)  two renders of the SAME tree under different SOURCE_DATE_EPOCH values
- *        print different dates, and each printed date is the one the epoch
- *        names in the project zone; /CreationDate names the same instant, so
- *        the printed date and the PDF timestamp move TOGETHER;
- *   (ii) the SAME epoch rendered twice yields a byte-identical PDF - the
- *        property `\today` could not have off the day it ran.
+ *   git log -1 --format=%ct -- <main.tex + src/**\/*.{tex,cls,sty,bib}, sorted>
  *
- * The fixture is a throwaway directory holding a minimal article that inputs
- * `build/builddate` exactly as the manuscript's frontmatter does; the test
+ * The properties pinned here are the ones the design promises:
+ *
+ *   (a) the epoch equals `git log -1 --format=%ct -- <sources>` and the date
+ *       printed on page 1 is that instant formatted in the project zone
+ *       (UTC-06:00);
+ *   (b) rebuilding the same tree twice yields byte-identical PDFs;
+ *   (c) a commit that only lands ARTIFACTS does not move the date - the trap:
+ *       a HEAD-wide stamp prints the previous commit in the PDF it records and
+ *       the next build prints another date, forever;
+ *   (d) a commit that touches a SOURCE does move the date;
+ *   (e) a dirty tree keeps the date of the last source commit and the
+ *       development identifier carries `-dirty`;
+ *   (f) an explicit SOURCE_DATE_EPOCH still wins over the derived value, and a
+ *       source set with no history falls back to the content-digest window.
+ *
+ * The first group runs against throwaway git repositories (no Docker): it
+ * drives the real `getSourceEpoch` and the real `git log`. The render group
  * drives the real `compilePDF` through Docker, so it fails if the build stops
  * writing `builddate.tex` or the frontmatter goes back to `\today`. The
  * printed date is read with `pdftotext -f 1 -l 1` (the space matters: poppler
  * >= 26 rejects the unspaced form).
  *
- * Run: `pnpm run test:build` (node:test through tsx). Skipped with a visible
- * reason when Docker is unavailable.
+ * Run: `pnpm run test:build` (node:test through tsx). The render tests are
+ * skipped with a visible reason when Docker is unavailable.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { compilePDF } from '../tasks/compile.js';
+import { computeDisplayVersion } from '../tasks/selfcitations.js';
+import { EPOCH_BASE, EPOCH_WINDOW, getSourceEpoch, sourceFiles } from '../utils/git.js';
 import { formatBuildDate } from '../utils/builddate.js';
 import type { ReleaseConfig } from '../types.js';
 
@@ -39,6 +50,13 @@ const OUTPUT_PDF = `build/document-v${VERSION}.pdf`;
 /** Epochs two years apart inside the family's build window. */
 const EPOCH_A = 1735689600; // 2025-01-01T00:00:00Z
 const EPOCH_B = 1770000000; // 2026-02-02T02:40:00Z
+
+/** Commit instants of the epoch fixtures, one day apart. */
+const COMMIT_SOURCE_1 = '2025-03-04T12:00:00Z';
+const COMMIT_ARTIFACT = '2025-03-05T12:00:00Z';
+const COMMIT_SOURCE_2 = '2025-03-06T12:00:00Z';
+const SOURCE_1_EPOCH = Date.parse(COMMIT_SOURCE_1) / 1000;
+const SOURCE_2_EPOCH = Date.parse(COMMIT_SOURCE_2) / 1000;
 
 const TEX = [
   '\\documentclass{article}',
@@ -63,6 +81,55 @@ function config(): ReleaseConfig {
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
+}
+
+function git(cwd: string, date: string, ...args: string[]): string {
+  return execFileSync(
+    'git',
+    ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', ...args],
+    {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+    }
+  ).trim();
+}
+
+/** `git log -1 --format=%ct -- <files>` read from the outside, as the oracle. */
+function gitSourceEpoch(cwd: string, files: string[]): number {
+  const out = execFileSync('git', ['log', '-1', '--format=%ct', '--', ...files], {
+    cwd,
+    encoding: 'utf8',
+  }).trim();
+  return parseInt(out, 10);
+}
+
+/** A git fixture with `main.tex` + `src/chapter.tex`, committed at `date`. */
+function sourceFixture(date = COMMIT_SOURCE_1): string {
+  const dir = mkdtempSync(join(tmpdir(), 'pcf-epoch-'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'main.tex'), TEX);
+  writeFileSync(join(dir, 'src', 'chapter.tex'), 'First version of the chapter.\n');
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', version: '1.2.3' }, null, 2));
+  git(dir, date, 'init', '-q', '-b', 'main');
+  git(dir, date, 'add', '-A');
+  git(dir, date, 'commit', '-q', '-m', 'fixture: record the initial sources');
+  return dir;
+}
+
+/** Run `fn` from `dir`, restoring cwd and SOURCE_DATE_EPOCH afterwards. */
+function inDir(dir: string, fn: () => void): void {
+  const previousCwd = process.cwd();
+  const previousEpoch = process.env.SOURCE_DATE_EPOCH;
+  delete process.env.SOURCE_DATE_EPOCH;
+  try {
+    process.chdir(dir);
+    fn();
+  } finally {
+    process.chdir(previousCwd);
+    if (previousEpoch === undefined) delete process.env.SOURCE_DATE_EPOCH;
+    else process.env.SOURCE_DATE_EPOCH = previousEpoch;
+  }
 }
 
 /** The text of page 1, whitespace-collapsed. */
@@ -98,8 +165,123 @@ test('formatBuildDate reads the epoch in the project zone', () => {
   assert.equal(formatBuildDate(EPOCH_B), formatBuildDate(EPOCH_B), 'deterministic');
 });
 
+test('(a) the epoch is `git log -1 --format=%ct -- <sources>`', () => {
+  const dir = sourceFixture();
+  try {
+    inDir(dir, () => {
+      const files = sourceFiles('main.tex');
+      assert.deepEqual(files, ['main.tex', 'src/chapter.tex'], 'the digest source set');
+      assert.equal(getSourceEpoch(), gitSourceEpoch(dir, files));
+      assert.equal(getSourceEpoch(), SOURCE_1_EPOCH);
+      assert.equal(formatBuildDate(getSourceEpoch()), 'March 4, 2025');
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('(c) a commit that only lands artifacts does not move the date', () => {
+  const dir = sourceFixture();
+  try {
+    writeFileSync(join(dir, 'checksums.txt'), 'deadbeef  build/document-v1.0.0.pdf\n');
+    mkdirSync(join(dir, 'build'), { recursive: true });
+    writeFileSync(join(dir, 'build', 'document-v1.0.0.pdf'), '%PDF-1.4 fixture\n');
+    git(dir, COMMIT_ARTIFACT, 'add', '-A');
+    git(dir, COMMIT_ARTIFACT, 'commit', '-q', '-m', 'fixture: land the artifacts');
+    inDir(dir, () => {
+      assert.equal(getSourceEpoch(), SOURCE_1_EPOCH, 'artifacts are not sources');
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('(d) a commit that touches a source moves the date', () => {
+  const dir = sourceFixture();
+  try {
+    writeFileSync(join(dir, 'src', 'chapter.tex'), 'Second version of the chapter.\n');
+    git(dir, COMMIT_SOURCE_2, 'add', '-A');
+    git(dir, COMMIT_SOURCE_2, 'commit', '-q', '-m', 'fixture: change a source');
+    inDir(dir, () => {
+      assert.equal(getSourceEpoch(), SOURCE_2_EPOCH);
+      assert.notEqual(getSourceEpoch(), SOURCE_1_EPOCH);
+      assert.equal(formatBuildDate(getSourceEpoch()), 'March 6, 2025');
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('(e) a dirty tree keeps the date and marks the dev identifier dirty', () => {
+  const dir = sourceFixture();
+  try {
+    writeFileSync(join(dir, 'src', 'chapter.tex'), 'Uncommitted change.\n');
+    inDir(dir, () => {
+      assert.equal(getSourceEpoch(), SOURCE_1_EPOCH, 'the date is the last SOURCE commit');
+      assert.match(computeDisplayVersion(), /^v\d+\.\d+\.\d+-dev@[0-9a-f]{7}-dirty$/);
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('(f) SOURCE_DATE_EPOCH wins and a history-less source set falls back', () => {
+  const dir = sourceFixture();
+  try {
+    inDir(dir, () => {
+      process.env.SOURCE_DATE_EPOCH = String(EPOCH_B);
+      assert.equal(getSourceEpoch(), EPOCH_B, 'an explicit epoch wins');
+
+      // A tree with no git history at all: the digest window is the fallback.
+      delete process.env.SOURCE_DATE_EPOCH;
+      rmSync(join(dir, '.git'), { recursive: true, force: true });
+      const fallback = getSourceEpoch();
+      assert.ok(
+        fallback >= EPOCH_BASE && fallback < EPOCH_BASE + EPOCH_WINDOW,
+        'the fallback lands inside the documented window'
+      );
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test(
-  'the printed date and the CreationDate follow the content epoch',
+  '(b) rebuilding the same tree twice prints the source-commit date, byte for byte',
+  { skip: dockerAvailable() ? false : 'docker is not available' },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pcf-build-date-git-'));
+    const previousCwd = process.cwd();
+    try {
+      mkdirSync(join(dir, 'src'));
+      writeFileSync(join(dir, 'main.tex'), TEX);
+      writeFileSync(join(dir, 'src', 'chapter.tex'), 'Only chapter.\n');
+      writeFileSync(join(dir, '.latexmkrc'), readFileSync(join(previousCwd, '.latexmkrc')));
+      git(dir, COMMIT_SOURCE_1, 'init', '-q', '-b', 'main');
+      git(dir, COMMIT_SOURCE_1, 'add', '-A');
+      git(dir, COMMIT_SOURCE_1, 'commit', '-q', '-m', 'fixture: record the sources');
+
+      inDir(dir, () => {
+        assert.equal(getSourceEpoch(), SOURCE_1_EPOCH);
+
+        compilePDF(config());
+        const first = readFileSync(join(dir, OUTPUT_PDF));
+        const firstText = pageOne(join(dir, OUTPUT_PDF));
+        assert.match(firstText, new RegExp(formatBuildDate(SOURCE_1_EPOCH)));
+        assert.equal(creationDate(join(dir, OUTPUT_PDF)), SOURCE_1_EPOCH, 'the stamp is the epoch');
+
+        compilePDF(config());
+        const second = readFileSync(join(dir, OUTPUT_PDF));
+        assert.equal(sha256(second), sha256(first), 'the same tree renders identical bytes');
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+);
+
+test(
+  'the printed date and the CreationDate follow the epoch they are given',
   { skip: dockerAvailable() ? false : 'docker is not available' },
   () => {
     const dir = mkdtempSync(join(tmpdir(), 'pcf-build-date-'));

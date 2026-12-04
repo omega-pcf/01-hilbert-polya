@@ -4,47 +4,47 @@ import { join } from 'path';
 import { spawnSync } from 'child_process';
 
 /**
- * Deterministic build epoch and development identifier, both derived from the
- * CONTENT of the sources.
+ * Deterministic build epoch and development identifier.
  *
- * Why not the HEAD: the PDF embeds a creation/modification timestamp, so a
- * stamp taken from `git log -1 --pretty=%ct` made the build deterministic at a
- * FIXED HEAD but not idempotent across commits - committing the sources
- * changed the HEAD, and the next rebuild produced different bytes for an
- * unchanged source tree. A stamp taken from the sources themselves removes the
- * HEAD, the mtime and the directory-read order from the input set: the same
- * sources give the same epoch, hence the same PDF, before and after the commit
- * that records them.
+ * EPOCH: the time of the LAST COMMIT that touched the render's sources -
+ * `git log -1 --format=%ct -- <the sorted source set>` - i.e. the date of the
+ * last change to the document, not an arbitrary date and not the wall clock.
+ * The sources are `sourceTex` plus, recursively under `src/`, every `.tex`,
+ * `.cls`, `.sty` and `.bib` file: the same ordered set that feeds the digest
+ * below. Restricting the query to THAT set is what closes the build loop: a
+ * commit that only lands artifacts (`build/`, `checksums.txt`, `CITATION.cff`,
+ * `.zenodo.json`, `README.md`) is invisible here, so the PDF committed by it
+ * prints the date of the last SOURCE change and the next build prints the same
+ * date - it converges. A HEAD-wide `git log -1` instead prints, in the artifact
+ * it records, the commit BEFORE that artifact's own commit, and the next build
+ * (HEAD moved by the artifact commit) prints a different date forever.
  *
- * Formula (BASE and WINDOW are the constants below):
- *
- *   digest = SHA-256( concat, over the sources sorted by path, of
- *                     "<path> NUL <sha256 of the file bytes> LF" )
- *   epoch  = BASE + ( int(digest) mod WINDOW )
- *   dev id = first DEV_ID_LENGTH hex characters of the same digest
- *
- * The sources are the committed `sourceTex` plus, recursively under `src/`,
- * every `.tex`, `.cls`, `.sty` and `.bib` file - the text that enters the
- * render. Paths are sorted explicitly so the digest never depends on
- * readdir order, and the tree is walked from a fixed root rather than from a
- * glob.
- *
- * The same digest names the DEVELOPMENT build (SPEC-004 §2 as amended
- * 2026-12-02): `vX.Y.Z-dev@<id>` prints the digest's first DEV_ID_LENGTH hex,
- * so the id derives from the source content, not from the commit - the same
- * tree yields the same id before and after the commit that records it, and the
- * epoch and the id move together by construction (one digest, two
- * projections). `-dirty` compares the WORKING-TREE digest against the digest
- * of the same source set as recorded at HEAD: content against content, never a
+ * DEV ID: first DEV_ID_LENGTH hex characters of a SHA-256 over the CONTENT of
+ * the same source set. The identifier names the state of the tree, not a
+ * commit: the same tree yields the same id before and after the commit that
+ * records it. `-dirty` compares the WORKING-TREE digest against the digest of
+ * the same source set as recorded at HEAD: content against content, never a
  * `git status` string that any touched file could flip.
  *
- * The printed "Last modified" date is therefore a deterministic function of
- * the sources, not the wall clock; with BASE = 2025-01-01T00:00:00Z and a
- * two-year window it always falls inside 2025-2026.
+ *   epoch  = git log -1 --format=%ct -- <sources sorted by path>
+ *   digest = SHA-256( concat, over the same sources sorted by path, of
+ *                     "<path> NUL <sha256 of the file bytes> LF" )
+ *   dev id = first DEV_ID_LENGTH hex characters of digest
+ *
+ * Paths are sorted explicitly so neither value depends on readdir order, and
+ * the tree is walked from a fixed root rather than from a glob.
+ *
+ * FALLBACK: when git is unavailable or the source set has no history (a fresh
+ * repository, a tree copied without `.git`), the epoch falls back to the
+ * content digest mapped into the fixed window below - the pre-2026-12-03
+ * behaviour - and the fallback is reported on stderr so a reproducibility run
+ * can see which construction produced the stamp. With BASE =
+ * 2025-01-01T00:00:00Z and a two-year window that fallback always lands inside
+ * 2025-2026.
  *
  * Precedence: an explicit SOURCE_DATE_EPOCH in the environment (CI, an
- * auditable reproduction run) wins over the derived value of the EPOCH; the
- * development identifier never reads the environment.
+ * auditable reproduction run) wins over both; the development identifier never
+ * reads the environment.
  */
 export const EPOCH_BASE = 1735689600; // 2025-01-01T00:00:00Z
 export const EPOCH_WINDOW = 63072000; // 2 * 365 days -> 2025-01-01 .. 2026-12-31
@@ -175,10 +175,49 @@ export function isSourceTreeDirty(opts: {
   return workTreeDigest !== headDigest;
 }
 
+/**
+ * Commit time (seconds since the epoch) of the most recent commit that touched
+ * any file of the render's SOURCE set, or `null` when git is unavailable or
+ * that set carries no history.
+ *
+ * The pathspec is exactly `sourceFiles(sourceTex)` - the same ordered list the
+ * digest fingerprints - so a commit that only lands artifacts cannot move the
+ * stamp and the build converges (see the header comment for the loop it
+ * closes). Paths are passed after `--`, so none can be read as a revision.
+ */
+export function getSourceCommitEpoch(opts: { sourceTex?: string } = {}): number | null {
+  const sourceTex = opts.sourceTex ?? 'main.tex';
+  const files = sourceFiles(sourceTex);
+  const result = spawnSync('git', ['log', '-1', '--format=%ct', '--', ...files], {
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  if (result.error || result.status !== 0) return null;
+  const stamp = (result.stdout ?? '').trim();
+  if (!/^\d+$/.test(stamp)) return null;
+  return parseInt(stamp, 10);
+}
+
+/**
+ * The epoch that stamps the PDF and the page-1 "Last modified" date.
+ *
+ * Order: an explicit `SOURCE_DATE_EPOCH` in the environment (CI, an auditable
+ * reproduction run), then the last commit that touched the sources, and only
+ * when neither exists the content digest mapped into the fixed window - the
+ * fallback is reported on stderr so a run can tell which construction produced
+ * the stamp.
+ */
 export function getSourceEpoch(opts: { sourceTex?: string; sourceTexBytes?: string } = {}): number {
   const external = process.env.SOURCE_DATE_EPOCH;
   if (external && /^\d+$/.test(external)) return parseInt(external, 10);
 
+  const commitEpoch = getSourceCommitEpoch(opts);
+  if (commitEpoch !== null) return commitEpoch;
+
+  console.warn(
+    '⚠️  build epoch: the source set has no commit history (or git is unavailable); ' +
+      'falling back to the content digest window. Set SOURCE_DATE_EPOCH to pin the stamp.'
+  );
   const digest = getSourceDigest(opts);
   const hash = BigInt('0x' + digest);
   return EPOCH_BASE + Number(hash % BigInt(EPOCH_WINDOW));

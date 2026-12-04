@@ -28,14 +28,14 @@
     "scripts/tasks/selfcitations.ts": "1a58e58b836fd80d892b697d072ee23dceecec44871e59f07b9f8b81c6e43817",
     "scripts/tasks/witness-inventory.ts": "540a4018adb860fa3efb815921fc464c869f3ae0ca665a38329543b406eda6fd",
     "scripts/tests/atomic-pdf-swap.test.ts": "f95f2ab6f67ee5b08390a028d94491eeb954a2f39ab5826012bdec6863e0cabb",
-    "scripts/tests/build-date.test.ts": "1ec8f70772dacf5124e1629ca5500b8bb6caba73a62566612e8ded0386d17683",
+    "scripts/tests/build-date.test.ts": "925e8cf30d18ecbe0e60a76c4c44a133c08073fc26d3de0321e6fd95a5d1c236",
     "scripts/tests/dev-identifier.test.ts": "607d0fb8fc280c9cd14ca58c42c392366aa08f30d0f92878fe2623b4868d6733",
     "scripts/tests/keywords-parity.test.ts": "9bbc8a5c97f85cc40d9aa6018b1ac9a22ee953fd55387c31d624b92ccd723aed",
     "scripts/tests/preprint-notes.test.ts": "19b2ba44f3610562f034037c6a8758e0d9ed021fc1d7cb6414279623f43c8425",
     "scripts/types.ts": "e7fc5ee14bb47d5c6ece4134c03a367f4996196852ebf5caee012506b6156249",
     "scripts/types/global.d.ts": "4db2b226aabceeaeb8044153383732af681c086fca3199b2246b9babde324c39",
-    "scripts/utils/builddate.ts": "8d38c5ca13efc5e694b551351fe39167ae78c1ee7fdfc376080e4af929927eea",
-    "scripts/utils/git.ts": "9d87cda4c2a0d6fd4a496462daa4f3a70e794232adbd1e75480e7c158255ded3",
+    "scripts/utils/builddate.ts": "b59d03ac5d19dd303401e610a736ad3486555d273e8b1a6de700a8f7f78a834d",
+    "scripts/utils/git.ts": "a86d168e81e727331951c172a86a5780214783080480f4e8cd2a28f14131141d",
     "tsconfig.json": "21b2a786ade3958722eabb034f22d28fff35f249dc9e5cd47e16ba3b63ad5c5c"
   },
   "excluded": {
