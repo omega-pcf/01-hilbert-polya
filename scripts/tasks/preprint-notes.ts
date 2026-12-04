@@ -11,11 +11,19 @@
  *
  * WHICH RECORD GETS THE NOTE.  Only the entry that *is* this repository's own
  * paper: the one whose `DOI` equals `package.json`'s `metadata.doi` (the
- * concept DOI) and whose key is in SELF_CITATION_KEYS.  A sibling's record
- * (`CW6`, `F1`, `HP26`, …) is a citation of another paper at another version,
- * and stamping this repository's number on it would be a fabricated version —
- * exactly the defect this file exists to prevent.  Those entries keep the
- * note they carry.
+ * concept DOI).  The DOI is the whole test — a record that carries this
+ * repository's concept DOI *is* this repository's paper, whatever its citation
+ * key happens to be called today.  A sibling's record (`CW6`, `F1`,
+ * `gonzalez26cw`, …) is a citation of another paper at another version, and
+ * stamping this repository's number on it would be a fabricated version —
+ * exactly the defect this file exists to prevent.  Those entries keep the note
+ * they carry.
+ *
+ * `SELF_CITATION_KEYS` is a fallback for a repository that is not deposited
+ * yet (`package.json` carries no `metadata.doi`): there an entry with no DOI of
+ * its own whose key is in the list is taken as the paper's own record.  The
+ * list is never consulted once the concept DOI exists, so renaming a citation
+ * alias can never silently stop the note from being written.
  *
  * Idempotent by construction: the desired note is a pure function of (note
  * minus any trailing version clause, version), so f(f(x)) = f(x) and a second
@@ -34,20 +42,19 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 /**
- * The family's Zenodo self-citations.  A record outside this list is never
- * touched, even when its DOI collides: the list is the licence to edit.
+ * The family's canonical citation keys, as a FALLBACK only: consulted when this
+ * repository has no concept DOI yet (see the header).  A stale entry here
+ * cannot stop a deposited repository from writing its note, because the DOI
+ * test comes first; keep it aligned with `references/naming-and-census.md`.
  */
 export const SELF_CITATION_KEYS = [
-  'gonzalez26',
   'gonzalez25hp',
   'gonzalez26oddzeta',
   'gonzalez26cw',
   'gonzalez26mersenne',
   'gonzalez26ds',
-  'gonzalez26granularity',
-  'CW6',
-  'F1',
-  'HP26',
+  'gonzalez26presentacion',
+  'gonzalez26representacion',
 ] as const;
 
 /** The conventional CSL export of a repository; absence of it is a skip. */
@@ -64,6 +71,25 @@ interface CslItem {
   DOI?: string;
   note?: string;
   [key: string]: unknown;
+}
+
+/** A DOI compares case-insensitively; the surrounding space never matters. */
+function normalizeDoi(doi: unknown): string | undefined {
+  return typeof doi === 'string' && doi.trim() !== '' ? doi.trim().toLowerCase() : undefined;
+}
+
+/**
+ * Whether `item` is this repository's own paper — the only record allowed to
+ * carry this repository's version.
+ *
+ * With a concept DOI the DOI decides, key or no key.  Without one (a paper not
+ * yet deposited) the key list is the evidence, and only for an entry that
+ * carries no DOI at all: an entry with somebody else's DOI is a sibling.
+ */
+export function isOwnRecord(item: CslItem, key: string, ownDoi: string | undefined): boolean {
+  const doi = normalizeDoi(item.DOI);
+  if (ownDoi !== undefined) return doi === ownDoi;
+  return doi === undefined && (SELF_CITATION_KEYS as readonly string[]).includes(key);
 }
 
 /**
@@ -123,7 +149,7 @@ function main(argv: string[]): number {
     console.error(`[preprint-notes] package.json version must be a clean X.Y.Z, got ${String(version)}`);
     return 1;
   }
-  const ownDoi = pkg.metadata?.doi;
+  const ownDoi = normalizeDoi(pkg.metadata?.doi);
 
   const source = readFileSync(cslPath, 'utf8');
   const items = JSON.parse(source) as CslItem[];
@@ -131,11 +157,14 @@ function main(argv: string[]): number {
 
   for (const item of items) {
     const key = item.id ?? item['citation-key'];
-    if (!key || !(SELF_CITATION_KEYS as readonly string[]).includes(key)) continue;
+    if (!key) continue;
+    // A record worth looking at names one of ours, or carries our concept DOI.
+    const listed = (SELF_CITATION_KEYS as readonly string[]).includes(key);
+    const carriesOwnDoi = ownDoi !== undefined && normalizeDoi(item.DOI) === ownDoi;
+    if (!listed && !carriesOwnDoi) continue;
     plan.total += 1;
 
-    // Only this repository's own record may carry this repository's version.
-    if (!ownDoi || item.DOI !== ownDoi) {
+    if (!isOwnRecord(item, key, ownDoi)) {
       plan.skipped.push(key);
       continue;
     }

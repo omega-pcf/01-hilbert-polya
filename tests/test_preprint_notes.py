@@ -9,7 +9,9 @@ and are pinned here:
   second run writes nothing (``f(f(x)) = f(x)``);
 * the rest of the note survives — the clause is appended, never a replacement
   for a sentence that says which version/DOI was read;
-* a sibling's record is never stamped with this repository's version.
+* a sibling's record is never stamped with this repository's version, and the
+  record that carries our concept DOI is stamped whatever its citation key is
+  called — the DOI identifies the paper, not the alias.
 
 Each case runs the real CLI in a temporary directory, as
 ``tests/test_csl_schema.py`` does, so the assertion is on the file a human
@@ -39,10 +41,11 @@ def run(root: Path, *flags: str) -> subprocess.CompletedProcess:
     )
 
 
-def write_case(root: Path, items: list[dict], version: str = "2.0.2") -> Path:
+def write_case(root: Path, items: list[dict], version: str = "2.0.2", doi: str | None = OWN_DOI) -> Path:
     (root / "citation.csl.json").write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
+    metadata = {} if doi is None else {"doi": doi}
     (root / "package.json").write_text(
-        json.dumps({"version": version, "metadata": {"doi": OWN_DOI}}, indent=2) + "\n",
+        json.dumps({"version": version, "metadata": metadata}, indent=2) + "\n",
         encoding="utf-8",
     )
     return root / "citation.csl.json"
@@ -105,17 +108,48 @@ def test_a_siblings_record_is_not_stamped(tmp_path: Path) -> None:
         tmp_path,
         [
             {"id": "gonzalez26oddzeta", "DOI": OWN_DOI, "type": "article"},
-            {"id": "CW6", "DOI": "10.5281/zenodo.21343602", "type": "article", "note": "Preprint, version 1.3.0"},
-            {"id": "unlisted", "DOI": OWN_DOI, "type": "article", "note": "not a self-citation key"},
+            {"id": "gonzalez26cw", "DOI": "10.5281/zenodo.21343602", "type": "article", "note": "Preprint, version 1.3.0"},
         ],
     )
     run(tmp_path)
 
     assert note_of(source, "gonzalez26oddzeta") == "Preprint, version 2.0.2"
-    # Another paper's preprint, another version: untouched.
-    assert note_of(source, "CW6") == "Preprint, version 1.3.0"
-    # The key list is the licence to edit, even at our own DOI.
+    # A sibling's preprint (canonical key, its own DOI), another version: untouched.
+    assert note_of(source, "gonzalez26cw") == "Preprint, version 1.3.0"
+
+
+def test_our_record_is_stamped_whatever_its_key_is_called(tmp_path: Path) -> None:
+    # A renamed alias must not stop the note: the concept DOI is the identifier.
+    source = write_case(
+        tmp_path,
+        [
+            {"id": "gonzalez26oddzetaRenamed", "DOI": OWN_DOI, "type": "article"},
+            {"id": "gonzalez26cw", "DOI": "10.5281/zenodo.21343602", "type": "article", "note": "Preprint"},
+        ],
+    )
+    run(tmp_path)
+
+    assert note_of(source, "gonzalez26oddzetaRenamed") == "Preprint, version 2.0.2"
+    assert note_of(source, "gonzalez26cw") == "Preprint"
+
+
+def test_without_a_concept_doi_the_key_list_is_the_fallback(tmp_path: Path) -> None:
+    source = write_case(
+        tmp_path,
+        [
+            {"id": "gonzalez26oddzeta", "type": "article"},
+            {"id": "unlisted", "type": "article", "note": "not a self-citation key"},
+            {"id": "gonzalez26cw", "DOI": "10.5281/zenodo.21343602", "type": "article", "note": "Preprint, version 1.3.0"},
+        ],
+        doi=None,
+    )
+    run(tmp_path)
+
+    # No DOI in package.json: a listed key with no DOI of its own is ours.
+    assert note_of(source, "gonzalez26oddzeta") == "Preprint, version 2.0.2"
     assert note_of(source, "unlisted") == "not a self-citation key"
+    # An entry carrying somebody else's DOI stays a sibling.
+    assert note_of(source, "gonzalez26cw") == "Preprint, version 1.3.0"
 
 
 def test_check_fails_when_stale_and_passes_when_fresh(tmp_path: Path) -> None:
