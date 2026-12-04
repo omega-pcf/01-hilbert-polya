@@ -13,9 +13,11 @@ import os
 # Deterministic PDFs: matplotlib writes the wall clock into /CreationDate
 # unless SOURCE_DATE_EPOCH is set, so every run used to rewrite these bytes
 # and leave `git status images/` dirty.  Pinned to the timestamp of the
-# figure round that produced images/ (2026-11-09 19:31:03 -06:00); an
-# explicitly exported SOURCE_DATE_EPOCH still wins.  See docs/figures.md.
-os.environ.setdefault("SOURCE_DATE_EPOCH", "1794274263")
+# figure round that produced images/ (2026-11-09 19:31:03 -06:00), and
+# FORCED rather than defaulted: a build or a release exports its own
+# SOURCE_DATE_EPOCH, which matplotlib would stamp into every figure and
+# drift the committed bytes on each release.  See docs/figures.md.
+os.environ["SOURCE_DATE_EPOCH"] = "1794274263"
 
 import matplotlib
 import matplotlib.pyplot as plt
