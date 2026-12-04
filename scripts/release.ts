@@ -39,7 +39,14 @@ export function isoAtProjectZone(epochSeconds: number): string {
 function main(): void {
   const now = Math.floor(Date.now() / 1000);
   const stamp = isoAtProjectZone(now);
-  const args = process.argv.slice(2);
+  // Non-interactive by design.  release-it confirms each task only in
+  // interactive mode, and the waiting time between confirmations is the window
+  // in which a rebuild can replace the artifact `github.assets` uploads
+  // (04-mersenne-cr v0.5.0 published `v0.5.0-dev@<id>-dirty` while the tag
+  // carried the clean version).  `--ci` collapses the sequence to machine
+  // speed; the version then comes from `getIncrementedVersionCI`, determined
+  // by the commits.  An explicit `--no-ci` later in argv restores the prompts.
+  const args = ['--ci', ...process.argv.slice(2)];
 
   const result = spawnSync(
     'pnpm',

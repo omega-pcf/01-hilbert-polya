@@ -227,29 +227,40 @@ two agree by construction: at the tag, the epoch derived from the sources *is*
 the epoch the render used, and the released PDF rebuilds byte for byte.
 
 
-### While a release is in flight
+### Non-interactive by design
 
-`release-it` uploads `build/document-v*.pdf` **from the working tree at upload
-time**, so no ordinary `pnpm run build` may run in the repository between the
-bump and the GitHub upload: a rebuild in that window replaces the file the
-upload ships (04-mersenne-cr v0.5.0 published `v0.5.0-dev@<id>-dirty` on
-2026-12-04 this way while the tag itself carried the clean version — a slow
-push widens the window, so prefer letting the release finish before touching
-the repository again).
+`pnpm run release` passes `--ci` to release-it (in `scripts/release.ts`), so the
+four confirmations — commit, tag, push, create release — never appear: the
+release runs as one continuous sequence at machine speed, and the version comes
+from `getIncrementedVersionCI` of the conventional-changelog plugin, determined
+by the commits.  Those confirmations exist only in interactive mode, and their
+waiting time was the window in which a rebuild could replace the artifact that
+`github.assets` uploads (04-mersenne-cr v0.5.0 published `v0.5.0-dev@<id>-dirty`
+on 2026-12-04 while the tag carried the clean version).  An explicit `--no-ci`
+restores the prompts if they are ever wanted.
 
-The `after:release` guard (`scripts/tasks/verify-release.ts`) enforces this
-locally and without touching the network: it compares the on-disk artifact
-against the tag's own `checksums.txt` and fails the release with the recipe
-below if they diverge.
+Two guards bracket the GitHub step; both compare the on-disk artifact against
+the tag's own `checksums.txt`, locally and without network access:
 
-If the guard fails — or a GitHub step was retried after a delay — the tag is
-the release; re-upload it from git, never from a rebuilt working tree:
+- `before:github:release` — aborts **before** the release is created and the
+  assets uploaded, if the working tree no longer matches the tag;
+- `after:release` — verifies the same after the fact and prints the recipe.
+
+Even at machine speed the rule stands: no ordinary `pnpm run build` in the
+repository while a release is in flight — the window is seconds rather than
+minutes, and the guards enforce it.
+
+If a guard fails, or a GitHub step was retried after a delay, the tag is the
+release: re-upload it from git, never from a rebuilt working tree.
 
 ```bash
 git show vX.Y.Z:build/document-vX.Y.Z.pdf > /tmp/document-vX.Y.Z.pdf
 git show vX.Y.Z:checksums.txt > /tmp/checksums.txt
 gh release upload vX.Y.Z /tmp/document-vX.Y.Z.pdf /tmp/checksums.txt --clobber
 ```
+
+The native release-it equivalent for an existing tag is
+`release-it --no-increment --no-git --github.update --github.assets=…`.
 
 
 ## Installation
