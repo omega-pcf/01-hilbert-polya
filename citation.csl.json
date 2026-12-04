@@ -3368,8 +3368,8 @@
     ],
     "DOI": "10.5281/zenodo.19492791",
     "type": "article",
-    "id": "gonzalez26",
-    "citation-key": "gonzalez26",
+    "id": "gonzalez26oddzeta",
+    "citation-key": "gonzalez26oddzeta",
     "issued": {
       "date-parts": [
         [
@@ -3378,7 +3378,7 @@
       ]
     },
     "note": "Preprint",
-    "title": "Odd Zeta Values from the PCF Torus: φ and π as Arithmetic-Geometric Sources",
+    "title": "Odd Zeta Values from Pentagonal 𝔽₁-Descent: a Λ-structure on ℤ[φ], the character χ₅, and the zeta function",
     "URL": "https://doi.org/10.5281/zenodo.19492791"
   },
   {
