@@ -31,7 +31,7 @@
     "scripts/tests/build-date.test.ts": "1ec8f70772dacf5124e1629ca5500b8bb6caba73a62566612e8ded0386d17683",
     "scripts/tests/dev-identifier.test.ts": "607d0fb8fc280c9cd14ca58c42c392366aa08f30d0f92878fe2623b4868d6733",
     "scripts/tests/keywords-parity.test.ts": "9bbc8a5c97f85cc40d9aa6018b1ac9a22ee953fd55387c31d624b92ccd723aed",
-    "scripts/tests/preprint-notes.test.ts": "a334859238ab31dc694c0580a909953f63f51184c1b1612880ee84cb909351a6",
+    "scripts/tests/preprint-notes.test.ts": "19b2ba44f3610562f034037c6a8758e0d9ed021fc1d7cb6414279623f43c8425",
     "scripts/types.ts": "e7fc5ee14bb47d5c6ece4134c03a367f4996196852ebf5caee012506b6156249",
     "scripts/types/global.d.ts": "4db2b226aabceeaeb8044153383732af681c086fca3199b2246b9babde324c39",
     "scripts/utils/builddate.ts": "8d38c5ca13efc5e694b551351fe39167ae78c1ee7fdfc376080e4af929927eea",
