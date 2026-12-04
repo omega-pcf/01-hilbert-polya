@@ -13,7 +13,10 @@
  *   only for an entry that has no DOI of its own — an entry with somebody
  *   else's DOI stays a sibling;
  * - the note is a pure function of the previous note and the version, so a
- *   second run writes nothing and `--check` then reports `up to date`.
+ *   second run writes nothing and `--check` then reports `up to date` —
+ *   asserted after a positive control that the first run did stamp the note,
+ *   and followed by a new version that must move it: byte-identity alone is
+ *   also the identity of a run that wrote nothing at all.
  *
  * Every case builds its own `citation.csl.json` and `package.json` in a fresh
  * temporary directory and runs the real CLI there, so the assertion is on the
@@ -27,6 +30,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'child_process';
+import { createHash } from 'crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -88,6 +92,11 @@ function cleanup(dir: string): void {
   rmSync(dir, { recursive: true, force: true });
 }
 
+/** SHA-256 of the bytes a human reads, not of a re-serialised object. */
+function digestOf(dir: string): string {
+  return createHash('sha256').update(readFileSync(join(dir, 'citation.csl.json'))).digest('hex');
+}
+
 test('an empty note becomes the version clause', () => {
   const dir = writeCase([{ id: LISTED_KEY, DOI: OWN_DOI, type: 'article' }]);
   try {
@@ -122,17 +131,46 @@ test('existing prose survives and closes its sentence', () => {
 test('a second run writes nothing and --check then reports up to date', () => {
   const dir = writeCase([{ id: LISTED_KEY, DOI: OWN_DOI, type: 'article', note: 'Concept DOI.' }]);
   try {
-    assert.equal(run(dir).status, 0);
-    const first = readFileSync(join(dir, 'citation.csl.json'), 'utf8');
+    // Positive control: without it the byte-identity below would also hold for
+    // a run that never stamped the note (a guard that skipped its own record),
+    // and the case would measure nothing.
+    const first = run(dir);
+    assert.equal(first.status, 0, first.stdout + first.stderr);
+    assert.match(
+      noteOf(dir, LISTED_KEY) ?? '',
+      /^Concept DOI\. Preprint, version 9\.8\.7$/,
+      `first run did not stamp the note: ${JSON.stringify(noteOf(dir, LISTED_KEY))}`
+    );
+    const stamped = digestOf(dir);
 
+    // Second run: the same bytes, no rewrite, and --check agrees.
     const second = run(dir);
     assert.equal(second.status, 0, second.stderr);
-    assert.equal(readFileSync(join(dir, 'citation.csl.json'), 'utf8'), first);
+    assert.equal(digestOf(dir), stamped);
     assert.match(second.stdout, /already state version 9\.8\.7/);
 
     const fresh = run(dir, '--check');
     assert.equal(fresh.status, 0, fresh.stderr);
     assert.match(fresh.stdout, /up to date/);
+
+    // Third run: idempotence with substance — a new package.json version must
+    // move the note. A run that writes nothing is not idempotent, it is inert.
+    const pkgPath = join(dir, 'package.json');
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as Record<string, unknown>;
+    writeFileSync(pkgPath, `${JSON.stringify({ ...pkg, version: '7.7.7' }, null, 2)}\n`, 'utf8');
+
+    const third = run(dir);
+    assert.equal(third.status, 0, third.stdout + third.stderr);
+    assert.match(
+      noteOf(dir, LISTED_KEY) ?? '',
+      /^Concept DOI\. Preprint, version 7\.7\.7$/,
+      `third run did not follow package.json: ${JSON.stringify(noteOf(dir, LISTED_KEY))}`
+    );
+    assert.notEqual(digestOf(dir), stamped, 'the note did not change with the version');
+
+    const renewed = run(dir, '--check');
+    assert.equal(renewed.status, 0, renewed.stderr);
+    assert.match(renewed.stdout, /up to date \(version 7\.7\.7\)/);
   } finally {
     cleanup(dir);
   }
