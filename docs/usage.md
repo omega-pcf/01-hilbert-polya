@@ -215,6 +215,18 @@ pnpm run release         # Full release: bump → build → tag → GitHub → Z
 pnpm run release:dry-run # Preview without changes
 ```
 
+Both go through `scripts/release.ts`, which fixes one timestamp **before**
+`release-it` runs and hands it to three places at once: `SOURCE_DATE_EPOCH`
+(what the render prints and stamps into the PDF), `GIT_AUTHOR_DATE` and
+`GIT_COMMITTER_DATE` (the times of the `chore: release vX.Y.Z` commit). The
+release artifact is rendered in `after:bump`, *before* that commit exists, so
+a render that asked git for the date of its sources would print the previous
+source commit — a date a rebuild at the tag could never reproduce, because the
+release commit itself edits `main.tex`. Writing the commit time here makes the
+two agree by construction: at the tag, the epoch derived from the sources *is*
+the epoch the render used, and the released PDF rebuilds byte for byte.
+
+
 ## Installation
 
 ```bash

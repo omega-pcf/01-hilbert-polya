@@ -34,8 +34,8 @@
     "build": "pnpm exec tsx scripts/build.ts",
     "build:full": "pnpm run generate:figures && pnpm run build",
     "build:cleanup": "pnpm exec tsx scripts/tasks/cleanup.ts",
-    "release": "dotenv -e .env -- release-it",
-    "release:dry-run": "pnpm run build:full && dotenv -e .env -- release-it --dry-run --no-git.requireCleanWorkingDir"
+    "release": "pnpm exec tsx scripts/release.ts",
+    "release:dry-run": "pnpm run build:full && pnpm exec tsx scripts/release.ts --dry-run --no-git.requireCleanWorkingDir"
   },
   "packageManager": "pnpm@9.0.0",
   "private": true,

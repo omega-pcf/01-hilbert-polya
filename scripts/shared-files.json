@@ -13,6 +13,7 @@
     "docs/witness-decisions.md": "bc8392676eb39d71571b1bcc6ed6381e457f71bf254d14295b0ad8435da145f0",
     "scripts/build.ts": "3fd7a36eac059201be618f2b3510b15552a5cf7d59588b8598ce3c0ae7d106bf",
     "scripts/generate_types.ts": "25a337d8256b6653ffffb47ca13bac9385b62e3ef6be7fcfcf2852af0c1844cf",
+    "scripts/release.ts": "4e954c0e40ea6945872c412c8d1991af8bd32ff6a11df437e1d2c4b8bbf8ab43",
     "scripts/schemas/README.md": "b089c4f6c637234f5d7a9f8cc7b7b311266813c53d7bffe9b44779be41657f90",
     "scripts/schemas/cff-schema.json": "a66c5cb15a5a8c3149debdc834442d9e8a26f988524753122c5390a9dc42b57e",
     "scripts/schemas/csl-data.json": "257f86d4c3f19e15c7208657512ad4c9559a3b0d83b03360ed006c5f02d2977c",
