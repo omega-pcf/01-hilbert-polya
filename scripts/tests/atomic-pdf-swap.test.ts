@@ -44,6 +44,7 @@ import { basename, join } from 'path';
 import { compilePDF, spawnLatexmk } from '../tasks/compile.js';
 import type { SpawnFn } from '../tasks/compile.js';
 import { cleanBuildDir, cleanBuildIntermediates, cleanupOldVersions, resetGeneratedFiles } from '../tasks/cleanup.js';
+import { releaseArtifactProblems } from '../tasks/verify-release.js';
 import type { ReleaseConfig } from '../types.js';
 
 const VERSION = '1.0.0';
@@ -334,4 +335,31 @@ test('resetGeneratedFiles resets only the named tracked files, never the repo', 
     assert.equal(readFileSync(join(dir, 'untracked.txt'), 'utf8'), 'dirty', 'an untracked file has no committed state');
     assert.equal(String(git('status', '--porcelain').stdout).trimEnd(), ' M foreign.txt\n?? untracked.txt');
   });
+});
+
+test('the release artifact guard compares the on-disk PDF against the tag', () => {
+  const tag = 'a'.repeat(64);
+  const facts = { version: '1.0.0', tagChecksums: `${tag}  build/document-v1.0.0.pdf\n` };
+
+  assert.deepEqual(
+    releaseArtifactProblems({ ...facts, diskPdfSha: tag, diskChecksums: `${tag}  build/document-v1.0.0.pdf\n` }),
+    [],
+    'the tag artifact passes'
+  );
+
+  const rebuilt = releaseArtifactProblems({
+    ...facts,
+    diskPdfSha: 'b'.repeat(64),
+    diskChecksums: `${tag}  build/document-v1.0.0.pdf\n`,
+  });
+  assert.equal(rebuilt.length, 1);
+  assert.match(rebuilt[0], /rebuilt after the release render/);
+
+  const drifted = releaseArtifactProblems({
+    ...facts,
+    diskPdfSha: tag,
+    diskChecksums: `${'c'.repeat(64)}  build/document-v1.0.0.pdf\n`,
+  });
+  assert.equal(drifted.length, 1);
+  assert.match(drifted[0], /working-tree checksums\.txt/);
 });

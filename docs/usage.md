@@ -227,6 +227,31 @@ two agree by construction: at the tag, the epoch derived from the sources *is*
 the epoch the render used, and the released PDF rebuilds byte for byte.
 
 
+### While a release is in flight
+
+`release-it` uploads `build/document-v*.pdf` **from the working tree at upload
+time**, so no ordinary `pnpm run build` may run in the repository between the
+bump and the GitHub upload: a rebuild in that window replaces the file the
+upload ships (04-mersenne-cr v0.5.0 published `v0.5.0-dev@<id>-dirty` on
+2026-12-04 this way while the tag itself carried the clean version — a slow
+push widens the window, so prefer letting the release finish before touching
+the repository again).
+
+The `after:release` guard (`scripts/tasks/verify-release.ts`) enforces this
+locally and without touching the network: it compares the on-disk artifact
+against the tag's own `checksums.txt` and fails the release with the recipe
+below if they diverge.
+
+If the guard fails — or a GitHub step was retried after a delay — the tag is
+the release; re-upload it from git, never from a rebuilt working tree:
+
+```bash
+git show vX.Y.Z:build/document-vX.Y.Z.pdf > /tmp/document-vX.Y.Z.pdf
+git show vX.Y.Z:checksums.txt > /tmp/checksums.txt
+gh release upload vX.Y.Z /tmp/document-vX.Y.Z.pdf /tmp/checksums.txt --clobber
+```
+
+
 ## Installation
 
 ```bash
