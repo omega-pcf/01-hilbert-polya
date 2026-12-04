@@ -4,7 +4,7 @@ title: "The Hilbert–Pólya Operator and the Primitive Structure of the Complex
   Plane: Between 𝔽₁, String Theory, and Ancient Geometry"
 type: software
 version: 2.6.0
-date-released: 2026-12-02
+date-released: 2026-12-03
 authors:
   - family-names: González García
     given-names: Jorge Armando
@@ -2437,8 +2437,8 @@ references:
         value: 10.5281/zenodo.19492791
       - type: url
         value: https://doi.org/10.5281/zenodo.19492791
-    title: "Odd Zeta Values from the PCF Torus: φ and π as Arithmetic-Geometric
-      Sources"
+    title: "Odd Zeta Values from Pentagonal 𝔽₁-Descent: a Λ-structure on ℤ[φ], the
+      character χ₅, and the zeta function"
     url: https://doi.org/10.5281/zenodo.19492791
     date-published: 2026-01-01
     year: 2026
