@@ -20,7 +20,7 @@ everything the build writes is reproducible from them.
 | title | `package.json` `description` | `CITATION.cff` `title` → `.zenodo.json` `title` |
 | abstract | `package.json` `metadata.abstract` | `CITATION.cff` `abstract` → `.zenodo.json` `description` |
 | keywords (catalog) | `package.json` `keywords` | `CITATION.cff` `keywords` → `.zenodo.json` `keywords` |
-| keywords (printed) | `package.json` `metadata.keywordsPrinted`, **verbatim-mirrored by `main.tex` `\keywords{…}`** (parity gate: `tests/test_keywords_parity.py`) | the PDF, page 1 |
+| keywords (printed) | `package.json` `metadata.keywordsPrinted`, **verbatim-mirrored by `main.tex` `\keywords{…}`** (parity gate: `scripts/tests/keywords-parity.test.ts`, run by `test:build`) | the PDF, page 1 |
 | DOI (all-versions) | `package.json` `metadata.doi` | `CITATION.cff` `doi` |
 | self-citation key | `package.json` `metadata.citationKey` | `selfcitations` → CSL notes, README regions |
 | references (the whole bibliography) | `citation.csl.json` | `CITATION.cff` `references`, `src/bibliography.bib`, `.zenodo.json` references |
