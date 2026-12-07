@@ -7,6 +7,7 @@ async function generate() {
 
   const cffSchemaPath = 'scripts/schemas/cff-schema.json';
   const zenodoSchemaPath = 'scripts/schemas/zenodo-schema.json';
+  const packageMetadataSchemaPath = 'scripts/schemas/package-metadata.schema.json';
   const outputPath = 'scripts/types.ts';
 
   try {
@@ -26,11 +27,22 @@ async function generate() {
       unreachableDefinitions: true
     });
 
-    // 3. Combine and add CiteStyle/CSL imports
+    // 3. Generate package.json metadata types (SPEC-006 §4.2 — the raw
+    // identity block; hand-edited, schema-gated, projected into the CFF).
+    console.log(`  Processing ${packageMetadataSchemaPath}...`);
+    const packageMetadataTypes = await compileFromFile(packageMetadataSchemaPath, {
+      bannerComment: '',
+      style: { singleQuote: true },
+      unreachableDefinitions: true
+    });
+
+    // 4. Combine and add CiteStyle/CSL imports
     const finalContent = [
       cffTypes,
       '\n// --- Zenodo Types ---\n',
       zenodoTypes,
+      '\n// --- package.json metadata (SPEC-006 §4.2) ---\n',
+      packageMetadataTypes,
       '\n// --- Manual Extensions & Citestyle Integration ---\n',
       "import type { CslItem } from '@citestyle/types';",
       'export type { CslItem };',

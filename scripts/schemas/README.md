@@ -1,8 +1,10 @@
-# Vendored schemas
+# Schemas
 
-Checked-in copies of the external JSON Schemas the build validates against.
-They are vendored so `pnpm run build` never reaches the network, and they are
-pinned by content hash so a silent upstream drift cannot slip through.
+Checked-in JSON Schemas the build validates against. Two kinds: **vendored**
+copies of external schemas, pinned by content hash so a silent upstream drift
+cannot slip through; and **authored** schemas that define the family's own
+raw-file contracts (SPEC-006). Both exist so `pnpm run build` never reaches
+the network.
 
 ## `csl-data.json`
 
@@ -35,3 +37,20 @@ unless `--strict` is passed.
 `cff-schema.json` is the Citation File Format 1.2.0 schema; `zenodo-schema.json`
 is the local projection of the Zenodo deposit contract (no official JSON Schema
 is published for it). Both are consumed by `scripts/tasks/citation.ts`.
+
+## `package-metadata.schema.json` (authored, not vendored)
+
+The contract for the `metadata` block of `package.json` — the raw home of the
+work's identity under SPEC-006 D-4 (authors, title/abstract, DOI, language,
+resource type, access right). Authored by the family: no external body
+publishes a schema for "a paper's identity inside package.json", which is
+exactly the gap SPEC-006 fills by extending npm's documented free-form field
+with a strict, gated structure.
+
+Consumed by `scripts/tasks/citation.ts` (fails the sync before anything is
+deleted or written) and by `scripts/tests/identity-parity.test.ts` (the
+`pnpm run validate` gate). Types are generated from it by
+`scripts/generate_types.ts` into `PackageMetadata`. Draft `draft-07`,
+`additionalProperties: false`; its vocabulary reuses the CFF 1.2 person and
+license shapes so the projection to `CITATION.cff` is a copy, not a
+translation.

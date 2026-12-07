@@ -80,8 +80,8 @@ async function main(): Promise<void> {
     console.log(`Generated files:`);
     console.log(`  - ${config.outputPdf}`);
     console.log(`  - ${config.checksumsFile}`);
-    console.log(`  - CITATION.cff (updated)`);
-    console.log(`  - .zenodo.json (generated from CITATION.cff)`);
+    console.log(`  - CITATION.cff (generated from package.json + citation.csl.json)`);
+    console.log(`  - .zenodo.json (generated from the same release metadata)`);
     console.log(`  - README.md (self-citation regions regenerated)\n`);
   } catch (error) {
     console.error(`\n❌ Build failed:`, error);

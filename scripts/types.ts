@@ -4473,6 +4473,89 @@ export interface ZenodoDepositionMetadata {
 }
 
 
+// --- package.json metadata (SPEC-006 §4.2) ---
+
+/**
+ * The `metadata` block of package.json — the raw identity of the work (SPEC-006 §4.2). Hand-edited; validated by citation.ts before every sync and by scripts/tests/identity-parity.test.ts in `validate`. Field names inside `authors` replicate CFF 1.2 vocabulary so the projection to CITATION.cff is a deterministic copy, not a translation.
+ */
+export interface PackageMetadata {
+  /**
+   * Stable self-citation key (README regions, CSL notes).
+   */
+  citationKey: string;
+  /**
+   * Work abstract; feeds CITATION.cff `abstract` and .zenodo.json `description`.
+   */
+  abstract: string;
+  /**
+   * Concept DOI (all-versions). Optional only for a repository not yet deposited.
+   */
+  doi?: string;
+  /**
+   * Exact body of \keywords{...} in main.tex (parity-gated by keywords-parity.test.ts).
+   */
+  keywordsPrinted: string;
+  /**
+   * Optional Zenodo-flavoured description (may carry HTML); overrides `abstract` in .zenodo.json.
+   */
+  zenodo_description?: string;
+  /**
+   * ISO 639 code of the work (e.g. `eng`). Feeds .zenodo.json `language`.
+   */
+  language: string;
+  /**
+   * Canonical deposit type of the work. Each adapter maps it to its own vocabulary (Zenodo: upload_type=publication + publication_type=preprint). The enum is schema-gated on purpose: extending it is a deliberate two-file edit (schema + adapter map), never an accident — the 2026-07 Zenodo type flip-flop (SPEC-006 §10.1).
+   */
+  resourceType: 'preprint';
+  /**
+   * Feeds .zenodo.json `access_right`.
+   */
+  accessRight: 'open' | 'restricted' | 'embargoed' | 'closed';
+  /**
+   * Author list in CFF 1.2 vocabulary; projected verbatim into CITATION.cff `authors` and .zenodo.json `creators`.
+   *
+   * @minItems 1
+   */
+  authors: [
+    {
+      'family-names': string;
+      'given-names': string;
+      /**
+       * Full ORCID URL (CFF form).
+       */
+      orcid?: string;
+      affiliation?: string;
+    },
+    ...{
+      'family-names': string;
+      'given-names': string;
+      /**
+       * Full ORCID URL (CFF form).
+       */
+      orcid?: string;
+      affiliation?: string;
+    }[]
+  ];
+  /**
+   * Extra typed identifiers of the work (e.g. MSC2020 classification in 01–04); projected into CITATION.cff `identifiers`.
+   *
+   * @minItems 1
+   */
+  identifiers?: [
+    {
+      type: 'doi' | 'url' | 'swh' | 'other';
+      value: string;
+      description?: string;
+    },
+    ...{
+      type: 'doi' | 'url' | 'swh' | 'other';
+      value: string;
+      description?: string;
+    }[]
+  ];
+}
+
+
 // --- Manual Extensions & Citestyle Integration ---
 
 import type { CslItem } from '@citestyle/types';

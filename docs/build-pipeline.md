@@ -24,7 +24,7 @@ everything the build writes is reproducible from them.
 | DOI (all-versions) | `package.json` `metadata.doi` | `CITATION.cff` `doi` |
 | self-citation key | `package.json` `metadata.citationKey` | `selfcitations` → CSL notes, README regions |
 | references (the whole bibliography) | `citation.csl.json` | `CITATION.cff` `references`, `src/bibliography.bib`, `.zenodo.json` references |
-| root identity of the deposit (authors, `cff-version`, `message`, `license`, `url`, `repository-code`, `type`) | **`CITATION.cff` itself** — the identity root; the pipeline fails with `Missing identity root` if absent and never overwrites these fields | `.zenodo.json` `creators` ← `cff.authors` |
+| root identity of the deposit (authors, `cff-version`, `message`, `license`, `repository-code`, `type`) | **`package.json`** — `metadata.authors`, `metadata.language`, `metadata.resourceType`, `metadata.accessRight`, plus `license` and `repository.url`, all gated by `scripts/schemas/package-metadata.schema.json`; `cff-version`/`message`/`type` are generator constants (SPEC-006 D-4) | `.zenodo.json` `creators` ← `metadata.authors`; `CITATION.cff` is now wholly derived from this row |
 | version, release date | the release (`release-it` bumper + `syncCitationMetadata(version)`) | `CITATION.cff` `version`/`date-released`, `.zenodo.json` |
 | counts printed in the prose | measured (`pytest --collect-only`) | `docs/counts.md` + the `counts:begin/end` regions |
 | selfcite version line in `main.tex` | `selfcitations` (from `package.json.version`) | the `selfcite:begin/end` region |

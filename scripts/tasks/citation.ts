@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'fs';
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { stringify as stringifyYaml } from 'yaml';
 import { Ajv, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 // @ts-ignore
@@ -13,7 +13,8 @@ import { cleanBuildIntermediates } from './cleanup.js';
 import type { CslItem } from '@citestyle/types';
 import type {
   CitationFileFormat,
-  Reference,
+  License,
+  PackageMetadata,
   ZenodoDepositionMetadata
 } from '../types.js';
 
@@ -28,6 +29,7 @@ const PATHS = {
   CFF_SCHEMA: 'scripts/schemas/cff-schema.json',
   ZENODO_SCHEMA: 'scripts/schemas/zenodo-schema.json',
   CSL_SCHEMA: 'scripts/schemas/csl-data.json',
+  PACKAGE_METADATA_SCHEMA: 'scripts/schemas/package-metadata.schema.json',
   BUILD: 'build'
 };
 
@@ -49,6 +51,75 @@ function todayInProjectZone(): string {
   const now = new Date();
   const pad = (n: number): string => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
+ * CITATION.cff root constants (SPEC-006 §4.3).
+ *
+ * `type` stays `software`: the CFF 1.2 root enum admits only `software` and
+ * `dataset` (vendored cff-schema.json), so `type: preprint` is not expressable
+ * — the work's preprint identity travels in .zenodo.json via
+ * `metadata.resourceType` instead (SPEC-006 §10.1 records the schema-forced
+ * divergence).  `message` and `cff-version` are format boilerplate no repo of
+ * the family customizes.
+ */
+const CFF_VERSION = '1.2.0';
+const CFF_MESSAGE = 'If you use this software, please cite it using these metadata.';
+const CFF_TYPE = 'software' as const;
+
+/**
+ * Canonical `metadata.resourceType` → Zenodo's vocabulary (SPEC-006 §10.1).
+ *
+ * The map lives with the Zenodo adapter because the target vocabulary is
+ * Zenodo's, not the raw file's.  Extending `resourceType` is a deliberate
+ * two-file edit — schema enum plus this map — never an accident: the family
+ * flip-flopped the Zenodo type in three same-day commits on 2026-07-28/29
+ * (`upload_type: software` → invalid `publication_type` → `publication/preprint`)
+ * because the pairing lived unvalidated in code.
+ */
+const ZENODO_RESOURCE_TYPES: Record<
+  PackageMetadata['resourceType'],
+  {
+    upload_type: ZenodoDepositionMetadata['upload_type'];
+    publication_type?: ZenodoDepositionMetadata['publication_type'];
+  }
+> = {
+  preprint: { upload_type: 'publication', publication_type: 'preprint' }
+};
+
+/** package.json as the build reads it — the raw home of work identity (SPEC-006 §4.1). */
+interface PackageJson {
+  description: string;
+  keywords: [string, ...string[]];
+  license: License;
+  repository: { url: string };
+  metadata: PackageMetadata;
+}
+
+/**
+ * The in-memory release record (SPEC-006 §4.4): assembled ONLY from the two
+ * raw files (`package.json` + `citation.csl.json`), never from another derived
+ * artifact.  Every derived artifact — CITATION.cff, .zenodo.json,
+ * src/bibliography.bib — and every future deposit payload renders from this
+ * object; no adapter reads another adapter's output.
+ */
+export interface ReleaseMetadata {
+  version: string;
+  dateReleased: string;
+  title: string;
+  abstract: string;
+  keywords: [string, ...string[]];
+  doi?: string;
+  license: License;
+  repositoryCode: string;
+  authors: PackageMetadata['authors'];
+  identifiers?: PackageMetadata['identifiers'];
+  language: string;
+  resourceType: PackageMetadata['resourceType'];
+  accessRight: PackageMetadata['accessRight'];
+  zenodoDescription?: string;
+  references: NonNullable<CitationFileFormat['references']>;
+  csl: CslItem[];
 }
 
 /**
@@ -114,25 +185,35 @@ export class MetadataPipeline {
   private validator = new ValidationEngine();
 
   public sync(version: string): void {
+    // Gate the raw identity block BEFORE anything is deleted or written, so a
+    // malformed package.json.metadata fails loudly under its own label
+    // (SPEC-006 §8.1) instead of surfacing later as a CFF or Zenodo error.
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJson;
+    this.validator.validate(pkg.metadata, PATHS.PACKAGE_METADATA_SCHEMA, 'package.json.metadata');
+
     this.cleanup();
     console.log(`  Initiating standards-compliant metadata sync v${version}...`);
     
     const cslData = this.sanitizeCsl(this.loadCsl());
-    
-    // 1. Bibliography (handled by citation-js)
+
+    // 1. Assemble the IR once from the two raw files (SPEC-006 §4.4).
+    const ir = this.buildReleaseMetadata(pkg, cslData, version);
+
+    // 2. Bibliography (handled by citation-js)
     this.syncBibtex(cslData);
 
-    // 2. Project Identity (CFF root remains source of truth, references from CSL)
-    const cff = this.syncCff(cslData, version);
-
-    // 3. Zenodo Metadata (derived from sanitized CFF)
-    this.syncZenodo(cff, version);
+    // 3. Derived artifacts — each a pure render of the IR.
+    this.writeCff(ir);
+    this.writeZenodo(ir);
   }
 
   private cleanup(): void {
     console.log('  Purging rebuildable artifacts...');
     // The generated bibliography and Zenodo metadata are rebuilt from
-    // citation.csl.json, so they are deleted whole.
+    // citation.csl.json, so they are deleted whole.  CITATION.cff has been
+    // fully derived since SPEC-006 D-4 as well, but it is overwritten in
+    // place by writeCff — deleting it first would only widen the window in
+    // which a failed sync leaves the tree without it.
     [PATHS.BIB, PATHS.ZENODO].forEach(path => {
       if (existsSync(path)) {
         rmSync(path, { recursive: true, force: true });
@@ -165,7 +246,7 @@ export class MetadataPipeline {
         return `<sup>${digits}</sup>`;
       });
     };
-
+    
     return items.map(item => {
       if (item.title) item.title = sanitize(item.title);
       if (item.note) item.note = sanitize(item.note);
@@ -204,18 +285,16 @@ export class MetadataPipeline {
     console.log(`  ✓ ${PATHS.BIB} generated.`);
   }
 
-  private syncCff(items: CslItem[], version: string): CitationFileFormat {
-    if (!existsSync(PATHS.CFF)) throw new Error(`Missing identity root: ${PATHS.CFF}`);
-    const cff = parseYaml(readFileSync(PATHS.CFF, 'utf8')) as CitationFileFormat;
-
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-    cff.version = version;
-    cff['date-released'] = todayInProjectZone();
-    if (pkg.description) cff.title = pkg.description;
-    cff.abstract = pkg.metadata?.abstract || cff.abstract;
-    cff.keywords = pkg.keywords || cff.keywords;
-    if (pkg.metadata?.doi) cff.doi = pkg.metadata.doi;
-    
+  /**
+   * Assemble the release IR from the two raw files only (SPEC-006 §4.4).
+   *
+   * Reads `package.json` (identity) and the sanitized CSL items
+   * (references), runs citation-js once to shape the references into CFF
+   * form, and returns the single object every derived artifact renders
+   * from.  Nothing here reads CITATION.cff, .zenodo.json or any other
+   * generated file — the read-modify-write cycle this replaces is gone.
+   */
+  private buildReleaseMetadata(pkg: PackageJson, items: CslItem[], version: string): ReleaseMetadata {
     // Map CSL items to CFF references using citation-js
     const data = new Cite(items);
     const cffRefData = data.format('cff', { type: 'object' }) as any;
@@ -248,7 +327,7 @@ export class MetadataPipeline {
     }
     
     // Normalize citation-js output to strict CFF 1.2.0
-    cff.references = (cffRefData.references || []).map((ref: any) => {
+    const references = (cffRefData.references || []).map((ref: any) => {
       // 1. Fix date format (YYYY-MM-DD)
       const fixDate = (val: any) => {
         if (!val) return undefined;
@@ -313,15 +392,72 @@ export class MetadataPipeline {
       return ref;
     });
 
+    return {
+      version,
+      dateReleased: todayInProjectZone(),
+      title: pkg.description,
+      abstract: pkg.metadata.abstract,
+      keywords: pkg.keywords,
+      doi: pkg.metadata.doi,
+      license: pkg.license,
+      repositoryCode: pkg.repository.url.replace(/\.git$/, '').replace(/\/$/, ''),
+      authors: pkg.metadata.authors,
+      identifiers: pkg.metadata.identifiers,
+      language: pkg.metadata.language,
+      resourceType: pkg.metadata.resourceType,
+      accessRight: pkg.metadata.accessRight,
+      zenodoDescription: pkg.metadata.zenodo_description,
+      references,
+      csl: items
+    };
+  }
+
+  /**
+   * Render the IR into CITATION.cff (SPEC-006 §4.3 — fully derived).
+   *
+   * Key order matches the historical hand-authored file so a regeneration is
+   * byte-stable modulo the date fields.  Written only by this method: never
+   * read back as an input, never hand-edited (cleanup.ts has classified it
+   * as a generated release file since before SPEC-006).
+   */
+  private writeCff(ir: ReleaseMetadata): CitationFileFormat {
+    const cff: CitationFileFormat = {
+      'cff-version': CFF_VERSION,
+      message: CFF_MESSAGE,
+      title: ir.title,
+      type: CFF_TYPE,
+      version: ir.version,
+      'date-released': ir.dateReleased,
+      authors: ir.authors,
+      'repository-code': ir.repositoryCode,
+      license: ir.license,
+      keywords: ir.keywords,
+      ...(ir.identifiers ? { identifiers: ir.identifiers } : {}),
+      abstract: ir.abstract,
+      references: ir.references,
+      ...(ir.doi ? { doi: ir.doi } : {})
+    };
+
     writeFileSync(PATHS.CFF, stringifyYaml(cff));
     this.validator.validate(cff, PATHS.CFF_SCHEMA, 'CITATION.cff');
+    console.log(`  ✓ ${PATHS.CFF} generated from package.json + citation.csl.json.`);
     return cff;
   }
 
+  /**
+   * Render the IR into .zenodo.json — the committed input the official
+   * webhook reads (SPEC-006 D-2: the Zenodo channel stays as it is).
+   *
+   * The resource-type pairing (upload_type/publication_type) comes from
+   * ZENODO_RESOURCE_TYPES — never typed inline — so an unmapped canonical
+   * value fails the build instead of the deposit.
+   */
+  private writeZenodo(ir: ReleaseMetadata): void {
+    const zenodoType = ZENODO_RESOURCE_TYPES[ir.resourceType];
 
-  private syncZenodo(cff: CitationFileFormat, version: string): void {
-    // Generate references from sanitized CFF references to avoid re-parsing slop
-    const references = (cff.references || [])
+    // Generate references from the IR's sanitized CFF-form references to
+    // avoid re-parsing slop
+    const references = (ir.references || [])
       .map((ref: any) => {
         const authors = (ref.authors || [])
           .map((a: any) => `${a['family-names'] || a.name}${a['given-names'] ? ', ' + a['given-names'] : ''}`)
@@ -365,31 +501,30 @@ export class MetadataPipeline {
       })
       .sort((a, b) => a.localeCompare(b));
 
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     const zenodo: ZenodoDepositionMetadata = {
-      title: cff.title,
-      description: pkg.metadata?.zenodo_description || cff.abstract || cff.title,
-      version: version,
-      publication_date: cff['date-released'] || todayInProjectZone(),
-      creators: (cff.authors || []).map((a: any) => ({
+      title: ir.title,
+      description: ir.zenodoDescription || ir.abstract || ir.title,
+      version: ir.version,
+      publication_date: ir.dateReleased,
+      creators: (ir.authors || []).map((a: any) => ({
         name: a.name || `${a['family-names']}, ${a['given-names'] || ''}`.trim().replace(/,$/, ''),
         affiliation: a.affiliation,
         orcid: a.orcid?.replace(/.*orcid.org\//, '')
       })),
-      keywords: cff.keywords || [],
-      upload_type: 'publication',
-      publication_type: 'preprint',
-      access_right: 'open',
-      license: Array.isArray(cff.license) ? cff.license[0] : (cff.license as string || 'cc-by-4.0'),
-      language: (cff as any).language || 'eng',
-      ...(cff.doi ? { doi: cff.doi } : {}),
+      keywords: ir.keywords || [],
+      upload_type: zenodoType.upload_type,
+      ...(zenodoType.publication_type ? { publication_type: zenodoType.publication_type } : {}),
+      access_right: ir.accessRight,
+      license: Array.isArray(ir.license) ? (ir.license as any)[0] : (ir.license as string || 'cc-by-4.0'),
+      language: ir.language,
+      ...(ir.doi ? { doi: ir.doi } : {}),
       references: references
     };
 
-    if (cff['repository-code']) {
+    if (ir.repositoryCode) {
       zenodo.related_identifiers = [
         {
-          identifier: cff['repository-code'],
+          identifier: ir.repositoryCode,
           relation: 'isSupplementTo',
           resource_type: 'software'
         }
@@ -397,7 +532,7 @@ export class MetadataPipeline {
     }
 
     // Add references with DOIs as related identifiers
-    (cff.references || []).forEach((ref: any) => {
+    (ir.references || []).forEach((ref: any) => {
       if (ref.doi) {
         if (!zenodo.related_identifiers) zenodo.related_identifiers = [];
         
@@ -431,7 +566,7 @@ export class MetadataPipeline {
 
     writeFileSync(PATHS.ZENODO, JSON.stringify(zenodo, null, 2) + '\n');
     this.validator.validate(zenodo, PATHS.ZENODO_SCHEMA, '.zenodo.json');
-    console.log(`  ✓ ${PATHS.ZENODO} generated from CITATION.cff.`);
+    console.log(`  ✓ ${PATHS.ZENODO} generated from the release metadata.`);
   }
 }
 

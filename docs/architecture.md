@@ -91,8 +91,8 @@ behind row 8 in [`usage.md`](usage.md) §Counts, behind row 9 in
 | # | Chain | Source of truth (edit here) | Generator | Derived — never edit |
 |---|---|---|---|---|
 | 1 | Citation records | `citation.csl.json`, one hand-written record per `\bibitem` | `scripts/tasks/citation.ts` | `src/bibliography.bib` (keys renamed to the CSL ids) |
-| 2 | Title, abstract, keywords, DOI | `package.json` — `description`, `metadata.abstract`, `keywords`, `metadata.doi` | `citation.ts` `syncCff`: `if (pkg.description) cff.title = pkg.description` | `CITATION.cff` `title`/`abstract`/`keywords`/`doi`, then `.zenodo.json` `title`/`description` |
-| 3 | Citation identity and references | `CITATION.cff` — `authors`, `license`, `repository-code` (the identity root); its `references` come from row 1 | `citation.ts` reads the CFF, overwrites only `version`, `date-released`, `title`, `abstract`, `keywords` and `doi`, and rebuilds `references` from `citation.csl.json` via citation-js | `.zenodo.json` (rebuilt from the CFF) |
+| 2 | Title, abstract, keywords, DOI | `package.json` — `description`, `metadata.abstract`, `keywords`, `metadata.doi` | `citation.ts` `buildReleaseMetadata` → `writeCff`: the IR carries them straight from `package.json` | `CITATION.cff` `title`/`abstract`/`keywords`/`doi`, then `.zenodo.json` `title`/`description` |
+| 3 | Citation identity and references | `package.json` `metadata` (`authors`, `license`, `repository.url`, `language`, `resourceType`, `accessRight`, gated by `package-metadata.schema.json`); its `references` come from row 1 | `citation.ts` `buildReleaseMetadata` assembles the `ReleaseMetadata` IR from the two raw files; `writeCff` renders the whole CFF from it — no field is read back from a previous artifact (SPEC-006 D-4) | `CITATION.cff` (fully derived) and `.zenodo.json` (both rendered from the same IR) |
 | 4 | README self-citation regions | `CITATION.cff` + `package.json` `metadata.citationKey` | `scripts/tasks/selfcitations.ts` (idempotent: `f(f(x)) = f(x)`) | the `badge` and `citation` regions of `README.md` |
 | 5 | Printed version | `package.json` `version`, clean `X.Y.Z` | `selfcitations.ts` writes the token between the `id="version"` markers of `main.tex`; `scripts/build.ts` injects `vX.Y.Z-dev@<id>` — the id derived from the source-content digest, not from HEAD — for the render and restores the source bytes; `@release-it/bumper` copies the value on release | `CITATION.cff` `version`, `pyproject.toml` `project.version`, the `Version:` token of the page-1 footnote |
 | 6 | Dates | the content of the sources — the digest computed by `scripts/utils/git.ts` — read in the project's fixed zone | `scripts/utils/git.ts` → `SOURCE_DATE_EPOCH` plus `TZ=CST6` for latexmk in Docker; `citation.ts` pins `process.env.TZ = 'CST6'` and formats with `todayInProjectZone()` | `CITATION.cff` `date-released`, `.zenodo.json` `publication_date`, the `\builddate` of the page-1 footnote |
@@ -100,11 +100,13 @@ behind row 8 in [`usage.md`](usage.md) §Counts, behind row 9 in
 | 8 | Counts | the measurements of the working tree (no editable origin: the Lean sources with comments stripped, the `images/` inventory) | `scripts/tasks/counts.ts` (idempotent: `f(f(x)) = f(x)`) — `pnpm run counts`, `pnpm run counts:check` inside `validate`, and `build.ts` `syncCounts()` before every render | the marked region of `docs/architecture.md` and `docs/counts.md` |
 | 9 | Shared files | `scripts/shared-files.json` — the family's byte-identity manifest: every file the repositories of the family must carry unchanged, pinned with its SHA-256 (SPEC-004 §3) | `scripts/tasks/manifest.ts` — `pnpm run manifest` rewrites the hashes from the working tree, `pnpm run manifest:check` runs inside `validate` after `counts:check` | the pinned hashes themselves; a listed file edited in one repository only fails `manifest:check`, naming the file and both digests |
 
-**A title change belongs in `package.json`, not in the CFF.** Row 2 runs on
+**A change belongs in `package.json`, not in the CFF.** Row 2 runs on
 every build, so an edit of the `title` of `CITATION.cff` survives only until
-the next `pnpm run build` overwrites it from `description`. The identity
-fields are the opposite: `authors`, `license` and `repository-code` are read
-from the CFF and never written back, so they are edited there by hand.
+the next `pnpm run build` overwrites it from `description`. Since SPEC-006 D-4
+the identity fields follow the same rule: `authors`, `license` and
+`repository-code` are projected from `package.json` (`metadata.authors`,
+`license`, `repository.url`) on every sync, so no field of the CFF is edited
+by hand — a hand edit there is a data-loss bug the next build overwrites.
 
 **Why `CST6`.** Both date writers must stamp the project's own calendar day
 (UTC−06:00): `toISOString()` is UTC by definition, so a build started after

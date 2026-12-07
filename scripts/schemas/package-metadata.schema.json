@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PackageMetadata",
+  "description": "The `metadata` block of package.json — the raw identity of the work (SPEC-006 §4.2). Hand-edited; validated by citation.ts before every sync and by scripts/tests/identity-parity.test.ts in `validate`. Field names inside `authors` replicate CFF 1.2 vocabulary so the projection to CITATION.cff is a deterministic copy, not a translation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "citationKey",
+    "abstract",
+    "keywordsPrinted",
+    "authors",
+    "language",
+    "resourceType",
+    "accessRight"
+  ],
+  "properties": {
+    "citationKey": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable self-citation key (README regions, CSL notes)."
+    },
+    "abstract": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Work abstract; feeds CITATION.cff `abstract` and .zenodo.json `description`."
+    },
+    "doi": {
+      "type": "string",
+      "pattern": "^10\\.[0-9]{4,9}/\\S+$",
+      "description": "Concept DOI (all-versions). Optional only for a repository not yet deposited."
+    },
+    "keywordsPrinted": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact body of \\keywords{...} in main.tex (parity-gated by keywords-parity.test.ts)."
+    },
+    "zenodo_description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional Zenodo-flavoured description (may carry HTML); overrides `abstract` in .zenodo.json."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$",
+      "description": "ISO 639 code of the work (e.g. `eng`). Feeds .zenodo.json `language`."
+    },
+    "resourceType": {
+      "type": "string",
+      "enum": ["preprint"],
+      "description": "Canonical deposit type of the work. Each adapter maps it to its own vocabulary (Zenodo: upload_type=publication + publication_type=preprint). The enum is schema-gated on purpose: extending it is a deliberate two-file edit (schema + adapter map), never an accident — the 2026-07 Zenodo type flip-flop (SPEC-006 §10.1)."
+    },
+    "accessRight": {
+      "type": "string",
+      "enum": ["open", "restricted", "embargoed", "closed"],
+      "description": "Feeds .zenodo.json `access_right`."
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Author list in CFF 1.2 vocabulary; projected verbatim into CITATION.cff `authors` and .zenodo.json `creators`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family-names", "given-names"],
+        "properties": {
+          "family-names": { "type": "string", "minLength": 1 },
+          "given-names": { "type": "string", "minLength": 1 },
+          "orcid": {
+            "type": "string",
+            "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
+            "description": "Full ORCID URL (CFF form)."
+          },
+          "affiliation": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "identifiers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Extra typed identifiers of the work (e.g. MSC2020 classification in 01–04); projected into CITATION.cff `identifiers`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "value"],
+        "properties": {
+          "type": { "type": "string", "enum": ["doi", "url", "swh", "other"] },
+          "value": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
