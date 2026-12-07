@@ -25,7 +25,7 @@
     "scripts/tasks/cleanup.ts": "6580b3be9ed096e783faf8683115d807ee21c413137e5398f5e62c8f57a6e61a",
     "scripts/tasks/compile.ts": "1cba6ffcaf35abc37e4db92719673c2a3221e8cf416be5b209187c3a59260971",
     "scripts/tasks/csl-validate.ts": "7f239d19b2d8f70343199d63125800504a9833dca6fa78c93052bb3721c7039f",
-    "scripts/tasks/manifest.ts": "6ae8c337a28ef181b1a609da2f430f6e50a848df9206f5ae29452c4a586cdf5b",
+    "scripts/tasks/manifest.ts": "c35c52261a17cb9f385f2e43ae2d1ef71dca19234cd88bec3b9f8699399cfca8",
     "scripts/tasks/parity.ts": "1fbbf9662be25d1aa1864641a5cb2c2351ff03526d2e107bc056cccdd9075147",
     "scripts/tasks/preprint-notes.ts": "276c715201c84d35f4ad52213768e730d848b39d657f3921214c01a5e5b3e980",
     "scripts/tasks/selfcitations.ts": "1a58e58b836fd80d892b697d072ee23dceecec44871e59f07b9f8b81c6e43817",
@@ -51,9 +51,9 @@
     "pyproject.toml": "per-repository Python project and dependency set",
     "uv.lock": "lockfile of that per-repository dependency set",
     ".gitignore": "repository-specific ignores (04 differs from the family)",
-    ".chktexrc": "not family-wide: 01/04/05 carry one, 02/03 none, and the copies differ",
+    ".chktexrc": "repository-specific chktex configuration — present only where that repository wants one (two variants across the family), never pinned so each repository keeps its own",
     "scripts/tasks/counts.ts": "per-repository counter table by design: its counters, Lean file list and marked regions are that repository's own (SPEC-004 §3.1)",
     "scripts/shared-files.json": "this manifest — a file cannot contain its own digest",
-    "docs/witness-inventory.md": "per-repository census generated from that repository own measurement — its counts differ by design (SPEC-004 §3)"
+    "docs/generated/witness-inventory.md": "per-repository census generated from that repository own measurement — its counts differ by design (SPEC-004 §3)"
   }
 }

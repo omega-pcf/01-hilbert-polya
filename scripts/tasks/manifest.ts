@@ -5,7 +5,7 @@
  * list BLD-001 §4 Option A never built, whose absence let `.latexmkrc` and
  * `scripts/utils/git.ts` drift without any gate noticing — CVR-001 B7/B8/CT-6).
  *
- * The manifest (`scripts/shared-files.json`) lists every file the five
+ * The manifest (`scripts/shared-files.json`) lists every file the seven
  * repositories of the family must carry BYTE-IDENTICALLY, with its SHA-256.
  * This task has two modes, exactly like `scripts/tasks/counts.ts`:
  *
@@ -19,7 +19,11 @@
  *   - a shared file is changed FAMILY-WIDE: port the change to every repository,
  *     then refresh the manifest in each one and commit it with the change;
  *   - a file that legitimately stops being shared moves to `excluded` with its
- *     reason, in all five repositories, in the same commit;
+ *     reason, in all seven repositories, in the same commit;
+ *   - an `excluded` entry documents a file THIS repository carries without
+ *     pinning, so `manifest:check` fails when an excluded path is missing: the
+ *     registry is a claim about the tree, and a ghost path (the file moved, the
+ *     entry never applied here) is a stale claim the gate now catches;
  *   - the manifest itself is never listed in `files` (it would be circular)
  *     and `manifest.ts` is, so a drifted gate is caught by the gate.
  *
@@ -34,7 +38,7 @@ const MANIFEST = 'scripts/shared-files.json';
 const ALGORITHM = 'sha256';
 
 /** The family the manifest speaks for — stated in every failure message. */
-const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat, 06-law-instrument';
+const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat, 06-law-instrument, 07-rep-wh';
 
 interface Manifest {
   algorithm?: string;
@@ -97,15 +101,28 @@ function check(): number {
     }
   }
 
+  for (const documented of Object.keys(excluded)) {
+    if (documented in files) continue; // already reported by the loop above
+    if (!existsSync(documented)) {
+      failures.push(
+        `${documented} is documented as excluded but missing from this repository — an exclusion ` +
+          `names a file THIS tree carries without pinning; the file moved (update the key here and ` +
+          `family-wide) or the entry does not belong to this repository (drop it, its reason kept ` +
+          `by the repositories that do carry the file)`
+      );
+    }
+  }
+
   if (failures.length > 0) {
     for (const item of failures) process.stderr.write(`manifest ✗ ${item}\n`);
     process.stderr.write(
-      `manifest:check failed — ${failures.length} of ${Object.keys(files).length} shared files drifted.\n` +
+      `manifest:check failed — ${failures.length} problem(s) across ${Object.keys(files).length} shared files ` +
+        `and ${Object.keys(excluded).length} documented exclusions.\n` +
         `A listed file is a FAMILY file: the same bytes must live in ${FAMILY}.\n` +
         `  · deliberate change: port it to every repository, run \`pnpm run manifest\` in each one,\n` +
         `    and commit the refreshed ${MANIFEST} together with the change;\n` +
         `  · the file is no longer shared: move it to "excluded" in ${MANIFEST} with its reason,\n` +
-        `    in all six repositories.\n`
+        `    in all seven repositories.\n`
     );
     return 1;
   }
