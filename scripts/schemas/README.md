@@ -54,3 +54,23 @@ deleted or written) and by `scripts/tests/identity-parity.test.ts` (the
 `additionalProperties: false`; its vocabulary reuses the CFF 1.2 person and
 license shapes so the projection to `CITATION.cff` is a copy, not a
 translation.
+
+## `figshare-article.schema.json` (authored, not vendored)
+
+The mirror payload of SPEC-006 §6, Phase 2: what `scripts/deposit` posts to
+Figshare's `POST /account/articles`. Figshare publishes no JSON Schema for its
+REST bodies, so the family authored this projection of the OpenAPI
+`ArticleCreate` schema (typing source: `https://docs.figshare.com/swagger.json`),
+restricted to the fields the mirror renders and closed with
+`additionalProperties: false` — a field the target does not know fails the
+build, not the deposit.
+
+Consumed by `scripts/deposit/figshare.ts`: the payload is validated BEFORE any
+network call (SPEC-006 §8.4 — a payload that fails validation deposits
+nothing), so an unmapped `metadata.resourceType`, a malformed ORCID or a
+guessed license id stops here instead of at the target. Draft `draft-07`.
+`defined_type` is the target's STRING vocabulary (the numeric `item_type` 12
+is a search parameter and is never posted to the create body), and `license`
+is the integer Figshare's `GET /licenses` returns for the SPDX id of
+`package.json` — resolved live at deposit time and omitted when there is no
+exact match, never hardcoded.

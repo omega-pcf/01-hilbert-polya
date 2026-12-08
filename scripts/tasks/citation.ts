@@ -185,26 +185,37 @@ export class MetadataPipeline {
   private validator = new ValidationEngine();
 
   public sync(version: string): void {
-    // Gate the raw identity block BEFORE anything is deleted or written, so a
-    // malformed package.json.metadata fails loudly under its own label
-    // (SPEC-006 §8.1) instead of surfacing later as a CFF or Zenodo error.
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJson;
-    this.validator.validate(pkg.metadata, PATHS.PACKAGE_METADATA_SCHEMA, 'package.json.metadata');
+    // 1. Assemble the IR once from the two raw files (SPEC-006 §4.4). The
+    //    raw-data gate and the CSL validation run inside `assemble`, BEFORE
+    //    anything is deleted or written, so a malformed raw file fails under
+    //    its own label (SPEC-006 §8.1) instead of surfacing later as a CFF or
+    //    Zenodo error with the tree already purged.
+    const ir = this.assemble(version);
 
     this.cleanup();
     console.log(`  Initiating standards-compliant metadata sync v${version}...`);
-    
-    const cslData = this.sanitizeCsl(this.loadCsl());
-
-    // 1. Assemble the IR once from the two raw files (SPEC-006 §4.4).
-    const ir = this.buildReleaseMetadata(pkg, cslData, version);
 
     // 2. Bibliography (handled by citation-js)
-    this.syncBibtex(cslData);
+    this.syncBibtex(ir.csl);
 
     // 3. Derived artifacts — each a pure render of the IR.
     this.writeCff(ir);
     this.writeZenodo(ir);
+  }
+
+  /**
+   * Assemble the IR from the two raw files, writing nothing.
+   *
+   * This is the seam SPEC-006 §7 needs: the deposit module renders its
+   * payloads from the same object `sync` renders CITATION.cff and
+   * .zenodo.json from, so no adapter ever reads another adapter's output
+   * (§4.4) and CI can deposit from a checkout with no LaTeX toolchain.
+   */
+  public assemble(version: string): ReleaseMetadata {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJson;
+    this.validator.validate(pkg.metadata, PATHS.PACKAGE_METADATA_SCHEMA, 'package.json.metadata');
+    const cslData = this.sanitizeCsl(this.loadCsl());
+    return this.buildReleaseMetadata(pkg, cslData, version);
   }
 
   private cleanup(): void {
@@ -573,6 +584,17 @@ export class MetadataPipeline {
 /**
  * Entry Point
  */
+
+/**
+ * Assemble the release IR from the two raw files without writing anything
+ * (SPEC-006 §4.4, §7). `pnpm run deposit` and the GitHub Action render every
+ * mirror payload from this object, so a deposit needs no LaTeX toolchain and
+ * never reads a derived artifact such as CITATION.cff or .zenodo.json.
+ */
+export function assembleReleaseMetadata(version: string): ReleaseMetadata {
+  return new MetadataPipeline().assemble(version);
+}
+
 export function syncCitationMetadata(version: string): void {
   try {
     const pipeline = new MetadataPipeline();
