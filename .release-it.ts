@@ -37,6 +37,19 @@ export default {
     // bump and before the render.)  The schema gate runs again on the edited
     // input: the note must not be able to smuggle in an invalid record.
     'after:bump': [
+      // The bumper already rewrote pyproject.toml's project.version in the
+      // bump phase — but its TOML writer is a regex that only fires when the
+      // PRE-bump version string is present in the file, so a desynced
+      // pyproject is skipped SILENTLY (01-hilbert-polya sat at 1.6.1 through
+      // v2.7.0; 02-odd-zeta at 0.1.0). Fail the release here, before the
+      // commit and the tag, instead of shipping versions that disagree.
+      `node --input-type=commonjs -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8')).version;const q=((fs.readFileSync('pyproject.toml','utf8').match(/version[^\\\\d]*(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)/)||[])[1]||'');if(q!==p){console.error('after:bump: pyproject.toml project.version is '+q+' but package.json.version is '+p+' — the @release-it/bumper TOML writer skips silently when the pre-bump version is absent; fix pyproject.toml, run uv lock, re-release');process.exit(1)}\"`,
+      // The pyproject bump invalidates uv.lock (the lock records the project's
+      // own version), so relock it here: the release commit then carries a
+      // lockfile that agrees with pyproject.toml. Previously this only
+      // happened by accident, whenever a `uv run` inside the build happened
+      // to relock first — 04-mersenne-cr's v0.6.0 shipped without it.
+      'uv lock',
       'pnpm run preprint-notes',
       'pnpm run csl:check',
       'pnpm run generate:figures',
