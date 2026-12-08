@@ -100,14 +100,14 @@ pnpm run verify
 
 ## Build and Compilation
 
-The build pipeline orchestrates metadata synchronization from `citation.csl.json` (sources for bibliography and CFF references) and `CITATION.cff` (project identity), generates all figures and assets, updates versioning records, and runs LaTeX passes to produce the production-ready manuscript.
+The build pipeline orchestrates metadata synchronization from `package.json` (project identity) and `citation.csl.json` (sources for bibliography and CFF references), generates all figures and assets, updates versioning records, and runs LaTeX passes to produce the production-ready manuscript.
 
 ```bash
 pnpm build
 ```
 
 > [!IMPORTANT]
-> - **Metadata Flow**: `citation.csl.json` provides the source references, which are synchronized into `src/bibliography.bib`, `CITATION.cff`, and `.zenodo.json` during the build.
+> - **Metadata Flow**: `package.json` (identity) and `citation.csl.json` (references) are the two hand-edited metadata sources; the build derives `CITATION.cff` and `.zenodo.json` from both, and `src/bibliography.bib` from `citation.csl.json`.
 > - **Figures**: Assets are generated automatically; manual execution of `pnpm run generate:figures` is only required for auditing specific components.
 > - **Verification**: While `build` produces the documentation artifacts, formal proof verification must be executed via `pnpm run validate` (or `pnpm run verify`).
 
