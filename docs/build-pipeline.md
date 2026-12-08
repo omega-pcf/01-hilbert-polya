@@ -38,19 +38,20 @@ counts).
 
 | File | Produced by | From |
 |---|---|---|
-| `CITATION.cff` (the synced fields) | `scripts/tasks/citation.ts` `syncCff` | `package.json` + `citation.csl.json` |
+| `CITATION.cff` (fully derived) | `scripts/tasks/citation.ts` `buildReleaseMetadata` → `writeCff` | `package.json` + `citation.csl.json` |
 | `src/bibliography.bib` | `citation.ts` `syncBibtex` | `citation.csl.json` (biblatex via citation-js) |
-| `.zenodo.json` | `citation.ts` `syncZenodo` | `CITATION.cff` + `package.json` + the CSL — "generated from CITATION.cff" |
+| `.zenodo.json` | `citation.ts` `writeZenodo` | the `ReleaseMetadata` IR (`package.json` + `citation.csl.json`) — never from the CFF |
 | `docs/counts.md` + count regions | `scripts/tasks/counts.ts` | the measured suite |
 | `build/document-vX.Y.Z.pdf` | `compilePDF` (docker `kjarosh/latex`, atomic swap) | `main.tex` + `src/bibliography.bib` + `images/` |
 | `checksums.txt` | `generateChecksums` — the last step | `sha256sum` of the PDF just built |
 
-**Precedence inside `syncCff`** (why `CITATION.cff` is not the owner of the
-upstream data): three tiers — always regenerated (`version`, `date-released`,
-`references`); upstream-wins-with-fallback (`title`, `abstract`, `keywords`,
-`doi`: `pkg.X || cff.X`, so the CFF *could* own them by removing the field
-from `package.json`); and CFF-native (never touched: the root identity).
-`.zenodo.json` is derived from all of it and owns nothing.
+**Precedence inside `buildReleaseMetadata`/`writeCff`** (why `CITATION.cff`
+owns nothing): since SPEC-006 D-4 every field is computed from the two raw
+files and no field is read back from a previous artifact — `title`,
+`abstract`, `keywords`, `doi` come from `package.json`, `references` from
+`citation.csl.json`, and the root identity (`authors`, `license`,
+`repository-code`) is projected from `package.json`. `.zenodo.json` is
+rendered from the same IR and owns nothing.
 
 ### Release artifacts
 
@@ -89,6 +90,6 @@ exactly the recovery. The build process itself never calls
 
 1. Never hand-edit a derived file: the next `pnpm run build` overwrites it.
 2. A datum with no owner above gets one before it gets a value in a derived
-   file (the CFF fallback exists for migration, not for authorship).
+   file (since SPEC-006 D-4 no derived file owns anything).
 3. The printed keyword line and `metadata.keywordsPrinted` move together —
    the parity gate fails otherwise, with no normalisation to hide behind.

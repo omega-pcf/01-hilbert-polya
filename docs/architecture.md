@@ -6,19 +6,22 @@
 - **@release-it/bumper**: Synchronizes version `package.json` → `CITATION.cff`.
 - **TypeScript + tsx**: Orchestration scripts (build, metadata generation).
 - **Docker** (`kjarosh/latex:2024.4-full`): Reproducible LaTeX compilation via `latexmk`.
-- **Native Metadata Sync**: Generates `.zenodo.json` from `CITATION.cff` directly.
+- **Metadata pipeline**: renders `.zenodo.json` and `CITATION.cff` from the `ReleaseMetadata` IR (`package.json` + `citation.csl.json`) via Native Sync.
 - **Zenodo webhook**: Automatic integration from GitHub.
 
 ## Flow
 
 ```
 pnpm run release
-  → @release-it/bumper: updates version in package.json, CITATION.cff
+  → @release-it/bumper: updates version in package.json, CITATION.cff and pyproject.toml
 
   → after:bump:
+    → guard: pyproject.toml project.version must equal package.json (the bumper skips a desynced file silently)
+    → uv lock: resync the lockfile the pyproject bump invalidated
+    → pnpm run preprint-notes, csl:check, generate:figures
     → pnpm run build: orchestration script
       → cleanup: clears the build intermediates, preserving the versioned PDFs
-      → citation: updates date-released, generates .bib and .zenodo.json
+      → citation (syncCitationMetadata): renders CITATION.cff + .zenodo.json from the IR and regenerates src/bibliography.bib
       → compile: Docker latexmk with SOURCE_DATE_EPOCH (derived from the source content)
       → swap: verifies the render (exit 0, non-empty file, non-empty pdftotext) and
         renames it atomically onto build/document-vX.Y.Z.pdf
@@ -67,13 +70,13 @@ scripts/
 
 ## Metadata
 
-**Source of truth:** `package.json` version for the build, `CITATION.cff` for project metadata.
+**Source of truth:** `package.json` (identity + version) and `citation.csl.json` (references); `CITATION.cff` and `.zenodo.json` are fully derived (SPEC-006 D-4).
 
 **Automatic Synchronization:**
 - `CITATION.cff` version (via @release-it/bumper).
 - `CITATION.cff` date-released (via build.ts).
-- `CITATION.cff` languages (source of truth for Zenodo).
-- `.zenodo.json` version and content (generated from `CITATION.cff` via Native Sync).
+- `CITATION.cff` `language` (rendered from the IR by `writeCff`).
+- `.zenodo.json` version and content (rendered from the same IR by `writeZenodo`, never from the CFF).
 
 **Zenodo:** Reads `.zenodo.json` from the tag, creates a version under the same Concept DOI.
 
@@ -93,7 +96,7 @@ behind row 8 in [`usage.md`](usage.md) §Counts, behind row 9 in
 | 1 | Citation records | `citation.csl.json`, one hand-written record per `\bibitem` | `scripts/tasks/citation.ts` | `src/bibliography.bib` (keys renamed to the CSL ids) |
 | 2 | Title, abstract, keywords, DOI | `package.json` — `description`, `metadata.abstract`, `keywords`, `metadata.doi` | `citation.ts` `buildReleaseMetadata` → `writeCff`: the IR carries them straight from `package.json` | `CITATION.cff` `title`/`abstract`/`keywords`/`doi`, then `.zenodo.json` `title`/`description` |
 | 3 | Citation identity and references | `package.json` `metadata` (`authors`, `license`, `repository.url`, `language`, `resourceType`, `accessRight`, gated by `package-metadata.schema.json`); its `references` come from row 1 | `citation.ts` `buildReleaseMetadata` assembles the `ReleaseMetadata` IR from the two raw files; `writeCff` renders the whole CFF from it — no field is read back from a previous artifact (SPEC-006 D-4) | `CITATION.cff` (fully derived) and `.zenodo.json` (both rendered from the same IR) |
-| 4 | README self-citation regions | `CITATION.cff` + `package.json` `metadata.citationKey` | `scripts/tasks/selfcitations.ts` (idempotent: `f(f(x)) = f(x)`) | the `badge` and `citation` regions of `README.md` |
+| 4 | README self-citation regions | `package.json` `metadata.citationKey` (and the freshly rendered `CITATION.cff`, read forward only — SPEC-006 §110; never edited by hand) | `scripts/tasks/selfcitations.ts` (idempotent: `f(f(x)) = f(x)`) | the `badge` and `citation` regions of `README.md` |
 | 5 | Printed version | `package.json` `version`, clean `X.Y.Z` | `selfcitations.ts` writes the token between the `id="version"` markers of `main.tex`; `scripts/build.ts` injects `vX.Y.Z-dev@<id>` — the id derived from the source-content digest, not from HEAD — for the render and restores the source bytes; `@release-it/bumper` copies the value on release | `CITATION.cff` `version`, `pyproject.toml` `project.version`, the `Version:` token of the page-1 footnote |
 | 6 | Dates | the content of the sources — the digest computed by `scripts/utils/git.ts` — read in the project's fixed zone | `scripts/utils/git.ts` → `SOURCE_DATE_EPOCH` plus `TZ=CST6` for latexmk in Docker; `citation.ts` pins `process.env.TZ = 'CST6'` and formats with `todayInProjectZone()` | `CITATION.cff` `date-released`, `.zenodo.json` `publication_date`, the `\builddate` of the page-1 footnote |
 | 7 | Figures | the generators of `scripts/figures/generators/` | `pnpm run figures` (`uv run python scripts/figures/main.py`) | the PDFs and SVGs of `images/` (<!-- counts:begin id="images-files" -->56<!-- counts:end id="images-files" --> files), byte-stable across runs |

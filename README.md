@@ -104,6 +104,7 @@ The build pipeline orchestrates metadata synchronization from `package.json` (pr
 
 ```bash
 pnpm build
+pnpm metadata      # metadata only: re-render CITATION.cff + .zenodo.json, no LaTeX
 ```
 
 > [!IMPORTANT]

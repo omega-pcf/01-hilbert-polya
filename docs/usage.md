@@ -9,6 +9,7 @@
 **Build:**
 ```bash
 pnpm run build
+pnpm run metadata      # metadata only: re-render CITATION.cff + .zenodo.json, no LaTeX
 ```
 
 The build never writes the versioned PDF in place: it renders `build/main.pdf`,
@@ -71,15 +72,18 @@ file is a **family** file: changing it in one repository only fails the gate.
 A deliberate change is ported to every repository, `pnpm run manifest`
 refreshes the manifest in each one, and the refreshed manifest is committed
 together with the change; a file that legitimately stops being shared moves to
-the manifest's `excluded` table with its reason, again across
-the repositories of the family, so the manifest itself stays byte-identical family-wide.
+the manifest's `excluded` table with its reason, again across the repositories of
+the family, so the manifest's `files` table stays byte-identical family-wide — `excluded`
+is the one per-repository table, since it may only name files the repository carries.
 
 The `excluded` table is part of the contract, not a footnote: `package.json`
-is the per-repository identity root (asserted by `parity`), and `CITATION.cff`
+is the per-repository identity root (asserted by `identity-parity`, run by `test:build`), and `CITATION.cff`
 is excluded for the same per-repository reason while having become a wholly
-derived artifact (SPEC-006 D-4, gated by `identity-parity`),
+derived artifact (SPEC-006 D-4, gated by `identity-parity`), `.zenodo.json`
+for the same reason (rendered from the same IR, never from the CFF),
 `pyproject.toml` and `uv.lock` are the per-repository dependency sets,
-`scripts/tasks/counts.ts` is a per-repository counter table by design, and
+`scripts/tasks/counts.ts` is a per-repository counter table by design,
+`docs/generated/witness-inventory.md` is this repository's own census, and
 the manifest never lists itself. Each exclusion names its measured reason
 where a file was evaluated and rejected. `scripts/build.ts` joined `files`
 when the two sides were unified (2026-11-21): `01`–`04` now call
@@ -165,7 +169,7 @@ from these subjects at each release.
 - **Single source:** the `version` field of `package.json`.
 - **Synchronization chain:** `release-it` bumps `package.json` →
   `@release-it/bumper` writes the same value into `CITATION.cff` →
-  `citation.ts` regenerates `.zenodo.json` from the CFF → the GitHub release
+  `citation.ts` regenerates `.zenodo.json` from the ReleaseMetadata IR (package.json + citation.csl.json) → the GitHub release
   carries the tag → **Zenodo archives exactly this version** under the
   repository's Concept DOI (one DOI per version, one Concept DOI for all of
   them). Zenodo therefore consumes the same string the repository declares;

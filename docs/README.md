@@ -9,7 +9,7 @@ and the family style guide as it applies here.
 docs/
 ├── README.md          # This file
 ├── architecture.md    # Release system architecture
-├── citations.md       # CSL single-source citation pipeline (§1–§7) + witness index (§8)
+├── citations.md       # two-raw-file citation pipeline (§1–§7) + witness index (§8)
 ├── counts.md          # Generated counts ledger (pnpm run counts; never edited by hand)
 ├── figures.md         # Deterministic figure pipeline
 ├── installation.md    # Prerequisites and setup
@@ -19,7 +19,7 @@ docs/
 ├── usage.md           # Build, release, commit and version conventions (semver + Zenodo)
 ├── witness-contract.md # The single living norm: rationale, standard (§6) and wave-brief shape (§10)
 ├── witness-decisions.md # The family ledger: one row per question, open and ruled
-├── witness-inventory.md # This repository's census of marks, generated from a measurement
+├── generated/witness-inventory.md # This repository's census of marks, generated from a measurement
 └── reports/           # Specific, repository-tied reports (dated, id'd)
     └── README.md      # Reports convention (template) + index of this repository's reports
 ```
@@ -31,7 +31,7 @@ inventories, decision logs, verdict tables — goes to `docs/reports/`.
 ## Contents
 
 - **architecture.md**: Tech stack, execution flow, reproducibility measures, scripts structure.
-- **citations.md**: How `citation.csl.json` drives the bibliography, CITATION.cff and .zenodo.json
+- **citations.md**: How `package.json` and `citation.csl.json` drive the bibliography, CITATION.cff and .zenodo.json
   (§1–§7); §8 is an index: it points to the family standard in `witness-contract.md` §6 and to this
   repository's applied state in `docs/reports/`. This repository's manuscript currently renders no
   witness marks; the standard is the family rule, not an applied state.
@@ -58,7 +58,7 @@ inventories, decision logs, verdict tables — goes to `docs/reports/`.
   the own-line rendering form §6.12, the ledger segmentation §6.13) and the required shape of a
   wave brief (§10). Portable across the family: byte-identical and manifest-pinned.
   **witness-decisions.md** is the decision ledger, one row per question (a count is never a
-  row); **witness-inventory.md** is this repository's generated census of marks.
+  row); **generated/witness-inventory.md** is this repository's generated census of marks.
 - **reports/**: Specific reports — per-site inventories, decision logs, verdict tables and
   incidents. The convention (naming, ISO header, index format) and the index of this repository's
   reports are in `reports/README.md`; this repository has no report yet.
