@@ -38,7 +38,7 @@ const MANIFEST = 'scripts/shared-files.json';
 const ALGORITHM = 'sha256';
 
 /** The family the manifest speaks for — stated in every failure message. */
-const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat, 06-law-instrument, 07-rep-wh';
+const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kkgt, 06-law-instrument, 07-rep-wh';
 
 interface Manifest {
   algorithm?: string;

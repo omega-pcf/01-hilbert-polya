@@ -1,6 +1,5 @@
 {
-  "algorithm": "sha256",
-  "description": "Files every repository of the family must carry BYTE-IDENTICALLY, pinned with their SHA-256. SPEC-004 §3 (the family manifest) and CVR-001 §5.2 priority 2; verified by scripts/tasks/manifest.ts (`pnpm run manifest` rewrites this file from the working tree, `pnpm run manifest:check` runs inside `validate`). A listed file is a FAMILY file: change it across the repositories of the family (01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kk-golden-throat, 06-law-instrument), then run `pnpm run manifest` in each one and commit the refreshed manifest together with the change. SHA-256 is the digest of the checksum-manifest ecosystem; `sha256sum <file>` prints the same value.",
+  "description": "Files every repository of the family must carry BYTE-IDENTICALLY, pinned with their SHA-256. SPEC-004 §3 (the family manifest) and CVR-001 §5.2 priority 2; verified by scripts/tasks/manifest.ts (`pnpm run manifest` rewrites this file from the working tree, `pnpm run manifest:check` runs inside `validate`). A listed file is a FAMILY file: change it across the repositories of the family (01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kkgt, 06-law-instrument, 07-rep-wh), then run `pnpm run manifest` in each one and commit the refreshed manifest together with the change. SHA-256 is the digest of the checksum-manifest ecosystem; `sha256sum <file>` prints the same value.",
   "files": {
     ".latexmkrc": "98e94dadb9fcdcc6fb63d979b1aed0260870a0dee5e2f03395e5aa05aabab413",
     ".npmrc": "4409c5035f2a72f35e4636eaa3d72fb7696b3d9948d4ca5b76ed7cd165e85b01",
@@ -10,7 +9,7 @@
     "LICENSE": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
     "docs/build-pipeline.md": "44fa0ec2306e9a5c15acb3fcc7a140ad4c547f5cab075586729a4d29f6866029",
     "docs/witness-contract.md": "7d1ca12c164f071486fad9d81097f6c403f924be7ab596c3ee8ddbc9401cadcf",
-    "docs/witness-decisions.md": "037d4a44b846739dae0ec630163ab886bd96c0d97cebf6ad020b63e4dbee757e",
+    "docs/witness-decisions.md": "46dd966ede62408681a9da479b4825db14db51b6b920f1c751979e11854e8498",
     "scripts/build.ts": "43de74d55403a548f245df42f045e235cb21ff203109ab24e4e016d870593c4c",
     "scripts/generate_types.ts": "80a161770a2ecf7464721488813b18c7bc2938b4fe5575c2cb713971cedfaebe",
     "scripts/metadata.ts": "50ff16104c2f07c332256c66dd154c94e413dbb4c975c7c55c0ecb927d74d040",
@@ -25,7 +24,7 @@
     "scripts/tasks/cleanup.ts": "6580b3be9ed096e783faf8683115d807ee21c413137e5398f5e62c8f57a6e61a",
     "scripts/tasks/compile.ts": "1cba6ffcaf35abc37e4db92719673c2a3221e8cf416be5b209187c3a59260971",
     "scripts/tasks/csl-validate.ts": "7f239d19b2d8f70343199d63125800504a9833dca6fa78c93052bb3721c7039f",
-    "scripts/tasks/manifest.ts": "c35c52261a17cb9f385f2e43ae2d1ef71dca19234cd88bec3b9f8699399cfca8",
+    "scripts/tasks/manifest.ts": "b731663efe8b4b38b0c785c174f8c5482f1bea5e35240e7872350b46bf01944a",
     "scripts/tasks/parity.ts": "1fbbf9662be25d1aa1864641a5cb2c2351ff03526d2e107bc056cccdd9075147",
     "scripts/tasks/preprint-notes.ts": "276c715201c84d35f4ad52213768e730d848b39d657f3921214c01a5e5b3e980",
     "scripts/tasks/selfcitations.ts": "1a58e58b836fd80d892b697d072ee23dceecec44871e59f07b9f8b81c6e43817",
