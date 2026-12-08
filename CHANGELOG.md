@@ -1,5 +1,46 @@
 # Changelog
 
+## [2.7.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.6.0...v2.7.0) (2026-12-08)
+
+### Features
+
+* **build:** add pnpm run build:cleanup for on-demand artifact purging ([897f740](https://github.com/omega-pcf/01-hilbert-polya/commit/897f740b65518c2daf0f841f6cef40ab301b9105))
+* **build:** date the document by the last change to its sources ([c069a93](https://github.com/omega-pcf/01-hilbert-polya/commit/c069a93731ee5b75d3df931f5b77f08107d2222c))
+* **build:** derive the dev identifier from the source content ([f573fff](https://github.com/omega-pcf/01-hilbert-polya/commit/f573fff73bd593f4e91d721103cf70c406bb2232))
+* **build:** derive the epoch from the source content ([d42d12b](https://github.com/omega-pcf/01-hilbert-polya/commit/d42d12bcc51be3f69333050ce96edd77fb24e304))
+* **build:** extend build:cleanup to the derived release files ([034b73b](https://github.com/omega-pcf/01-hilbert-polya/commit/034b73b4b40337ccfe6143b73bbd281a02edb38c))
+* **build:** extend build:cleanup to the derived release files ([c1c6cfc](https://github.com/omega-pcf/01-hilbert-polya/commit/c1c6cfc96e23ef34badbb60bc0feab8e71e36d93))
+* **build:** skip csl validation when no csl file exists ([8c3254c](https://github.com/omega-pcf/01-hilbert-polya/commit/8c3254c81397ed58df99a5f4b0504f0aa175e7ef))
+* **build:** skip the preprint notes when no csl file exists ([2393fd2](https://github.com/omega-pcf/01-hilbert-polya/commit/2393fd238fc1b7c5cf672aa650d31567808fd0bc))
+* **build:** swap the pdf atomically after a successful compile ([8cf0e83](https://github.com/omega-pcf/01-hilbert-polya/commit/8cf0e838f9d937e282cae2ac1fb79e134e94da8a))
+* **build:** validate the csl data against the official schema ([4215d9a](https://github.com/omega-pcf/01-hilbert-polya/commit/4215d9a204d19838720a1ca7bcd1626d2bf1f57b))
+* **dataplane:** adopt the one-way data model (SPEC-006 phase 0) ([67b2e49](https://github.com/omega-pcf/01-hilbert-polya/commit/67b2e497743464a8d78dbc60c9872bcf10bd80d3))
+* **keywords:** declare the printed keyword line and gate it against main.tex ([64c6330](https://github.com/omega-pcf/01-hilbert-polya/commit/64c6330268ae4f9f72a14453bb0b02ba1e2610f1))
+* **release:** guard the published artifacts against the tag, locally ([d6e0e63](https://github.com/omega-pcf/01-hilbert-polya/commit/d6e0e6333d102f7d34ac5c489ec89f70e8fe864a))
+* **release:** write the preprint version into the csl notes ([4d78c2d](https://github.com/omega-pcf/01-hilbert-polya/commit/4d78c2dcf120827068f7c98e24af37f68d36eba3))
+* **typography:** port the witnessblock form to the family ([feaaa8e](https://github.com/omega-pcf/01-hilbert-polya/commit/feaaa8ec0e7bee172a8df3b6eaf98f2142e29841))
+
+### Bug Fixes
+
+* **build:** derive the printed date from the content epoch ([6df4b13](https://github.com/omega-pcf/01-hilbert-polya/commit/6df4b13214a0132917ec1c465784a3d46c723bb2))
+* **build:** find docker when the shell PATH has lost the system directories ([f5a652c](https://github.com/omega-pcf/01-hilbert-polya/commit/f5a652ca97183c8f9359773cc7453be1b7804a48))
+* **build:** keep the versioned pdf when the metadata sync purges the tree ([6e7fb40](https://github.com/omega-pcf/01-hilbert-polya/commit/6e7fb40305e0001d73f2bed6c04ea6636b3c5911))
+* **build:** retry a spawn-level latexmk failure and name its cause ([cd8156d](https://github.com/omega-pcf/01-hilbert-polya/commit/cd8156d97f6d4cd487f6f65c390057ffbe650aeb))
+* **citations:** normalize the notes of our own preprints ([8c09808](https://github.com/omega-pcf/01-hilbert-polya/commit/8c0980854d7862bf4cd45f7cfcae3be740f195fe))
+* **citations:** set the real venues of the unverified entries ([a6b7458](https://github.com/omega-pcf/01-hilbert-polya/commit/a6b745857f04d560a1a7826de754938ef575ded2))
+* **citations:** use article for preprints per csl appendix iii ([97b92b8](https://github.com/omega-pcf/01-hilbert-polya/commit/97b92b87b74a89f22f90491909a7926b6ef9a191))
+* **citations:** use the canonical key for the odd-zeta companion ([fc5aff7](https://github.com/omega-pcf/01-hilbert-polya/commit/fc5aff7e0873cc66fbe02ec5391cba2aef292a3b))
+* **figures:** pin the figure epoch so a release cannot drift the artifacts ([c0d5d9e](https://github.com/omega-pcf/01-hilbert-polya/commit/c0d5d9edd16ceb538832e7ddf2711c55d8bddec4))
+* **manifest:** validate the exclusion registry and name the whole family ([75e6104](https://github.com/omega-pcf/01-hilbert-polya/commit/75e61045d98fca842f7b2aab6c2a746063a787f0))
+* **metadata:** certify the derivations instead of verifying them ([8ca6570](https://github.com/omega-pcf/01-hilbert-polya/commit/8ca6570371005442e00289c0363c9820044a7581))
+* **paper:** date the page from the first Zenodo deposit ([77da4ef](https://github.com/omega-pcf/01-hilbert-polya/commit/77da4ef5819bbb3dac65d86de1b6279d39a2652f))
+* **paper:** state the certification instead of proving in lean ([3c36a4e](https://github.com/omega-pcf/01-hilbert-polya/commit/3c36a4e8b9d846b9954261a4dc65e049967f804d))
+* **release:** date the release artifact by the release commit ([4c6b995](https://github.com/omega-pcf/01-hilbert-polya/commit/4c6b9954cb79f069715f4c10198ef25f6271e999))
+* **release:** point the preprint notes at the canonical citation keys ([fa5f5d1](https://github.com/omega-pcf/01-hilbert-polya/commit/fa5f5d10274599237a7246f8459fd57d726498df))
+* **release:** run non-interactive by design and keep the config loadable ([fc43d8c](https://github.com/omega-pcf/01-hilbert-polya/commit/fc43d8c28202e7d44a77575290dc717f458997be))
+* **typography:** keep the scope note of a witness block out of the mark's colour ([750d49e](https://github.com/omega-pcf/01-hilbert-polya/commit/750d49e5136ca8a2fe44d5a6e7c4a9f8371ad6ba))
+* **witness:** execute beta option A ([53357be](https://github.com/omega-pcf/01-hilbert-polya/commit/53357be6f4af31ac545ccdeca181394c13e65923))
+
 ## [2.6.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.5.4...v2.6.0) (2026-11-28)
 
 ### Features

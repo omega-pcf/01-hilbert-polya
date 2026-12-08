@@ -3,8 +3,8 @@ message: If you use this software, please cite it using these metadata.
 title: "The Hilbert–Pólya Operator and the Primitive Structure of the Complex
   Plane: Between 𝔽₁, String Theory, and Ancient Geometry"
 type: software
-version: 2.6.0
-date-released: 2026-12-05
+version: 2.7.0
+date-released: 2026-12-07
 authors:
   - family-names: González García
     given-names: Jorge Armando
