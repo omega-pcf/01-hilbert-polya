@@ -536,7 +536,11 @@ class DataverseClient {
   async readInstanceSchema(): Promise<object | undefined> {
     const url = `${this.base}/api/dataverses/${this.target.parent}/datasetSchema`;
     const response = await this.transport.request({ method: 'GET', url, headers: this.auth() });
-    if (response.status === 404) return undefined;
+    // 404 — the instance does not publish the endpoint; 401/403 — it exists
+    // but this token may not read it (DataverseNL gates datasetSchema behind
+    // collection permissions). All three fall back to the vendored schema:
+    // the offline gate stays in force either way.
+    if (response.status === 404 || response.status === 401 || response.status === 403) return undefined;
     if (!response.ok) throw new DataverseHttpError('read datasetSchema', response.status, response.body);
     if (!response.body) return undefined;
     let parsed: unknown;
@@ -574,7 +578,17 @@ class DataverseClient {
       const query = `${this.base}/api/search?q=${encodeURIComponent(marker)}&type=dataset&per_page=100${
         status ? `&fq=publicationStatus:${status}` : ''
       }`;
-      const response = await this.send('search datasets', 'GET', query);
+      const response = await this.transport.request({ method: 'GET', url: query, headers: this.auth() });
+      if (response.status === 404 || response.status === 401 || response.status === 403) {
+        // The instance has no usable /api/search (Recherche Data Gouv answers
+        // 404 behind its proxy): the idempotency probe cannot run here, so the
+        // deposit proceeds and the marker in the description stays the record.
+        console.warn(
+          `  ! ${this.target.id}: /api/search unavailable (HTTP ${response.status}) — idempotency probe skipped`
+        );
+        return undefined;
+      }
+      if (!response.ok) throw new DataverseHttpError('search datasets', response.status, response.body);
       const data = DataverseClient.json<{ items?: DatasetSummary[] }>(response, 'search datasets');
       const hit = (data.items ?? []).find(
         item => item.type === 'dataset' && item.name === title && String(item.description ?? '').includes(marker)
@@ -723,7 +737,7 @@ export async function depositToDataverse(request: DepositToDataverseRequest): Pr
     validateAgainstInstanceSchema(instanceSchema, payload, `${target.id} datasetSchema`);
   } else {
     console.warn(
-      `  ! ${target.id} does not publish /api/dataverses/${target.parent}/datasetSchema (404) — ` +
+      `  ! ${target.id} does not publish /api/dataverses/${target.parent}/datasetSchema (404/401) — ` +
         `validated against ${PAYLOAD_SCHEMA} only`
     );
   }

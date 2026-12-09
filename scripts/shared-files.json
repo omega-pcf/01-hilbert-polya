@@ -12,7 +12,7 @@
     "docs/witness-contract.md": "7d1ca12c164f071486fad9d81097f6c403f924be7ab596c3ee8ddbc9401cadcf",
     "docs/witness-decisions.md": "46dd966ede62408681a9da479b4825db14db51b6b920f1c751979e11854e8498",
     "scripts/build.ts": "43de74d55403a548f245df42f045e235cb21ff203109ab24e4e016d870593c4c",
-    "scripts/deposit/dataverse.ts": "7546f2aff7f354a769bd59346b97cf2a1c22c442cef6d6ef4102de337a48c14a",
+    "scripts/deposit/dataverse.ts": "e5c909ffbd3261d01281e0cd6926391d4e3ed65b4c83d5fbea293d9a7870a539",
     "scripts/deposit/figshare.ts": "45f1d9b5da0b48b52c122e61c9ef0f63d8ee4258671c2bad581ff88b4c54f1f1",
     "scripts/deposit/index.ts": "3bb03c076b1e5c4dadc131f6507f1bb323e64ef9da4c148ee9312e78edab85fa",
     "scripts/deposit/registry.ts": "a078cff8abfd4d735b4d22d1636e8fa13eccb588b7e336a81ea806ed90cc77f2",
