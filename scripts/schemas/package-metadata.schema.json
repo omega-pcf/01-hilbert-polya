@@ -11,7 +11,8 @@
     "authors",
     "language",
     "resourceType",
-    "accessRight"
+    "accessRight",
+    "contactEmail"
   ],
   "properties": {
     "citationKey": {
@@ -53,6 +54,11 @@
       "type": "string",
       "enum": ["open", "restricted", "embargoed", "closed"],
       "description": "Feeds .zenodo.json `access_right`."
+    },
+    "contactEmail": {
+      "type": "string",
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "description": "Point of contact for mirror deposits (Dataverse requires one per dataset); not projected into CITATION.cff or .zenodo.json."
     },
     "authors": {
       "type": "array",

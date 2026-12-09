@@ -74,3 +74,41 @@ is a search parameter and is never posted to the create body), and `license`
 is the integer Figshare's `GET /licenses` returns for the SPDX id of
 `package.json` — resolved live at deposit time and omitted when there is no
 exact match, never hardcoded.
+
+## `dataverse-dataset-schema.json` (vendored, not authored)
+
+The dataset body of SPEC-006 §6, Phase 3: what `scripts/deposit/dataverse.ts`
+posts to an instance's `POST /api/dataverses/{parent}/datasets`. Unlike
+Figshare, Dataverse **does** publish a JSON Schema for it — the guide ships the
+minimal `dataset-schema.json`, and every installation serves a *customized*
+copy of the same document from the dynamic endpoint
+`GET /api/dataverses/{parent}/datasetSchema` (which needs the "Add Dataset"
+permission on that collection).
+
+| Field | Value |
+|---|---|
+| Upstream | `guides.dataverse.org` — the guide's own `dataset-schema.json` download |
+| URL | https://guides.dataverse.org/en/latest/_downloads/ab4ac623c90fddf2403f91369a0d306d/dataset-schema.json |
+| Bytes | 4822 |
+| sha256 | `565b2d752419c0890d764be80792c6b27aed5317828b1c5f6cc04b328a578477` |
+| Retrieved | 2026-12-08 |
+| Declared draft | `http://json-schema.org/draft-04/schema#` |
+
+Byte-for-byte the upstream file — no local edits. It constrains the shape
+every Dataverse installation agrees on (`datasetVersion.metadataBlocks.citation`
+with `minItems: 5` and one `contains`-check each for `title`, `author`,
+`datasetContact`, `dsDescription`, `subject`) while leaving controlled
+vocabularies and per-collection required fields to the instance.
+
+The declared `$schema` is dropped at compile time (both here and for the live
+instance schema): the file uses `contains` and `const`, which draft-04 does not
+even define, so the family's `ajv` compiles it as-is — the same instance every
+other schema in this directory uses. Nothing else in the file is
+dialect-specific.
+
+Consumed by `scripts/deposit/dataverse.ts` as the **offline** §8.4 gate — a
+payload that fails it never reaches the network — and then re-checked against
+the instance's own `datasetSchema` before the first state-changing call, which
+is the §6 "instance's own JSON Schema (dynamic endpoint)". An instance that
+answers `404` there is reported and the vendored gate stands; an instance
+schema that rejects the payload stops the deposit.

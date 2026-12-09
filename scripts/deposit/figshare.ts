@@ -36,8 +36,13 @@ import { Ajv, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 import type { ReleaseMetadata } from '../tasks/citation.js';
 import type { PackageMetadata } from '../types.js';
-import { FIGSHARE_TARGET, type DepositEntry, type DepositFileRecord } from './registry.js';
+import { FIGSHARE_TARGET, mirrorMarker, type DepositEntry, type DepositFileRecord } from './registry.js';
 import { FigshareHttpError, type HttpResponse, type HttpTransport } from './transport.js';
+
+// The provenance marker is a deposit-module constant (SPEC-006 §6), not a
+// Figshare one: every mirror stamps the same `omega-pcf mirror v<version>`
+// line so the idempotency guard means the same thing on every target.
+export { mirrorMarker };
 
 /** The public Figshare API (servers[0] of the OpenAPI description). */
 export const FIGSHARE_API_BASE = 'https://api.figshare.com/v2';
@@ -113,11 +118,6 @@ export interface DepositOutcome {
 }
 
 /* ------------------------------------------------------------------ render */
-
-/** The provenance line the idempotency guard matches on. */
-export function mirrorMarker(version: string): string {
-  return `omega-pcf mirror v${version}`;
-}
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

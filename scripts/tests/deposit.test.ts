@@ -1,13 +1,14 @@
 /**
- * Deposit module tests — SPEC-006 §7 (identical entry point) and §8.4
+ * Deposit module tests — SPEC-006 §7 (identical entry point), §8.4
  * (schema-validated before any network call; a payload that fails validation
- * deposits nothing).
+ * deposits nothing) and §6 Phase 3 (the Dataverse adapter, multi-instance).
  *
- * NO NETWORK: every Figshare call goes through the injected `HttpTransport`,
- * so these tests drive the whole flow — guard, license lookup, create, part
- * upload, publish, DOI read-back — against a scripted fake. That is what
- * makes them safe inside `pnpm run validate` (and inside the CI job, which
- * runs them before depositing).
+ * NO NETWORK: every Figshare and Dataverse call goes through the injected
+ * `HttpTransport`, so these tests drive the whole flow — instance schema,
+ * guard, license lookup, create, multipart upload, publish, read-back,
+ * review-gated publish, and the two-instance skip — against a scripted fake.
+ * That is what makes them safe inside `pnpm run validate` (and inside the CI
+ * job, which runs them before depositing).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,6 +26,19 @@ import {
   resolveLicenseId,
   validateArticlePayload
 } from '../deposit/figshare.js';
+import {
+  buildDatasetPayload,
+  dataverseSecretName,
+  depositToDataverse,
+  loadDataverseTargets,
+  resolveDataverseToken,
+  resolveLicense,
+  runDataverseDeposits,
+  validateDatasetPayload,
+  type DataverseDatasetPayload,
+  type DataverseField,
+  type DataverseTarget
+} from '../deposit/dataverse.js';
 import { appendEntry, findEntry, readRegistry, REGISTRY_PATH } from '../deposit/registry.js';
 import type { HttpRequest, HttpResponse, HttpTransport } from '../deposit/transport.js';
 
@@ -400,4 +414,418 @@ test('the registry is append-only and round-trips its entries', () => {
     );
     assert.equal(readRegistry(path).entries.length, 2, 'the refused append changed nothing');
   });
+});
+
+/* -------------------------------------------------------------- dataverse */
+
+const DV_TOKEN = 'super-secret-dataverse-token';
+const CONTACT_EMAIL = 'deposit@example.org';
+const DV_SCHEMA_PATH = 'scripts/schemas/dataverse-dataset-schema.json';
+
+const HARVARD: DataverseTarget = {
+  id: 'HARVARD',
+  name: 'Harvard Dataverse',
+  baseUrl: 'https://dataverse.harvard.edu',
+  parent: 'root'
+};
+
+const DATASEVERSENL: DataverseTarget = {
+  id: 'DATAVERSENL',
+  name: 'DataverseNL',
+  baseUrl: 'https://dataverse.nl',
+  parent: 'root'
+};
+
+const DV = HARVARD.baseUrl;
+
+function datasetPayload(target: DataverseTarget = HARVARD): DataverseDatasetPayload {
+  return validateDatasetPayload(buildDatasetPayload(repositoryIr(), target, CONTACT_EMAIL));
+}
+
+/** Every field of the citation block, by `typeName`. */
+function citationFields(payload: DataverseDatasetPayload): Record<string, DataverseField> {
+  const byName: Record<string, DataverseField> = {};
+  for (const field of payload.datasetVersion.metadataBlocks.citation.fields) byName[field.typeName] = field;
+  return byName;
+}
+
+/** The documented `DataverseClient` sequence, scripted once for every test. */
+function dataverseRoutes(
+  ir: ReleaseMetadata,
+  created: { id: number; pid: string },
+  publishStatus: number
+): (request: HttpRequest) => HttpResponse | undefined {
+  const marker = encodeURIComponent(mirrorMarker(ir.version));
+  const pid = encodeURIComponent(created.pid);
+  const schema = JSON.parse(readFileSync(DV_SCHEMA_PATH, 'utf8')) as object;
+  return request => {
+    const { method, url } = request;
+    if (method === 'GET' && url === `${DV}/api/dataverses/root/datasetSchema`) {
+      // The §6 dynamic endpoint, wrapped in Dataverse's { status, data } envelope.
+      return jsonResponse(200, { status: 'OK', data: schema });
+    }
+    if (method === 'GET' && url.startsWith(`${DV}/api/search?q=${marker}`)) {
+      return jsonResponse(200, { status: 'OK', data: { items: [] } });
+    }
+    if (method === 'GET' && url === `${DV}/api/licenses`) {
+      return jsonResponse(200, {
+        status: 'OK',
+        data: [
+          { id: 1, name: 'CC0 1.0', uri: 'http://creativecommons.org/publicdomain/zero/1.0', active: true, rightsIdentifier: 'CC0-1.0' },
+          { id: 6, name: 'CC BY 4.0', uri: 'http://creativecommons.org/licenses/by/4.0', active: true }
+        ]
+      });
+    }
+    if (method === 'POST' && url === `${DV}/api/dataverses/root/datasets`) {
+      return jsonResponse(200, { status: 'OK', data: { id: created.id, persistentId: created.pid } });
+    }
+    if (method === 'POST' && url === `${DV}/api/datasets/:persistentId/add?persistentId=${pid}`) {
+      return jsonResponse(201, { status: 'OK', data: { id: 501 } });
+    }
+    if (method === 'POST' && url === `${DV}/api/datasets/:persistentId/actions/:publish?persistentId=${pid}&type=major`) {
+      return jsonResponse(publishStatus, { status: 'OK', data: {} });
+    }
+    if (method === 'POST' && url === `${DV}/api/datasets/:persistentId/submitForReview?persistentId=${pid}`) {
+      return jsonResponse(200, { status: 'OK', data: {} });
+    }
+    if (method === 'GET' && url === `${DV}/api/datasets/:persistentId/?persistentId=${pid}`) {
+      return jsonResponse(200, {
+        status: 'OK',
+        data: {
+          id: created.id,
+          persistentId: created.pid,
+          persistentUrl: `https://doi.org/${created.pid.replace(/^doi:/, '')}`,
+          latestVersion: { versionState: publishStatus === 200 ? 'RELEASED' : 'IN_REVIEW' }
+        }
+      });
+    }
+    return undefined;
+  };
+}
+
+async function withTempRegistryAsync<T>(run: (path: string) => Promise<T>): Promise<T> {
+  const dir = mkdtempSync(join(tmpdir(), 'deposit-registry-'));
+  try {
+    return await run(join(dir, 'deposits.json'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('this repository renders a Dataverse dataset payload that passes the vendored schema', () => {
+  const ir = repositoryIr();
+  const payload = validateDatasetPayload(buildDatasetPayload(ir, HARVARD, CONTACT_EMAIL));
+  const fields = citationFields(payload);
+
+  assert.equal(
+    payload.datasetVersion.license,
+    undefined,
+    'no license before the live lookup — licenses are never guessed'
+  );
+  assert.equal(fields.title.value, ir.title);
+  assert.deepEqual(fields.subject.value, ['Computer and Information Science']);
+  assert.equal((fields.keyword.value as Record<string, DataverseField>[]).length, ir.keywords.length);
+  assert.equal((fields.author.value as Record<string, DataverseField>[]).length, ir.authors.length);
+  assert.equal(
+    (fields.author.value as Record<string, DataverseField>[])[0].authorIdentifier.value,
+    '0009-0000-2845-5486',
+    'the ORCID prefix is stripped, exactly as the raw file would pass it'
+  );
+
+  const contact = (fields.datasetContact.value as Record<string, DataverseField>[])[0];
+  assert.equal(contact.datasetContactEmail.value, 'deposit@example.org', 'the point of contact comes from the catalog');
+  assert.ok(contact.datasetContactName.value, 'a contact name is required by the instance');
+
+  const description = (fields.dsDescription.value as Record<string, DataverseField>[])[0].dsDescriptionValue
+    .value as string;
+  assert.ok(description.includes(mirrorMarker(ir.version)), 'the provenance marker is in the description');
+  assert.ok(description.includes(ir.abstract), 'the abstract is the description');
+
+  assert.deepEqual(fields.language.value, ['English'], 'ISO 639-2 `eng` maps to the instance vocabulary');
+  assert.deepEqual(fields.relatedMaterial.value, [
+    `Zenodo record of the same work — concept DOI ${ir.doi}`
+  ]);
+});
+
+test('an unmapped resourceType and a missing contact email fail before any network call', async () => {
+  const ir = repositoryIr();
+
+  const unmapped = { ...ir, resourceType: 'thesis' as unknown as ReleaseMetadata['resourceType'] };
+  const firstTransport = new FakeTransport();
+  await assert.rejects(
+    () => depositToDataverse({ ir: unmapped, target: HARVARD, token: DV_TOKEN, transport: firstTransport, files: [], contactEmail: CONTACT_EMAIL }),
+    /no Dataverse subject/
+  );
+  assert.equal(firstTransport.calls.length, 0, 'zero network calls for an unmapped resourceType');
+
+  const secondTransport = new FakeTransport();
+  await assert.rejects(
+    () =>
+      depositToDataverse({
+        ir,
+        target: HARVARD,
+        token: DV_TOKEN,
+        transport: secondTransport,
+        files: [],
+        contactEmail: ''
+      }),
+    /contactEmail/
+  );
+  assert.equal(secondTransport.calls.length, 0, 'zero network calls without a point of contact (§8.4)');
+});
+
+test('the vendored schema rejects a payload missing a required citation field', () => {
+  const broken = datasetPayload();
+  broken.datasetVersion.metadataBlocks.citation.fields = broken.datasetVersion.metadataBlocks.citation.fields.filter(
+    field => field.typeName !== 'subject'
+  );
+  assert.throws(
+    () => validateDatasetPayload(broken),
+    /dataverse payload failed scripts\/schemas\/dataverse-dataset-schema.json validation/,
+    'the offline gate names the schema it failed'
+  );
+});
+
+test('the deposit runs create → upload → publish → read-back, recording the entry', async () => {
+  const ir = repositoryIr();
+  const assetBody = 'not-a-real-pdf-but-a-real-byte-string';
+
+  await withTempFile(assetBody, async asset => {
+    const created: Record<string, unknown>[] = [];
+    const routes = dataverseRoutes(ir, { id: 4242, pid: 'doi:10.5072/FK2/TEST42' }, 200);
+    const transport = new FakeTransport(request => {
+      if (request.method === 'POST' && request.url === `${DV}/api/dataverses/root/datasets`) {
+        created.push(JSON.parse(String(request.body)) as Record<string, unknown>);
+      }
+      return routes(request);
+    });
+
+    const outcome = await depositToDataverse({
+      ir,
+      target: HARVARD,
+      token: DV_TOKEN,
+      transport,
+      files: [asset],
+      contactEmail: CONTACT_EMAIL
+    });
+
+    assert.equal(outcome.skipped, false);
+    assert.equal(outcome.status, 'published');
+    assert.equal(outcome.entry.target, 'dataverse:HARVARD');
+    assert.equal(outcome.entry.version, ir.version);
+    assert.equal(outcome.entry.depositId, 4242);
+    assert.equal(outcome.entry.doi, '10.5072/FK2/TEST42', 'the doi: prefix is stripped, as the family stores DOIs');
+    assert.equal(outcome.entry.url, 'https://doi.org/10.5072/FK2/TEST42');
+    assert.equal(outcome.entry.status, 'published');
+    assert.match(outcome.entry.timestamp, /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/, 'UTC event timestamp');
+    assert.deepEqual(outcome.entry.files, [{ name: 'document-v0.0.0-test.pdf', id: 501 }]);
+
+    assert.equal(created.length, 1);
+    const sent = created[0] as { datasetVersion: { license?: { name: string }; metadataBlocks: { citation: { fields: unknown[] } } } };
+    assert.deepEqual(sent.datasetVersion.license, {
+      name: 'CC BY 4.0',
+      uri: 'http://creativecommons.org/licenses/by/4.0'
+    }, 'the license comes from the instance\'s own list, matched by SPDX id');
+    assert.ok(
+      sent.datasetVersion.metadataBlocks.citation.fields.length >= 6,
+      'title, author, datasetContact, dsDescription, subject, keyword at least'
+    );
+
+    // Every call carried the token the documented way — never in the URL.
+    for (const call of transport.calls) {
+      assert.equal(call.headers?.['X-Dataverse-key'], DV_TOKEN, `${call.method} ${call.url}`);
+      assert.ok(!call.url.includes(DV_TOKEN), 'the token never appears in a URL');
+    }
+
+    // The multipart upload names the release asset, and the publish is major.
+    const upload = transport.calls.find(call => call.url.includes('/api/datasets/:persistentId/add?'));
+    assert.ok(upload, 'the release asset was uploaded');
+    const body = Buffer.from(upload.body as Uint8Array).toString('utf8');
+    assert.match(body, /name="file"; filename="document-v0\.0\.0-test\.pdf"/);
+    assert.ok(body.includes(assetBody), 'the file bytes are the uploaded bytes');
+    assert.match(String(upload.headers?.['Content-Type']), /^multipart\/form-data; boundary=/);
+    assert.equal(
+      transport.calls.filter(call => call.url.includes('actions/:publish')).length,
+      1,
+      'exactly one publish'
+    );
+    assert.match(
+      String(transport.calls.find(call => call.url.includes('actions/:publish'))?.url),
+      /type=major$/,
+      'the first version of a dataset publishes as major'
+    );
+  });
+});
+
+test('a publish the instance routes to review is recorded as pending-review, not a failure', async () => {
+  const ir = repositoryIr();
+  await withTempRegistryAsync(async path => {
+    const transport = new FakeTransport(dataverseRoutes(ir, { id: 77, pid: 'doi:10.5072/FK2/REVIEW1' }, 202));
+    const result = await runDataverseDeposits({
+      ir,
+      targets: [HARVARD],
+      env: { DATAVERSE_HARVARD_TOKEN: DV_TOKEN },
+      transport,
+      files: [],
+      contactEmail: CONTACT_EMAIL,
+      registryPath: path
+    });
+
+    assert.deepEqual(result.failures, [], 'a review-gated publish is not a failure');
+    assert.equal(result.entries.length, 1);
+    assert.equal(result.entries[0].status, 'pending-review');
+    assert.equal(result.entries[0].depositId, 77);
+    assert.equal(readRegistry(path).entries[0].status, 'pending-review');
+  });
+});
+
+test('a publish refused with 403 falls back to the documented Submit for Review', async () => {
+  const ir = repositoryIr();
+  const gated = dataverseRoutes(ir, { id: 91, pid: 'doi:10.5072/FK2/GATED9' }, 403);
+  const transport = new FakeTransport(request => {
+    const response = gated(request);
+    if (response) return response;
+    return undefined;
+  });
+
+  const outcome = await depositToDataverse({
+    ir,
+    target: HARVARD,
+    token: DV_TOKEN,
+    transport,
+    files: [],
+    contactEmail: CONTACT_EMAIL
+  });
+
+  assert.equal(outcome.status, 'pending-review');
+  assert.equal(outcome.entry.status, 'pending-review');
+  assert.equal(
+    transport.callsTo('POST', `${DV}/api/datasets/:persistentId/submitForReview?persistentId=${encodeURIComponent('doi:10.5072/FK2/GATED9')}`).length,
+    1,
+    'the UI\'s Submit for Review is the documented equivalent'
+  );
+  assert.equal(
+    transport.callsTo('DELETE', `${DV}/api/datasets/91/versions/:draft`).length,
+    0,
+    'a review-pending dataset is NOT discarded'
+  );
+});
+
+test('two instances: the one with a token deposits, the one without is skipped', async () => {
+  const ir = repositoryIr();
+  await withTempRegistryAsync(async path => {
+    const transport = new FakeTransport(dataverseRoutes(ir, { id: 4242, pid: 'doi:10.5072/FK2/MULTI1' }, 200));
+    const env = { DATAVERSE_HARVARD_TOKEN: DV_TOKEN };
+
+    const result = await runDataverseDeposits({
+      ir,
+      targets: [HARVARD, DATASEVERSENL],
+      env,
+      transport,
+      files: [],
+      contactEmail: CONTACT_EMAIL,
+      registryPath: path
+    });
+
+    assert.deepEqual(result.failures, [], 'a target without a token never fails the run');
+    assert.deepEqual(
+      result.skipped.map(skip => [skip.target, skip.reason]),
+      [['dataverse:DATAVERSENL', 'no token']]
+    );
+    assert.equal(result.entries.length, 1);
+    assert.equal(result.entries[0].target, 'dataverse:HARVARD');
+    assert.equal(resolveDataverseToken('HARVARD', env), DV_TOKEN);
+    assert.equal(resolveDataverseToken('DATAVERSENL', env), undefined);
+
+    // The decisive assertion: not a single request reached the tokenless instance.
+    assert.ok(transport.calls.length > 0, 'the configured instance was actually deposited to');
+    for (const call of transport.calls) {
+      assert.ok(call.url.startsWith(DV), `unexpected call outside ${DV}: ${call.url}`);
+    }
+    assert.equal(readRegistry(path).entries.length, 1, 'only the configured instance was recorded');
+  });
+});
+
+test('the catalog maps every instance to the secret name GitHub holds', () => {
+  const targets = loadDataverseTargets();
+  const byId = Object.fromEntries(targets.map(target => [target.id, target.baseUrl]));
+
+  assert.equal(byId.HARVARD, 'https://dataverse.harvard.edu');
+  assert.equal(byId.DATAVERSENL, 'https://dataverse.nl');
+  assert.equal(byId.RECHERCHEGOUVFR, 'https://recherche.data.gouv.fr');
+  for (const target of targets) {
+    assert.ok(!target.id.includes('_'), `${target.id} must not carry an underscore: it is the secret-name fragment`);
+    assert.ok(target.baseUrl.startsWith('https://'), `${target.id} must be an https instance`);
+  }
+
+  assert.equal(dataverseSecretName('HARVARD'), 'DATAVERSE_HARVARD_TOKEN');
+  assert.equal(dataverseSecretName('DATAVERSENL'), 'DATAVERSE_DATAVERSENL_TOKEN');
+  assert.equal(dataverseSecretName('RECHERCHEGOUVFR'), 'DATAVERSE_RECHERCHEGOUVFR_TOKEN');
+  assert.equal(resolveDataverseToken('HARVARD', {}), undefined, 'an absent secret reads as "no token"');
+  assert.equal(resolveDataverseToken('HARVARD', { DATAVERSE_HARVARD_TOKEN: '  ' }), undefined, 'so does a blank one');
+});
+
+test('the license is matched by SPDX id or by name, and absent when it cannot be', () => {
+  const licenses = [
+    {
+      id: 1,
+      name: 'CC0 1.0',
+      uri: 'http://creativecommons.org/publicdomain/zero/1.0',
+      active: true,
+      rightsIdentifier: 'CC0-1.0'
+    },
+    { id: 6, name: 'CC BY 4.0', uri: 'http://creativecommons.org/licenses/by/4.0', active: true },
+    { id: 9, name: 'MIT', uri: 'https://opensource.org/licenses/MIT', active: false }
+  ];
+
+  assert.deepEqual(resolveLicense('CC-BY-4.0', licenses), {
+    name: 'CC BY 4.0',
+    uri: 'http://creativecommons.org/licenses/by/4.0'
+  });
+  assert.equal(resolveLicense('CC0-1.0', licenses)?.name, 'CC0 1.0', 'rightsIdentifier matches the SPDX id exactly');
+  assert.equal(resolveLicense('MIT', licenses), undefined, 'an inactive license is not eligible');
+  assert.equal(resolveLicense('Apache-2.0', licenses), undefined, 'unknown SPDX id → the deposit stops, no guess');
+  assert.equal(
+    resolveLicense('CC-BY-4.0', [
+      { id: 6, name: 'CC BY 4.0', uri: 'http://creativecommons.org/licenses/by/4.0', active: true },
+      { id: 12, name: 'CC BY 4.0', uri: 'http://creativecommons.org/licenses/by/4.0/', active: true }
+    ]),
+    undefined,
+    'an ambiguous match is treated as no match'
+  );
+});
+
+test('the registry records a Dataverse instance as its own append-only target', () => {
+  withTempRegistry(path => {
+    const entry = {
+      target: 'dataverse:HARVARD' as const,
+      version: '1.0.0',
+      depositId: 7,
+      doi: '10.5072/FK2/ABC123',
+      timestamp: '2026-12-08T00:00:00.000Z',
+      status: 'pending-review' as const
+    };
+    appendEntry(entry, path);
+
+    const registry = readRegistry(path);
+    assert.equal(findEntry(registry, 'dataverse:HARVARD', '1.0.0')?.depositId, 7);
+    assert.equal(registry.entries[0].status, 'pending-review');
+    assert.equal(findEntry(registry, 'dataverse:DATAVERSENL', '1.0.0'), undefined);
+    assert.throws(
+      () => appendEntry(entry, path),
+      /already records dataverse:HARVARD 1\.0\.0/,
+      'a duplicate (instance, version) is refused rather than rewritten'
+    );
+  });
+});
+
+test('an unknown --target fails offline and names the ids the catalog carries', () => {
+  const result = spawnSync('pnpm', ['run', 'deposit', '--', '--target', 'dataverse:NOPE'], {
+    encoding: 'utf8',
+    timeout: 120_000
+  });
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 1, `an unknown target must exit 1:\n${output}`);
+  assert.match(output, /unknown Dataverse target "NOPE"/);
+  assert.match(output, /HARVARD/);
 });

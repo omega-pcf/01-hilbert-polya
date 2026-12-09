@@ -47,17 +47,26 @@ export function fetchTransport(): HttpTransport {
 }
 
 /**
- * A failed Figshare call, carrying only what an operator may read aloud:
+ * A failed deposit call, carrying only what an operator may read aloud:
  * the operation, the HTTP status and the (truncated) response body.
  * Deliberately NOT the request headers — those hold the token.
+ *
+ * One base class, one name per target: an error raised against Figshare says
+ * `FigshareHttpError`, one raised against a Dataverse instance says
+ * `DataverseHttpError`, and both keep the same message contract the tests
+ * and the CLI's error path rely on.
  */
-export class FigshareHttpError extends Error {
+export class HttpError extends Error {
   constructor(
     readonly operation: string,
     readonly status: number,
     body: string
   ) {
     super(`${operation} failed: HTTP ${status}${body ? ` — ${body.slice(0, 500)}` : ''}`);
-    this.name = 'FigshareHttpError';
+    this.name = new.target.name;
   }
 }
+
+export class FigshareHttpError extends HttpError {}
+
+export class DataverseHttpError extends HttpError {}

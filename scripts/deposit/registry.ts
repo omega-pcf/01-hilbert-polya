@@ -16,6 +16,11 @@
  *
  * The write is atomic (temp file + rename): a crash mid-append must not
  * leave a half-written registry behind the gate that reads it.
+ *
+ * A target is either the single Figshare mirror (`figshare`, Phase 2) or a
+ * Dataverse INSTANCE (`dataverse:<ID>`, Phase 3) — Dataverse is self-hosted
+ * software, so one adapter serves every instance of the catalog in
+ * `scripts/deposit/targets.json` and each one records its own entry.
  */
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'fs';
 
@@ -23,20 +28,37 @@ export const REGISTRY_PATH = 'deposits.json';
 
 export const FIGSHARE_TARGET = 'figshare' as const;
 
+/** Every Dataverse instance registers under `dataverse:<ID>` (targets.json). */
+export const DATAVERSE_TARGET_PREFIX = 'dataverse:';
+
+export type DepositTarget = typeof FIGSHARE_TARGET | `dataverse:${string}`;
+
 export interface DepositFileRecord {
   name: string;
   id: number;
-  md5: string;
+  /**
+   * The checksum the record carries. Figshare computes md5 client-side and
+   * requires it on the initiate call, so its entries store it; Dataverse
+   * checksums files server-side and the adapter does not invent one, so its
+   * entries omit the field.
+   */
+  md5?: string;
 }
 
 export interface DepositEntry {
-  target: typeof FIGSHARE_TARGET;
+  target: DepositTarget;
   version: string;
   depositId: number;
   doi?: string;
   url?: string;
   timestamp: string;
   files?: DepositFileRecord[];
+  /**
+   * Dataverse only: `published` when the instance released the dataset,
+   * `pending-review` when its review workflow accepted the publish request
+   * instead (SPEC-006 §6 Phase 3 — a gated instance is reported, not failed).
+   */
+  status?: 'published' | 'pending-review';
 }
 
 export interface DepositRegistry {
@@ -50,15 +72,31 @@ const DESCRIPTION =
   'artifact and in the release summary — it is never pushed to main; a locally replayed ' +
   'deposit is committed by a human through the normal flow.';
 
+/**
+ * The provenance line every mirror carries, so the idempotency guard can tell
+ * "this version was already deposited" from "another work with the same title".
+ * Shared by all adapters: it must be byte-identical wherever it lands.
+ */
+export function mirrorMarker(version: string): string {
+  return `omega-pcf mirror v${version}`;
+}
+
 export function emptyRegistry(): DepositRegistry {
   return { description: DESCRIPTION, entries: [] };
+}
+
+function isTarget(value: unknown): value is DepositTarget {
+  return (
+    value === FIGSHARE_TARGET ||
+    (typeof value === 'string' && value.startsWith(DATAVERSE_TARGET_PREFIX) && value.length > DATAVERSE_TARGET_PREFIX.length)
+  );
 }
 
 function isEntry(value: unknown): value is DepositEntry {
   if (typeof value !== 'object' || value === null) return false;
   const entry = value as Partial<DepositEntry>;
   return (
-    entry.target === FIGSHARE_TARGET &&
+    isTarget(entry.target) &&
     typeof entry.version === 'string' &&
     typeof entry.depositId === 'number' &&
     typeof entry.timestamp === 'string'
