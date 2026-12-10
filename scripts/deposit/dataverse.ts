@@ -635,12 +635,23 @@ class DataverseClient {
         'Content-Type': `multipart/form-data; boundary=${boundary}`
       }
     );
-    const record = DataverseClient.json<{ id?: number } | { id?: number }[]>(uploaded, `upload ${file.name}`);
-    const fileRecord = Array.isArray(record) ? record[0] : record;
-    if (!fileRecord || typeof fileRecord.id !== 'number') {
+    // Dataverse answers `{files: [{dataFile: {id}}]}` on current builds (the
+    // first live upload proved it); older ones answered a bare file object or
+    // an array of them. Accept every documented shape — the file id is what
+    // the manifest records.
+    const payload = DataverseClient.json<
+      { id?: number; files?: Array<{ id?: number; dataFile?: { id?: number } }> } | Array<{ id?: number }>
+    >(uploaded, `upload ${file.name}`);
+    const candidates = Array.isArray(payload)
+      ? payload
+      : payload.files
+        ? payload.files.map(entry => entry.dataFile ?? entry)
+        : [payload];
+    const fileId = candidates[0]?.id;
+    if (typeof fileId !== 'number') {
       throw new Error(`upload ${file.name} returned no file id: ${uploaded.body.slice(0, 200)}`);
     }
-    return fileRecord.id;
+    return fileId;
   }
 
   /**
