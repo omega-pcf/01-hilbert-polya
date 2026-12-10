@@ -752,7 +752,12 @@ test('the catalog maps every instance to the secret name GitHub holds', () => {
 
   assert.equal(byId.HARVARD, 'https://dataverse.harvard.edu');
   assert.equal(byId.DATAVERSENL, 'https://dataverse.nl');
-  assert.equal(byId.RECHERCHEGOUVFR, 'https://recherche.data.gouv.fr');
+  assert.equal(byId.RECHERCHEGOUVFR, 'https://entrepot.recherche.data.gouv.fr');
+  assert.equal(
+    targets.find(target => target.id === 'HARVARD')?.parent,
+    'omega-pcf',
+    'Harvard renamed its root: datasets go under the omega-pcf collection, never root'
+  );
   for (const target of targets) {
     assert.ok(!target.id.includes('_'), `${target.id} must not carry an underscore: it is the secret-name fragment`);
     assert.ok(target.baseUrl.startsWith('https://'), `${target.id} must be an https instance`);
