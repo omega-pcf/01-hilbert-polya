@@ -269,6 +269,71 @@ The native release-it equivalent for an existing tag is
 `release-it --no-increment --no-git --github.update --github.assets=…`.
 
 
+## Deposit
+
+`pnpm run deposit` mirrors every release to Figshare (SPEC-006 §6, Phase 2)
+and to the Dataverse instances this repository is **enabled** to deposit to
+(Phase 3):
+
+```bash
+pnpm run deposit -- --dry-run --target all   # validate + print the plan, no network
+pnpm run deposit -- --target all             # figshare + every enabled instance
+pnpm run deposit -- --target dataverse:HARVARD
+```
+
+The GitHub Action (`.github/workflows/deposit.yml`, in the repositories that
+carry it) runs this same module on `release: published`, so a manual replay
+reproduces the CI deposit. A target without a token (`DATAVERSE_<ID>_TOKEN`
+in the gitignored `.env` locally, a repository secret in CI) is skipped with a
+warning, never a failure.
+
+### Dataverse configuration (SPEC-006 §10.6)
+
+| Where | What |
+|---|---|
+| `package.json` `metadata.dataverseSubject` | **Required** base subject of every Dataverse payload: one of the 14 values of the standard citation block (`Agricultural Sciences` … `Other`), verified live against `GET /api/metadatablocks/citation`. |
+| `package.json` `metadata.deposits.dataverse` | The **enabled** instances. Key = instance id (`HARVARD`, `DATAVERSENL`, …); value = `parent` (the collection alias the dataset lives under — required), `pid` (the dataset's `doi:…`) and `subject` (optional override of `dataverseSubject` for that instance only; the value must exist in the target instance's own controlled vocabulary). |
+| `scripts/deposit/targets.json` | The catalog only: instance id → `baseUrl` (and display name). The `parent` deliberately does not live there — it is a per-repository decision, not a property of the instance's software. |
+| `.env` / GitHub Secrets | One token per instance: `DATAVERSE_<ID>_TOKEN`. |
+
+An instance that is in `targets.json` but not in
+`metadata.deposits.dataverse` is **not deposited to**: `--target dataverse`
+and `--target all` iterate the enabled set, and `--target dataverse:<ID>`
+fails offline with the package.json field that enables it.
+
+### Versioned records
+
+One dataset per repository per instance — one DOI, versioned release after
+release:
+
+1. **No `pid`** (first release): the adapter creates the dataset under
+   `parent`, **auto-writes** the assigned `persistentId` into `package.json`
+   `metadata.deposits.dataverse.<ID>.pid` and logs
+   `✓ pid assigned: doi:… — commit package.json`. In CI there is nobody to
+   commit, so the pid is logged with the same instruction and never written —
+   and never a failure. The operator commits the file; from then on every
+   release versions *that* dataset.
+2. **`pid` configured**: the adapter reads the version state with one
+   `GET /api/datasets/:persistentId/` — a `DRAFT` is reused (upload +
+   publish), a `RELEASED` opens the next draft (the upload
+   `POST /api/datasets/:persistentId/add` creates it, verified in the
+   Dataverse source), an `IN_REVIEW` draft is reused with a warning. A pid
+   the instance does not know hard-fails naming the field to repair:
+   `pid doi:… not found on HARVARD — fix metadata.deposits.dataverse.HARVARD.pid`.
+3. **Publish is `type=major`**, which Dataverse requires once files changed:
+   *"If files were added or removed … you must agree to publish the draft as
+   a major version"* (guides.dataverse.org, §Dataset Versions).
+4. **A repository that already deposited to an instance without carrying its
+   pid hard-fails** instead of creating a second dataset — the pid is the
+   record of *which* dataset is ours.
+
+The append-only `deposits.json` records `pid` and `datasetVersion` (the
+instance's own `major.minor`) next to the release `version`, the deposit id,
+the DOI and the uploaded file ids. A dry run never reads instance state: it
+prints `create new dataset under {parent}` or
+`new version on {pid} (version state checked at run time)` from the
+configuration alone.
+
 ## Installation
 
 ```bash

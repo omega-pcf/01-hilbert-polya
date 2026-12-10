@@ -11,6 +11,7 @@
     "authors",
     "language",
     "resourceType",
+    "dataverseSubject",
     "accessRight",
     "contactEmail"
   ],
@@ -50,6 +51,26 @@
       "enum": ["preprint"],
       "description": "Canonical deposit type of the work. Each adapter maps it to its own vocabulary (Zenodo: upload_type=publication + publication_type=preprint). The enum is schema-gated on purpose: extending it is a deliberate two-file edit (schema + adapter map), never an accident — the 2026-07 Zenodo type flip-flop (SPEC-006 §10.1)."
     },
+    "dataverseSubject": {
+      "type": "string",
+      "enum": [
+        "Agricultural Sciences",
+        "Arts and Humanities",
+        "Astronomy and Astrophysics",
+        "Business and Management",
+        "Chemistry",
+        "Computer and Information Science",
+        "Earth and Environmental Sciences",
+        "Engineering",
+        "Law",
+        "Mathematical Sciences",
+        "Medicine, Health and Life Sciences",
+        "Physics",
+        "Social Sciences",
+        "Other"
+      ],
+      "description": "The citation block's `subject` for every Dataverse deposit — one of the 14 controlled-vocabulary values the standard Dataverse citation metadata block ships with (verified live against `GET /api/metadatablocks/citation` → `data.fields.subject.controlledVocabularyValues`, Harvard Dataverse). Required and explicit: the adapter hard-fails before any network call when it is missing (SPEC-006 §10.6) instead of deriving it from `resourceType`. One instance may override it per dataset with `metadata.deposits.dataverse.<ID>.subject`."
+    },
     "accessRight": {
       "type": "string",
       "enum": ["open", "restricted", "embargoed", "closed"],
@@ -59,6 +80,42 @@
       "type": "string",
       "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
       "description": "Point of contact for mirror deposits (Dataverse requires one per dataset); not projected into CITATION.cff or .zenodo.json."
+    },
+    "deposits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-target deposit configuration of the mirrors (SPEC-006 §10.6). `dataverse` declares the ENABLED Dataverse instances — one key per instance id of the `scripts/deposit/targets.json` catalog — with the collection the dataset lives under, the dataset's persistentId once assigned, and an optional per-instance subject override. An instance not declared here is not deposited to.",
+      "properties": {
+        "dataverse": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Enabled Dataverse instances, keyed by instance id (uppercase, no internal underscores — the same fragment the secret name DATAVERSE_{ID}_TOKEN is built from).",
+          "patternProperties": {
+            "^[A-Z][A-Z0-9]*$": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["parent"],
+              "properties": {
+                "parent": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Alias of the Dataverse collection the dataset is created under (stock Dataverse ships `root`; Harvard renamed its root and created the `omega-pcf` collection under it)."
+                },
+                "pid": {
+                  "type": "string",
+                  "pattern": "^doi:",
+                  "description": "The dataset's persistentId (`doi:…`), auto-written into this file by the adapter after the first create and required from the second release on: a repository that already deposited to an instance without carrying its pid hard-fails instead of creating a second dataset."
+                },
+                "subject": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Optional override of `metadata.dataverseSubject` for this instance only; the value must exist in the target instance's own citation controlled vocabulary (that vocabulary is per-instance, not global)."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "authors": {
       "type": "array",

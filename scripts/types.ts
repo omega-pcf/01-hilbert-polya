@@ -4508,9 +4508,59 @@ export interface PackageMetadata {
    */
   resourceType: 'preprint';
   /**
+   * The citation block's `subject` for every Dataverse deposit — one of the 14 controlled-vocabulary values the standard Dataverse citation metadata block ships with (verified live against `GET /api/metadatablocks/citation` → `data.fields.subject.controlledVocabularyValues`, Harvard Dataverse). Required and explicit: the adapter hard-fails before any network call when it is missing (SPEC-006 §10.6) instead of deriving it from `resourceType`. One instance may override it per dataset with `metadata.deposits.dataverse.<ID>.subject`.
+   */
+  dataverseSubject:
+    | 'Agricultural Sciences'
+    | 'Arts and Humanities'
+    | 'Astronomy and Astrophysics'
+    | 'Business and Management'
+    | 'Chemistry'
+    | 'Computer and Information Science'
+    | 'Earth and Environmental Sciences'
+    | 'Engineering'
+    | 'Law'
+    | 'Mathematical Sciences'
+    | 'Medicine, Health and Life Sciences'
+    | 'Physics'
+    | 'Social Sciences'
+    | 'Other';
+  /**
    * Feeds .zenodo.json `access_right`.
    */
   accessRight: 'open' | 'restricted' | 'embargoed' | 'closed';
+  /**
+   * Point of contact for mirror deposits (Dataverse requires one per dataset); not projected into CITATION.cff or .zenodo.json.
+   */
+  contactEmail: string;
+  /**
+   * Per-target deposit configuration of the mirrors (SPEC-006 §10.6). `dataverse` declares the ENABLED Dataverse instances — one key per instance id of the `scripts/deposit/targets.json` catalog — with the collection the dataset lives under, the dataset's persistentId once assigned, and an optional per-instance subject override. An instance not declared here is not deposited to.
+   */
+  deposits?: {
+    /**
+     * Enabled Dataverse instances, keyed by instance id (uppercase, no internal underscores — the same fragment the secret name DATAVERSE_{ID}_TOKEN is built from).
+     */
+    dataverse?: {
+      /**
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[A-Z][A-Z0-9]*$".
+       */
+      [k: string]: {
+        /**
+         * Alias of the Dataverse collection the dataset is created under (stock Dataverse ships `root`; Harvard renamed its root and created the `omega-pcf` collection under it).
+         */
+        parent: string;
+        /**
+         * The dataset's persistentId (`doi:…`), auto-written into this file by the adapter after the first create and required from the second release on: a repository that already deposited to an instance without carrying its pid hard-fails instead of creating a second dataset.
+         */
+        pid?: string;
+        /**
+         * Optional override of `metadata.dataverseSubject` for this instance only; the value must exist in the target instance's own citation controlled vocabulary (that vocabulary is per-instance, not global).
+         */
+        subject?: string;
+      };
+    };
+  };
   /**
    * Author list in CFF 1.2 vocabulary; projected verbatim into CITATION.cff `authors` and .zenodo.json `creators`.
    *

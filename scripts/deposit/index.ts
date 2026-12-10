@@ -9,16 +9,19 @@
  * One entry point, every target of §6:
  *
  *   --target figshare              the Phase-2 mirror (default)
- *   --target dataverse             every instance in scripts/deposit/targets.json
- *   --target dataverse:HARVARD     one Dataverse instance
- *   --target all                   figshare + every Dataverse instance
+ *   --target dataverse             every instance enabled in package.json
+ *                                  metadata.deposits.dataverse (SPEC-006 §10.6)
+ *   --target dataverse:HARVARD     one enabled Dataverse instance
+ *   --target all                   figshare + every enabled Dataverse instance
  *
  * Sequence, with the §8.4 boundary marked:
  *
  *   [offline]  IR from the two raw files → render payload → schema-validate
  *   [offline]  resolve the release asset set (`build/document-v*.pdf` + `checksums.txt`)
- *   [offline]  `--dry-run` stops here: print, touch nothing
- *   [network]  idempotency guard → instance schema/license lookup → create → upload → publish
+ *   [offline]  `--dry-run` stops here: print the PLAN per instance (create vs.
+ *              new version — no state read, no write), touch nothing
+ *   [network]  idempotency guard → instance schema/license lookup →
+ *              create (no pid) | read the pid's version state → upload → publish
  *   [state]    append to `deposits.json` (never pushed by CI — artifact only)
  *
  * Secrets: `FIGSHARE_TOKEN` and one `DATAVERSE_<ID>_TOKEN` per instance, from
@@ -30,14 +33,17 @@
 import { existsSync, readFileSync } from 'fs';
 import { assembleReleaseMetadata, type ReleaseMetadata } from '../tasks/citation.js';
 import {
+  TARGETS_PATH,
   buildDatasetPayload,
   depositToDataverse,
   loadDataverseTargets,
+  loadEnabledInstances,
+  planForInstance,
   readReleaseAsset,
   resolveDataverseToken,
   runDataverseDeposits,
   validateDatasetPayload,
-  type DataverseTarget
+  type DataverseInstance
 } from './dataverse.js';
 import { buildArticlePayload, depositToFigshare, FIGSHARE_API_BASE, mirrorMarker, readUploadFile, validateArticlePayload } from './figshare.js';
 import { REGISTRY_PATH, appendEntry, findEntry, readRegistry } from './registry.js';
@@ -48,10 +54,10 @@ interface CliOptions {
   target: string;
 }
 
-/** What one pass of the CLI deposits: the Figshare mirror, a Dataverse instance, or both. */
+/** What one pass of the CLI deposits: the Figshare mirror, Dataverse instances, or both. */
 interface TargetPlan {
   figshare: boolean;
-  dataverse: DataverseTarget[];
+  dataverse: DataverseInstance[];
 }
 
 function parseArgs(argv: string[]): CliOptions {
@@ -80,29 +86,47 @@ function parseArgs(argv: string[]): CliOptions {
 /**
  * Turn `--target` into the plan to execute. An unknown Dataverse id fails
  * here, offline, naming the ids the catalog actually carries — a typo must
- * not become a silent no-op.
+ * not become a silent no-op — and a known-but-not-enabled id fails with the
+ * package.json field that enables it: the catalog (`targets.json`) says which
+ * instances EXIST, `metadata.deposits.dataverse` says which this repository
+ * DEPOSITS TO (SPEC-006 §10.6).
  */
 function planTargets(spec: string): TargetPlan {
-  const instances = loadDataverseTargets();
+  const catalog = loadDataverseTargets();
+  const enabled = loadEnabledInstances();
   if (spec === 'figshare') return { figshare: true, dataverse: [] };
-  if (spec === 'all') return { figshare: true, dataverse: instances };
-  if (spec === 'dataverse') return { figshare: false, dataverse: instances };
+  if (spec === 'all') return { figshare: true, dataverse: enabled };
+  if (spec === 'dataverse') {
+    if (enabled.length === 0) {
+      console.log(
+        'no Dataverse instance is enabled — package.json metadata.deposits.dataverse is empty; ' +
+          'nothing to deposit.'
+      );
+    }
+    return { figshare: false, dataverse: enabled };
+  }
 
   const prefix = 'dataverse:';
   if (spec.startsWith(prefix)) {
     const id = spec.slice(prefix.length);
-    const target = instances.find(instance => instance.id === id);
-    if (!target) {
+    if (!catalog.some(instance => instance.id === id)) {
       throw new Error(
-        `unknown Dataverse target "${id}" — ${TARGET_HINT}${instances.map(instance => instance.id).join(', ')}`
+        `unknown Dataverse target "${id}" — ${TARGET_HINT}${catalog.map(instance => instance.id).join(', ')}`
       );
     }
-    return { figshare: false, dataverse: [target] };
+    const instance = enabled.find(candidate => candidate.id === id);
+    if (!instance) {
+      throw new Error(
+        `Dataverse target "${id}" is in ${TARGETS_PATH} but not enabled — add ` +
+          `metadata.deposits.dataverse.${id} (with its parent) to package.json first`
+      );
+    }
+    return { figshare: false, dataverse: [instance] };
   }
 
   throw new Error(
     `unknown target "${spec}" — supported: figshare, dataverse, dataverse:<ID>, all ` +
-      `(${TARGET_HINT}${instances.map(instance => instance.id).join(', ')})`
+      `(${TARGET_HINT}${catalog.map(instance => instance.id).join(', ')})`
   );
 }
 
@@ -206,19 +230,26 @@ async function runFigshare(options: {
 /* -------------------------------------------------------------- dataverse */
 
 async function runDataverseDryRun(
-  targets: DataverseTarget[],
+  instances: DataverseInstance[],
   ir: ReleaseMetadata,
   files: string[],
-  contactEmail: string
+  contactEmail: string,
+  dataverseSubject: string | undefined
 ): Promise<void> {
   // The same offline gates as the real run: render → validate → resolve the
-  // whole asset set. A target that cannot render (no metadata.contactEmail) fails here,
-  // before any network call, exactly as it would on a real deposit.
+  // whole asset set. An instance that cannot render (no contactEmail, no
+  // subject) fails here, before any network call, exactly as it would on a
+  // real deposit. NO state is read either: the plan is derived from the
+  // CONFIGURATION alone — a pid says "new version", its absence says
+  // "create" — and the version state of a pid is checked at run time (§7).
   const assets = files.map(readReleaseAsset);
   console.log('dry run — payload validated, no network call made, nothing recorded.');
-  for (const target of targets) {
-    const payload = validateDatasetPayload(buildDatasetPayload(ir, target, contactEmail));
-    console.log(`  target:   dataverse:${target.id} (${target.baseUrl})`);
+  for (const instance of instances) {
+    const payload = validateDatasetPayload(
+      buildDatasetPayload(ir, instance, contactEmail, dataverseSubject)
+    );
+    console.log(`  target:   dataverse:${instance.id} (${instance.baseUrl})`);
+    console.log(`  plan:     ${planForInstance(instance)}`);
     console.log(`  marker:   ${mirrorMarker(ir.version)}`);
     console.log(`  assets:   ${assets.map(asset => `${asset.name} (${asset.size} bytes)`).join(', ')}`);
     console.log(`  payload:  ${JSON.stringify(payload, null, 2)}`);
@@ -226,14 +257,16 @@ async function runDataverseDryRun(
 }
 
 async function runDataverseLive(
-  targets: DataverseTarget[],
+  instances: DataverseInstance[],
   ir: ReleaseMetadata,
   files: string[],
-  contactEmail: string
+  contactEmail: string,
+  dataverseSubject: string | undefined
 ): Promise<string[]> {
   const result = await runDataverseDeposits({
     ir,
-    targets,
+    instances,
+    dataverseSubject,
     env: process.env,
     transport: fetchTransport(),
     files,
@@ -252,9 +285,10 @@ async function main(): Promise<void> {
   // adapter's output (§4.4), and no LaTeX toolchain is needed (§7).
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
     version: string;
-    metadata: { contactEmail: string };
+    metadata: { contactEmail: string; dataverseSubject?: string };
   };
   const contactEmail = pkg.metadata.contactEmail;
+  const dataverseSubject = pkg.metadata.dataverseSubject;
   const ir = assembleReleaseMetadata(pkg.version);
   const files = releaseAssets(ir.version);
 
@@ -273,9 +307,11 @@ async function main(): Promise<void> {
   if (plan.dataverse.length > 0) {
     try {
       if (options.dryRun) {
-        await runDataverseDryRun(plan.dataverse, ir, files, contactEmail);
+        await runDataverseDryRun(plan.dataverse, ir, files, contactEmail, dataverseSubject);
       } else {
-        failures.push(...(await runDataverseLive(plan.dataverse, ir, files, contactEmail)));
+        failures.push(
+          ...(await runDataverseLive(plan.dataverse, ir, files, contactEmail, dataverseSubject))
+        );
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

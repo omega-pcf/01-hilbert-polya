@@ -49,6 +49,19 @@ export interface DepositEntry {
   target: DepositTarget;
   version: string;
   depositId: number;
+  /**
+   * Dataverse only: the dataset's persistentId EXACTLY as the instance knows
+   * it (`doi:…`) — the value package.json `metadata.deposits.dataverse[ID].pid`
+   * must carry (SPEC-006 §10.6). `doi` stays the family's bare form for the
+   * citation records; `pid` is the configured, doi-prefixed handle.
+   */
+  pid?: string;
+  /**
+   * Dataverse only: the dataset version the deposit landed as (`major.minor`,
+   * e.g. `2.0`), read back after the publish — `version` above is the RELEASE
+   * version of the repository, not the dataset's own version number.
+   */
+  datasetVersion?: string;
   doi?: string;
   url?: string;
   timestamp: string;

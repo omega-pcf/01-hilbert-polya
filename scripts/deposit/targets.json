@@ -1,23 +1,20 @@
 {
-  "description": "Dataverse instance catalog for SPEC-006 §6 Phase 3. GitHub Actions cannot enumerate repository secrets, so the catalog lives in the repository: the workflow reads this file, builds its matrix from `targets[].id`, and resolves each instance's secret by name — `DATAVERSE_{ID}_TOKEN` (uppercase id, no internal underscores). Locally the same names are read from the gitignored `.env` via `process.env`. `baseUrl` is the instance root (no trailing slash), `parent` is the alias of the Dataverse collection the dataset is created under (stock Dataverse ships `root`; Harvard renamed its root to `harvard` and the omega-pcf collection `omega-pcf` was created under it, and Recherche Data Gouv serves its API on entrepot.recherche.data.gouv.fr rather than the portal domain), and the dataset's point of contact lives in package.json `metadata.contactEmail` (the identity root, SPEC-006 D-4) — Dataverse requires one per dataset, so the offline render fails while it is empty instead of depositing an incomplete record.",
+  "description": "Dataverse instance catalog for SPEC-006 §6 Phase 3: instance id → baseUrl. GitHub Actions cannot enumerate repository secrets, so the catalog lives in the repository: each row of the workflow matrix resolves its secret BY NAME — `DATAVERSE_{ID}_TOKEN` (uppercase id, no internal underscores). Locally the same names are read from the gitignored `.env` via `process.env`. `baseUrl` is the instance root (no trailing slash). Which instances a repository actually DEPOSITS TO, and the collection (`parent`), the dataset's `pid` and any per-instance `subject` override live in package.json `metadata.deposits.dataverse` (SPEC-006 §10.6) — an instance absent from that block is not deposited to, and `parent` is deliberately no longer duplicated here. Recherche Data Gouv serves its API on entrepot.recherche.data.gouv.fr rather than the portal domain, and the dataset's point of contact lives in package.json `metadata.contactEmail` (the identity root, SPEC-006 D-4) — Dataverse requires one per dataset, so the offline render fails while it is empty instead of depositing an incomplete record.",
   "targets": [
     {
       "id": "HARVARD",
       "name": "Harvard Dataverse",
-      "baseUrl": "https://dataverse.harvard.edu",
-      "parent": "omega-pcf"
+      "baseUrl": "https://dataverse.harvard.edu"
     },
     {
       "id": "DATAVERSENL",
       "name": "DataverseNL",
-      "baseUrl": "https://dataverse.nl",
-      "parent": "root"
+      "baseUrl": "https://dataverse.nl"
     },
     {
       "id": "RECHERCHEGOUVFR",
       "name": "Recherche Data Gouv",
-      "baseUrl": "https://entrepot.recherche.data.gouv.fr",
-      "parent": "root"
+      "baseUrl": "https://entrepot.recherche.data.gouv.fr"
     }
   ]
 }

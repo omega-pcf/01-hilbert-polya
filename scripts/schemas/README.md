@@ -42,7 +42,8 @@ is published for it). Both are consumed by `scripts/tasks/citation.ts`.
 
 The contract for the `metadata` block of `package.json` — the raw home of the
 work's identity under SPEC-006 D-4 (authors, title/abstract, DOI, language,
-resource type, access right). Authored by the family: no external body
+resource type, Dataverse subject and deposit configuration, access right).
+Authored by the family: no external body
 publishes a schema for "a paper's identity inside package.json", which is
 exactly the gap SPEC-006 fills by extending npm's documented free-form field
 with a strict, gated structure.
@@ -54,6 +55,21 @@ deleted or written) and by `scripts/tests/identity-parity.test.ts` (the
 `additionalProperties: false`; its vocabulary reuses the CFF 1.2 person and
 license shapes so the projection to `CITATION.cff` is a copy, not a
 translation.
+
+Two Dataverse fields are part of this contract (SPEC-006 §10.6):
+
+- `dataverseSubject` — **required**, one of the 14 controlled-vocabulary
+  values the standard citation metadata block ships with (verified live
+  against `GET /api/metadatablocks/citation`). It replaced the adapter's
+  `resourceType → subject` map: the subject is an explicit decision of the
+  repository, not a derivation.
+- `deposits.dataverse` — optional; one key per ENABLED instance
+  (`^[A-Z][A-Z0-9]*$`, the same fragment the secret name is built from) with
+  `parent` (the collection alias, required), `pid` (the dataset's `doi:…`,
+  auto-written by the adapter after the first create and required from the
+  second release on) and `subject` (an optional override of
+  `dataverseSubject` for that instance — its vocabulary must exist on the
+  target instance).
 
 ## `figshare-article.schema.json` (authored, not vendored)
 

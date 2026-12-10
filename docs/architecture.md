@@ -35,6 +35,36 @@ pnpm run release
   → Zenodo: automatic webhook → new version + DOI
 ```
 
+## Deposit
+
+```
+pnpm run deposit -- --target all
+  → [offline]  IR from package.json + citation.csl.json → render payload → schema-validate
+  → [offline]  resolve the release asset set (build/document-v*.pdf + checksums.txt)
+  → [offline]  --dry-run stops here: the PLAN per instance, no state read, no write
+  → [network]  per ENABLED instance (package.json metadata.deposits.dataverse),
+               baseUrl from scripts/deposit/targets.json, token DATAVERSE_<ID>_TOKEN:
+      no pid          → POST /api/dataverses/{parent}/datasets → { id, persistentId }
+                        → auto-write metadata.deposits.dataverse.<ID>.pid
+                          (local: write + "commit package.json"; CI: log only)
+      pid + DRAFT     → reuse that draft
+      pid + RELEASED  → the upload opens the next draft version (verified in
+                        the Dataverse source: POST …/add → getOrCreateEditVersion)
+      → GET  /api/licenses (SPDX → license id, never guessed)
+      → POST /api/datasets/:persistentId/add          (release assets)
+      → POST /api/datasets/:persistentId/actions/:publish?type=major
+      → GET  /api/datasets/:persistentId/             (read back id, URL, version)
+  → [state]    append pid + datasetVersion to deposits.json
+               (workflow artifact and release summary only — never pushed to main)
+```
+
+The idempotency marker in the description (`omega-pcf mirror vX.Y.Z`) is a
+second layer under the pid flow, and the marker/idempotency guard still runs
+first: an already-recorded `(instance, release)` pair in `deposits.json` skips
+the target outright. Which instances a repository deposits to is that
+repository's own decision in `package.json` (SPEC-006 §10.6); the shared
+`scripts/deposit/targets.json` carries only id → `baseUrl`.
+
 ## Reproducibility
 
 **SOURCE_DATE_EPOCH:** the commit time of the last change to the document's sources. `scripts/utils/git.ts` runs
