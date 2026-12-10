@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.8.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.7.0...v2.8.0) (2026-12-10)
+
+### Features
+
+* **deposit:** add the Figshare mirror dataplane (SPEC-006 phase 2) ([49a0e8a](https://github.com/omega-pcf/01-hilbert-polya/commit/49a0e8afc8323d32bc7bfdb1e295e9cc7f2ddcce))
+* **deposit:** source the Dataverse contact email from package.json ([9cf6354](https://github.com/omega-pcf/01-hilbert-polya/commit/9cf63545ed1932b9b5d406467876ae5796e49703))
+
+### Bug Fixes
+
+* **deposit:** pin the live catalog hosts in the test ([9d0043d](https://github.com/omega-pcf/01-hilbert-polya/commit/9d0043db4ae53960946fad1321f12483d2afd7ff))
+* **deposit:** point Harvard at omega-pcf and Recherche at its entrepot host ([96c2acb](https://github.com/omega-pcf/01-hilbert-polya/commit/96c2acbeac671102f957219ff90d1577b510f04e))
+* **deposit:** read the Dataverse upload response in its real shape ([685ac7a](https://github.com/omega-pcf/01-hilbert-polya/commit/685ac7ae155d8a9b9f5f26de469a11424f588bff))
+* **deposit:** tolerate gated Dataverse endpoints instead of failing ([eb39d9e](https://github.com/omega-pcf/01-hilbert-polya/commit/eb39d9ec863088d5c546e98296514468f5f78f0f))
+* **release:** guard the pyproject bump and relock uv.lock ([8a966c7](https://github.com/omega-pcf/01-hilbert-polya/commit/8a966c7e867a9effb634f4541aa43b7161b85066))
+
 ## [2.7.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.6.0...v2.7.0) (2026-12-08)
 
 ### Features
