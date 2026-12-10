@@ -16,7 +16,7 @@
     "scripts/deposit/figshare.ts": "45f1d9b5da0b48b52c122e61c9ef0f63d8ee4258671c2bad581ff88b4c54f1f1",
     "scripts/deposit/index.ts": "3bb03c076b1e5c4dadc131f6507f1bb323e64ef9da4c148ee9312e78edab85fa",
     "scripts/deposit/registry.ts": "a078cff8abfd4d735b4d22d1636e8fa13eccb588b7e336a81ea806ed90cc77f2",
-    "scripts/deposit/targets.json": "1971c2026aacff0a8fc4bd821df234831563332677a3f6eef6ac354641a72cdc",
+    "scripts/deposit/targets.json": "a139c12b02bdccfc01c202a043f75bd6ba6985a31539fb1e293c968f8fa892f1",
     "scripts/deposit/transport.ts": "9931048ed85efdc6a818fd08e0c2df8363151d626572ef0c28be0d2eafc169f2",
     "scripts/generate_types.ts": "80a161770a2ecf7464721488813b18c7bc2938b4fe5575c2cb713971cedfaebe",
     "scripts/metadata.ts": "50ff16104c2f07c332256c66dd154c94e413dbb4c975c7c55c0ecb927d74d040",
