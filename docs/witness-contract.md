@@ -463,13 +463,13 @@ For the formal class, A is a formalization S_f = (φ, π) and c is elaboration
 followed by the kernel check under a pinned toolchain T. What returns *pass*
 is π : φ, i.e. φ is derivable in the rules of T: a finite derivation
 certificate of a formal sentence, relative to the axioms the module declares
-and indexed by T. What no execution decides is the relation between φ and S.
-The paper claims that relation exact — the formal statement is the statement
-of the paper formalised, not an analogue of it — and the identification
-S_f ↦ S stands as the manuscript's claim, printed beside the mark. `P`
-therefore denotes a certificate of φ carried under that claim; the certificate
-is the kernel's, the claim is the paper's, and the inspection that joins them
-— a reading of both texts — is not machine-checked.
+and indexed by T. The relation between φ and S is the paper's to state: the
+formal statement is the statement of the paper formalised, not an analogue of
+it, and the identification S_f ↦ S stands as the manuscript's claim, printed
+beside the mark. `P` therefore denotes a certificate of φ carried under that
+claim — the kernel certifies the derivation, and the claim that this formal
+sentence states the paper's sentence is made by the paper, where the mark is
+set.
 
 **How the pair comes to be.** A statement of the manuscript is first written
 in prose, as the hypothesis the argument is to test; its formal statement is
@@ -478,10 +478,10 @@ tests the hypotheses the prose made without stating them: an obligation the
 elaboration cannot close names an assumption the prose left implicit, and the
 two encodings are revised together until they agree clause by clause. The
 correspondence between them is then claimed exact by the paper — this
-statement, formalised — while what remains un-machined is the inspection of
-that identity, short enough for a statement of finite content to be checked
-by hand against the sentence printed beside the artefact, which is why the
-fidelity of the encoding is highest there.
+statement, formalised —; a statement of finite content puts its whole content
+into both encodings, so the two stand to be compared in full against the
+sentence printed beside the artefact, which is why the fidelity of the
+encoding is highest there.
 Neither encoding is authoritative by default: the object of the paper is the
 mathematical statement, the artefact is evidence about it, and a
 disagreement between them may be a defect of either. The diagnostic value of
@@ -509,9 +509,9 @@ or to the derivation itself.
   states the position — a witness of a claim the paper already makes.
 
 The word *proved* is predicated of the sentence; a mark is predicated of the
-pair. Naming a class *proved* would move the certificate across the
-inspection that the paper declares and the machine does not check, and would
-leave `P` and `P*` indistinguishable.
+pair. Naming a class *proved* would make the certificate a predicate of the
+sentence — the paper's claim included — and would leave `P` and `P*`
+indistinguishable.
 
 ### 6.3 Placement is prose, never semantics
 
