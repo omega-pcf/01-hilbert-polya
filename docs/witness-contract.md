@@ -501,12 +501,14 @@ or to the derivation itself.
   and not a proof.
 - **A mark** is never an alias for *proved*, and no mark carries a degree
   of confidence, a provenance grade or a citation.
-- **A mark is never a verb, and never a synonym of *proven*.** No
-  conjugation — a sentence never turns `P` or `N` into a verb —, no swap
-  for *proved*, and the phrase "proven in Lean" is banned: verification
-  presented as the source of a statement whose origin is the manuscript
-  (§5) inverts cause and effect, and the remedy is literal prose that
-  states the position — a witness of a claim the paper already makes.
+- **A mark is never a verb.** No conjugation — a sentence never turns `P`
+  or `N` into a verb. The idiom *proved in Lean* is defined, not banned: a
+  statement is proved in Lean exactly when it carries `P` — a derivation
+  certificate whose kernel guarantees the derivation of the formal
+  statement printed beside it —, and the paper claims that formal
+  statement to be its own, exact. The certificate guarantees the
+  derivation; the claim of exactness is the paper's, made where the mark
+  is set.
 
 The word *proved* is predicated of the sentence; a mark is predicated of the
 pair. Naming a class *proved* would make the certificate a predicate of the

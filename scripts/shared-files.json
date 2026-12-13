@@ -9,7 +9,7 @@
     ".release-it.ts": "5e203b4e4f531227d28bbb620be26c7dc91abc5234460afed6ccadd0f2a895e1",
     "LICENSE": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
     "docs/build-pipeline.md": "44fa0ec2306e9a5c15acb3fcc7a140ad4c547f5cab075586729a4d29f6866029",
-    "docs/witness-contract.md": "b7f1bab4373e9de62b7b26713fd7a87c2a8c1bd9ac015b99334a9f174b4cfa1a",
+    "docs/witness-contract.md": "bab198018ca83f4653ec74f16b53a9bbd587d1b78ffc44ebb1d526c8ef556275",
     "docs/witness-decisions.md": "46dd966ede62408681a9da479b4825db14db51b6b920f1c751979e11854e8498",
     "scripts/build.ts": "43de74d55403a548f245df42f045e235cb21ff203109ab24e4e016d870593c4c",
     "scripts/deposit/dataverse.ts": "f996c371722edf5ebee208abf0acc8da25b22378bb26e0c0b0e915af5f73e412",
