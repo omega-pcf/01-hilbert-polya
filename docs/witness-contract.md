@@ -609,7 +609,7 @@ never for a witness).
 #### The writing rules
 
 1. **One claim, one tag.** No two tags are ever adjacent — `\witness{P}
-   \witness{N}` is a bug, not a summary.
+   \witness{N}` is a bug, not a summary. Adjacent tags with distinct ids merge into ONE tag carrying all their ids; when two tags share a sentence but a clause separates them, the sentence decides — each tag sits with the claim it witnesses, and a tag never witnesses a claim outside its clause.
 2. **An external source is the citation plus the name printed in the tag —
    never the key of one.** The source of a claim is its `\cite`, set
    immediately after the claim it supports: no tag says "this is cited",
