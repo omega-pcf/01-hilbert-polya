@@ -5,7 +5,7 @@
  * list BLD-001 §4 Option A never built, whose absence let `.latexmkrc` and
  * `scripts/utils/git.ts` drift without any gate noticing — CVR-001 B7/B8/CT-6).
  *
- * The manifest (`scripts/shared-files.json`) lists every file the eight
+ * The manifest (`scripts/shared-files.json`) lists every file the nine
  * repositories of the family must carry BYTE-IDENTICALLY, with its SHA-256.
  * This task has two modes, exactly like `scripts/tasks/counts.ts`:
  *
@@ -19,7 +19,7 @@
  *   - a shared file is changed FAMILY-WIDE: port the change to every repository,
  *     then refresh the manifest in each one and commit it with the change;
  *   - a file that legitimately stops being shared moves to `excluded` with its
- *     reason, in all eight repositories, in the same commit;
+ *     reason, in all nine repositories, in the same commit;
  *   - an `excluded` entry documents a file THIS repository carries without
  *     pinning, so `manifest:check` fails when an excluded path is missing: the
  *     registry is a claim about the tree, and a ghost path (the file moved, the
@@ -38,7 +38,7 @@ const MANIFEST = 'scripts/shared-files.json';
 const ALGORITHM = 'sha256';
 
 /** The family the manifest speaks for — stated in every failure message. */
-const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kkgt, 06-law-instrument, 07-rep-wh, 08-sp-clock';
+const FAMILY = '01-hilbert-polya, 02-odd-zeta, 03-crystalline-worldsheet, 04-mersenne-cr, 05-kkgt, 06-law-instrument, 07-rep-wh, 08-sp-clock, 09-hcp';
 
 interface Manifest {
   algorithm?: string;
@@ -122,7 +122,7 @@ function check(): number {
         `  · deliberate change: port it to every repository, run \`pnpm run manifest\` in each one,\n` +
         `    and commit the refreshed ${MANIFEST} together with the change;\n` +
         `  · the file is no longer shared: move it to "excluded" in ${MANIFEST} with its reason,\n` +
-        `    in all eight repositories.\n`
+        `    in all nine repositories.\n`
     );
     return 1;
   }

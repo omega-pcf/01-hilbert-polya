@@ -47,7 +47,7 @@ is edited concurrently.
 | the repository's Lean file (`lean/`) | the `P` identifiers the mark can print |
 | `tests/` and the census test of the repository | the numerical suite and the census that fixes the test identifiers the manuscript cites |
 | `citation.csl.json`, `CITATION.cff` | the bibliographic layer the mark does **not** mix with: the external source is a `\cite`, never a mark identifier |
-| `scripts/shared-files.json` | the family manifest: this document and `docs/witness-decisions.md` are pinned in all eight repositories — `docs/witness-decisions.md` byte-identical in each, this contract byte-identical in each; the census is excluded because its counts differ by design |
+| `scripts/shared-files.json` | the family manifest: this document and `docs/witness-decisions.md` are pinned in all nine repositories — `docs/witness-decisions.md` byte-identical in each, this contract byte-identical in each; the census is excluded because its counts differ by design |
 | `omega-pcf-paper-repos` → `references/decision-gates.md` | the method of the convention research pass (separate discipline standard, device proper, real precedent) and the rule of not writing CI tests for editorial conventions |
 | `omega-pcf-paper-repos` → `references/witness-system.md` | the grammar of the family-level witness system, its known defects (italic inheritance in theorem environments, inline marks inside alignments) and the state of propagation to the sibling repositories |
 
@@ -434,7 +434,7 @@ rendering (§6.12 S7), never the class of the mark.
 The source is identical in both roles — one macro, one argument order,
 one name; only the position in the manuscript differs, and §6.10 decides
 that position as prose. The former second form, an inline macro of its
-own, is abolished: every site of the eight repositories is `\witness`.
+own, is abolished: every site of the nine repositories is `\witness`.
 
 `X` is `P` or `N` (§6.9). The body form is `P[id1, id2]`: **one tag, its
 ids inside the same brackets, separated by `, `** — the bracket belongs to
@@ -728,7 +728,7 @@ requires a new measurement.
 
 The published alphabet is frozen at **`P` and `N`** (§5): an expansion
 enters only through the family's gate — measured sites, used *and*
-documented in all eight repositories, counted by `counts:check` and
+documented in all nine repositories, counted by `counts:check` and
 lintable, with the cost of each new symbol estimated before it is
 admitted. Until a gate is passed, the alphabet does not grow.
 
@@ -912,7 +912,7 @@ decided, nor changed, nor implied by anything below.
 ### 6.12 The own-line form
 
 > **Own-line mark — rendering spec.** Applies to `\witness[ids]{X}` in
-> all eight repositories, in the branch its position selects (`\ifvmode`,
+> all nine repositories, in the branch its position selects (`\ifvmode`,
 > S7); the inline branch of the same macro keeps the contract of §6.5.
 > Every number below was measured, not chosen by eye: the probe and its
 > artefacts are listed under *Sources* at the end of this section.
