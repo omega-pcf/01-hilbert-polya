@@ -14,24 +14,48 @@ import { join } from 'path';
  * as `\def\builddate{Month D, YYYY}`, which the frontmatter of `main.tex`
  * places on the date line instead of `\today`.
  *
- * Formatting follows the family's date doctrine: the epoch is read in the
- * PROJECT zone (UTC-06:00, the same fixed POSIX zone the render runs under),
- * never in UTC, so a render started late in the evening does not print
- * tomorrow's date. The zone is a fixed offset on purpose: the build image
- * ships no /usr/share/zoneinfo, so a named zone would fall back to UTC.
+ * Formatting is UTC (DEC-002): the epoch is read as the instant it is, with
+ * no zone offset applied.  The former UTC-06:00 project offset
+ * (`PROJECT_ZONE_OFFSET_SECONDS`) was removed with the other three CST
+ * mechanisms — a fixed offset merely moved the printed day by six hours
+ * without ever being able to agree with the wall clock of every reader, and
+ * the PDF stamp (/CreationDate) is UTC, so the printed day and the stamp now
+ * move together by construction.  Nothing else in the tree formats a date
+ * with an offset: `scripts/tasks/selfcitations.ts` imports `formatCivilDate`
+ * below for the printed Received date, and that is the whole consumer set.
  */
-const PROJECT_ZONE_OFFSET_SECONDS = -6 * 60 * 60;
-
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-/** `Month D, YYYY` for an epoch second, read at UTC-06:00. */
+/** `Month D, YYYY` for an epoch second, read in UTC. */
 export function formatBuildDate(epochSeconds: number): string {
-  const date = new Date((epochSeconds + PROJECT_ZONE_OFFSET_SECONDS) * 1000);
+  const date = new Date(epochSeconds * 1000);
   const month = MONTHS[date.getUTCMonth()];
   return `${month} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+}
+
+/**
+ * `Month D, YYYY` for a civil date given as `YYYY-MM-DD` (DEC-002).
+ *
+ * The input is a date-only ISO 8601 string, which the format anchors at UTC
+ * midnight by definition, and the output is assembled from that string's own
+ * fields - no host zone, no `Date` parsing, so no rollover: the printed
+ * Received date of page 1 is byte-identical on every machine.
+ */
+export function formatCivilDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    throw new Error(`expected a civil date YYYY-MM-DD (got "${isoDate}")`);
+  }
+  const [, year, month, day] = match;
+  const monthIndex = Number(month) - 1;
+  const monthName = MONTHS[monthIndex];
+  if (!monthName || Number(month) < 1 || Number(month) > 12) {
+    throw new Error(`expected a civil date YYYY-MM-DD (got "${isoDate}")`);
+  }
+  return `${monthName} ${Number(day)}, ${year}`;
 }
 
 /** The bytes of `builddate.tex` for an epoch second. */

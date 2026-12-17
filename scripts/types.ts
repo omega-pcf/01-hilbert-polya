@@ -4504,6 +4504,14 @@ export interface PackageMetadata {
    */
   language: string;
   /**
+   * The UTC calendar date of the release instant, written ONCE by the release path (scripts/tasks/release-date.ts, from the SOURCE_DATE_EPOCH stamp of scripts/release.ts) and PROJECTED by every build into CITATION.cff `date-released` and .zenodo.json `publication_date` - never computed from the wall clock (DEC-002 Option A). Before the next release it holds the date of the last release.
+   */
+  dateReleased: string;
+  /**
+   * Static Received date of page 1 - the publication_date of the first Zenodo deposit (records 25225158/25255534). Projected into the id="received" region of main.tex by selfcitations.ts; `pnpm run validate` fails when the printed value and this field disagree (DEC-002). Never updated by a build.
+   */
+  receivedDate: string;
+  /**
    * Canonical deposit type of the work. Each adapter maps it to its own vocabulary (Zenodo: upload_type=publication + publication_type=preprint). The enum is schema-gated on purpose: extending it is a deliberate two-file edit (schema + adapter map), never an accident — the 2026-07 Zenodo type flip-flop (SPEC-006 §10.1).
    */
   resourceType: 'preprint';

@@ -156,8 +156,19 @@
 % `pnpm run build`) fails on the missing definition on purpose.
 % The version token mirrors the "version" field of package.json.
 \input{build/builddate}
+% The page-1 date line carries two package.json values between selfcite
+% markers (DEC-002): the STATIC received date (`metadata.receivedDate`, the
+% publication_date of the first Zenodo deposit) as \receiveddate, and the
+% release version (`version`). `pnpm run selfcitations` writes both from
+% package.json, `pnpm run build` swaps in `vX.Y.Z-dev@<sha>` for the render and
+% restores the source bytes, and `pnpm run validate` fails when either printed
+% value and package.json disagree. The received date is never recomputed by a
+% build; only a release ever changes the other one.
+% selfcite:begin id="received"
+\def\receiveddate{November 15, 2025}
+% selfcite:end id="received"
 % selfcite:begin id="version"
-\date{November 15, 2025; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{v2.8.0}}
+\date{\receiveddate; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{v2.8.0}}
 % selfcite:end id="version"
 
 \keywords{Riemann Hypothesis, Hilbert--P\'olya conjecture, $\mathbb{F}_1$ (field with one element), $\Lambda$-rings, String theory, Category theory, Golden ratio, Mersenne primes, Moduli spaces, Formal verification}

@@ -10,6 +10,8 @@
     "keywordsPrinted",
     "authors",
     "language",
+    "dateReleased",
+    "receivedDate",
     "resourceType",
     "dataverseSubject",
     "accessRight",
@@ -45,6 +47,16 @@
       "type": "string",
       "pattern": "^[a-z]{2,3}$",
       "description": "ISO 639 code of the work (e.g. `eng`). Feeds .zenodo.json `language`."
+    },
+    "dateReleased": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The UTC calendar date of the release instant, written ONCE by the release path (scripts/tasks/release-date.ts, from the SOURCE_DATE_EPOCH stamp of scripts/release.ts) and PROJECTED by every build into CITATION.cff `date-released` and .zenodo.json `publication_date` - never computed from the wall clock (DEC-002 Option A). Before the next release it holds the date of the last release."
+    },
+    "receivedDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Static Received date of page 1 - the publication_date of the first Zenodo deposit (records 25225158/25255534). Projected into the id=\"received\" region of main.tex by selfcitations.ts; `pnpm run validate` fails when the printed value and this field disagree (DEC-002). Never updated by a build."
     },
     "resourceType": {
       "type": "string",

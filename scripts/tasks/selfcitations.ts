@@ -10,6 +10,13 @@
  *   id="citation"  - the whole `## Citation` section: heading, APA paragraph,
  *                    blank line, bibtex fence.
  *
+ * It also owns the STATIC Received date of page 1 (DEC-002): the
+ * `id="received"` region of main.tex carries `\def\receiveddate{Month D, YYYY}`
+ * rendered from package.json `metadata.receivedDate` — the publication_date of
+ * the first Zenodo deposit.  A build never recomputes it (no wall clock reads
+ * it anywhere), and `--check` fails when the printed value and the field
+ * disagree, so the page-1 Received and package.json cannot drift apart.
+ *
  * It also owns the version printed by the paper: the marked line of main.tex
  * (id="version") always carries the clean release form `vX.Y.Z` read from
  * package.json, so the committed tree is green by construction (SPEC-004 §2
@@ -36,13 +43,15 @@
  *              package.json — never a `-dev@<sha>` suffix, so a committed tree
  *              is green at rest; (iv) that token sits inside `\texttt{…}` on
  *              the page-1 line — only the identifier is monospace, the labels
- *              stay `\textbf` and `Version: ` itself is not typed.  The
- *              default mode restores (iii) and (iv) in place.  Exit 0
- *              otherwise.
+ *              stay `\textbf` and `Version: ` itself is not typed; (v) the
+ *              `id="received"` region equals `metadata.receivedDate` rendered
+ *              as `Month D, YYYY` (DEC-002).  The default mode restores
+ *              (iii), (iv) and (v) in place.  Exit 0 otherwise.
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { DEV_ID_LENGTH, getSourceDigest, isSourceTreeDirty } from '../utils/git.js';
+import { formatCivilDate } from '../utils/builddate.js';
 
 const PATHS = {
   README: 'README.md',
@@ -58,14 +67,12 @@ const BEGIN = (id: string): string => `<!-- selfcite:begin id="${id}" -->`;
 const END = (id: string): string => `<!-- selfcite:end id="${id}" -->`;
 
 /**
- * The marked line of main.tex that carries the paper version, in LaTeX
- * comment form (main.tex has no HTML comments).  package.json is the single
- * source of the version: the sync writes it here, --check fails when the two
- * disagree.
+ * The region ids of main.tex, in LaTeX comment form (main.tex has no HTML
+ * comments); the marker pair for each is built by findTexRegion.  package.json
+ * is the single source of both values: the sync writes them here, --check
+ * fails when either disagrees.
  */
 const TEX_VERSION_ID = 'version';
-const TEX_VERSION_BEGIN = `% selfcite:begin id="${TEX_VERSION_ID}"`;
-const TEX_VERSION_END = `% selfcite:end id="${TEX_VERSION_ID}"`;
 /**
  * The version token as it prints in the paper.  The committed form is always
  * the clean release `v0.1.0`; the rendered form may be the development shape
@@ -75,6 +82,15 @@ const TEX_VERSION_END = `% selfcite:end id="${TEX_VERSION_ID}"`;
  * time).  Applied only inside the `id="version"` region.
  */
 export const VERSION_TOKEN = /v\d+\.\d+\.\d+(?:-dev@[0-9a-f]{7,}(?:-dirty)?)?/;
+
+/**
+ * The line of main.tex that carries the STATIC Received date of page 1
+ * (DEC-002): package.json `metadata.receivedDate` rendered as
+ * `\def\receiveddate{Month D, YYYY}` between the markers.  Owned exactly like
+ * the version — the sync writes it, `--check` fails when the printed value and
+ * package.json disagree, and no build ever recomputes it.
+ */
+const TEX_RECEIVED_ID = 'received';
 
 /** Tier 1 is never suffixed: `package.json` and the release argument stay clean. */
 const CLEAN_VERSION = /^\d+\.\d+\.\d+$/;
@@ -362,6 +378,7 @@ export function injectDevVersion(tex: string, releaseVersion?: string): string {
 
 interface TexRegion {
   start: number; // offset of the marked line inside main.tex
+  end: number; // offset where the region's content stops (the end marker)
   content: string; // the marked line, without the markers
 }
 
@@ -369,21 +386,26 @@ function literalRe(text: string): RegExp {
   return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
 }
 
-/** Exactly one marker pair of TEX_VERSION_ID, or a thrown error. */
-function findTexVersionRegion(tex: string): TexRegion {
-  const begins = [...tex.matchAll(literalRe(TEX_VERSION_BEGIN))];
-  const ends = [...tex.matchAll(literalRe(TEX_VERSION_END))];
+/** Exactly one marker pair of `id` in main.tex, or a thrown error. */
+function findTexRegion(tex: string, id: string): TexRegion {
+  const begins = [...tex.matchAll(literalRe(`% selfcite:begin id="${id}"`))];
+  const ends = [...tex.matchAll(literalRe(`% selfcite:end id="${id}"`))];
   if (begins.length !== 1 || ends.length !== 1 || begins[0].index === undefined || ends[0].index === undefined) {
     throw new Error(
-      `${PATHS.TEX}: expected exactly one marker pair for id="${TEX_VERSION_ID}", ` +
+      `${PATHS.TEX}: expected exactly one marker pair for id="${id}", ` +
         `found ${begins.length} begin / ${ends.length} end marker(s)`
     );
   }
   const beginEnd = begins[0].index + begins[0][0].length;
   const endStart = ends[0].index;
-  if (endStart < beginEnd) throw new Error(`${PATHS.TEX}: marker pair for id="${TEX_VERSION_ID}" is inverted`);
+  if (endStart < beginEnd) throw new Error(`${PATHS.TEX}: marker pair for id="${id}" is inverted`);
   const contentStart = tex.charAt(beginEnd) === '\n' ? beginEnd + 1 : beginEnd;
-  return { start: contentStart, content: tex.slice(contentStart, endStart) };
+  return { start: contentStart, end: endStart, content: tex.slice(contentStart, endStart) };
+}
+
+/** Exactly one `id="version"` marker pair of main.tex, or a thrown error. */
+function findTexVersionRegion(tex: string): TexRegion {
+  return findTexRegion(tex, TEX_VERSION_ID);
 }
 
 /**
@@ -447,6 +469,49 @@ function syncPaperVersion(check: boolean): boolean {
   return true;
 }
 
+/** package.json's static Received date (DEC-002): `YYYY-MM-DD`, never computed. */
+function packageReceivedDate(): string {
+  const pkg = JSON.parse(readRequired(PATHS.PACKAGE));
+  const received = pkg?.metadata?.receivedDate;
+  if (typeof received !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(received)) {
+    throw new Error(`${PATHS.PACKAGE}: missing or malformed "metadata.receivedDate" (expected YYYY-MM-DD)`);
+  }
+  return received;
+}
+
+/**
+ * Keep the printed Received date of main.tex equal to package.json's
+ * `metadata.receivedDate` (DEC-002).
+ *
+ * The committed region is `\def\receiveddate{Month D, YYYY}`, rendered from
+ * the field by `formatCivilDate` — a pure projection: no wall clock, no zone,
+ * so the printed value cannot drift from package.json without `--check`
+ * failing (and `validate` runs `--check`).  Returns true when the on-disk
+ * region differs from the rendered value.
+ */
+function syncReceivedDate(check: boolean): boolean {
+  const tex = readRequired(PATHS.TEX);
+  const expected = `\\def\\receiveddate{${formatCivilDate(packageReceivedDate())}}`;
+  const region = findTexRegion(tex, TEX_RECEIVED_ID);
+  const onDisk = region.content.trim();
+  if (onDisk === expected) return false;
+
+  if (check) {
+    process.stderr.write(
+      `selfcitations:check failed — ${PATHS.TEX} prints Received "${onDisk || '(empty)'}" but ` +
+        `${PATHS.PACKAGE} metadata.receivedDate renders to "${expected}" (DEC-002: the printed ` +
+        `Received value is a projection of package.json, never recomputed). ` +
+        `Run \`pnpm run selfcitations\`.\n`
+    );
+    return true;
+  }
+
+  // The region holds exactly this one line; f(f(x)) = f(x).
+  writeFileSync(PATHS.TEX, `${tex.slice(0, region.start)}${expected}\n${tex.slice(region.end)}`);
+  console.log(`  ✓ ${PATHS.TEX} received date set to ${formatCivilDate(packageReceivedDate())} (metadata.receivedDate).`);
+  return true;
+}
+
 /* -------------------------------------------------------------------- diff */
 
 function unifiedDiff(onDisk: string, rendered: string, header: string): string {
@@ -488,6 +553,7 @@ interface RunResult {
   checked: RegionId[]; // ids compared in --check mode
   stale: RegionId[]; // ids whose on-disk content differed
   staleTex: boolean; // main.tex's printed version differs from package.json
+  staleReceived: boolean; // main.tex's printed Received differs from metadata.receivedDate
 }
 
 function run(check: boolean): RunResult {
@@ -495,6 +561,7 @@ function run(check: boolean): RunResult {
   const data = loadData();
   const regions = findRegions(readme);
   const staleTex = syncPaperVersion(check);
+  const staleReceived = syncReceivedDate(check);
 
   const rendered = new Map<RegionId, string>([
     ['badge', renderBadge(data)],
@@ -521,13 +588,15 @@ function run(check: boolean): RunResult {
           `Run \`pnpm run selfcitations\`.\n`
       );
     }
-    return { changed: false, checked: [...REGION_IDS], stale, staleTex };
+    return { changed: false, checked: [...REGION_IDS], stale, staleTex, staleReceived };
   }
 
-  if (stale.length === 0 && !staleTex) return { changed: false, checked: [...REGION_IDS], stale, staleTex };
+  if (stale.length === 0 && !staleTex && !staleReceived) {
+    return { changed: false, checked: [...REGION_IDS], stale, staleTex, staleReceived };
+  }
 
   if (stale.length > 0) writeFileSync(PATHS.README, replaceRegions(readme, regions, rendered));
-  return { changed: true, checked: [...REGION_IDS], stale, staleTex };
+  return { changed: true, checked: [...REGION_IDS], stale, staleTex, staleReceived };
 }
 
 /** Called by scripts/build.ts right after syncCitationMetadata(). */
@@ -538,7 +607,8 @@ export function syncSelfCitations(): void {
       ? `  ✓ README.md self-citation regions regenerated (${result.stale.join(', ') || 'paper version'}).`
       : `  ✓ README.md self-citation regions up to date.`
   );
-  if (result.staleTex) console.log(`  ✓ main.tex paper version aligned with ${PATHS.PACKAGE}'s clean version.`);
+  if (result.staleTex) console.log(`  ✓ ${PATHS.TEX} paper version aligned with ${PATHS.PACKAGE}'s clean version.`);
+  if (result.staleReceived) console.log(`  ✓ ${PATHS.TEX} received date aligned with ${PATHS.PACKAGE}'s metadata.receivedDate.`);
 }
 
 function main(): number {
@@ -546,16 +616,18 @@ function main(): number {
   try {
     const result = run(check);
     if (check) {
-      if (result.stale.length > 0 || result.staleTex) return 1;
+      if (result.stale.length > 0 || result.staleTex || result.staleReceived) return 1;
       console.log(
-        `selfcitations:check ✓ README.md regions match the rendered output and ` +
-          `${PATHS.TEX} carries the clean vX.Y.Z token from ${PATHS.PACKAGE}, inside \\texttt{…}.`
+        `selfcitations:check ✓ README.md regions match the rendered output, ` +
+          `${PATHS.TEX} carries the clean vX.Y.Z token from ${PATHS.PACKAGE} inside \\texttt{…}, ` +
+          `and its printed Received equals metadata.receivedDate.`
       );
       return 0;
     }
     if (result.changed) console.log(`selfcitations ✓ README.md regions updated (${result.stale.join(', ')}).`);
     else console.log('selfcitations ✓ README.md regions already up to date.');
     if (result.staleTex) console.log(`selfcitations ✓ ${PATHS.TEX} paper version synced.`);
+    if (result.staleReceived) console.log(`selfcitations ✓ ${PATHS.TEX} received date synced.`);
     return 0;
   } catch (error) {
     process.stderr.write(`selfcitations: ${error instanceof Error ? error.message : String(error)}\n`);

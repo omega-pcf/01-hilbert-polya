@@ -52,8 +52,13 @@ export default {
       'uv lock',
       'pnpm run preprint-notes',
       'pnpm run csl:check',
+      // DEC-002: stamp package.json metadata.dateReleased with the UTC date of
+      // the release instant (release.ts's SOURCE_DATE_EPOCH) BEFORE the render,
+      // so the build below projects the new date into CITATION.cff and
+      // .zenodo.json instead of re-rendering the previous release's date.
+      'pnpm exec tsx scripts/tasks/release-date.ts',
       'pnpm run generate:figures',
-      'pnpm exec tsx scripts/build.ts ${version}',
+      `pnpm exec tsx scripts/build.ts ${'${version}'}`,
     ],
     // The asset upload reads build/document-v*.pdf from the WORKING TREE, so a
     // rebuild landing while the GitHub step runs ships a post-render PDF

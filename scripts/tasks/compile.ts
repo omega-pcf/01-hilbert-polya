@@ -160,13 +160,13 @@ export function compilePDF(
     '-e', `SOURCE_DATE_EPOCH=${commitEpoch}`,
     '-e', 'LC_ALL=C',
     '-e', 'LANG=C',
-    // The printed date comes from build/builddate.tex, not from `\today`, so
-    // TZ only governs the timestamps of any task that formats a date itself.
-    // It must still be the project zone and not the same instant read in UTC,
-    // which after 18:00 local would be the next day.  POSIX form, not
-    // America/Mexico_City: the build image carries no /usr/share/zoneinfo, so
-    // a named zone silently falls back to UTC.
-    '-e', 'TZ=CST6',
+    // No `TZ` is passed (DEC-002): the printed date comes from
+    // build/builddate.tex, written in UTC from the same epoch that stamps the
+    // PDF, and `\today` is never rendered — so nothing in the container reads
+    // a zone.  pdfTeX honours SOURCE_DATE_EPOCH for /CreationDate and /ModDate
+    // directly; the former `-e TZ=CST6` was dead once the page-1 date stopped
+    // coming from `\today`, and it is removed rather than left as a magic
+    // number no consumer could justify.
     ...DOCKER_TEX_ENV.split(' '),
     DOCKER_IMAGE,
     'latexmk', '-pdf', '-interaction=nonstopmode', sourceTex,

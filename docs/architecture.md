@@ -73,7 +73,7 @@ repository's own decision in `package.json` (SPEC-006 §10.6); the shared
 
 where `<sources>` is `main.tex` plus every `.tex`, `.cls`, `.sty` and `.bib` file under `src/`, sorted by path — the same ordered set the development identifier fingerprints, and never `build/`, `checksums.txt` or `node_modules/`. Restricting the query to the sources is what closes the build loop: a commit that only lands artifacts (`build/`, `checksums.txt`, `CITATION.cff`, `.zenodo.json`, `README.md`) does not move the date, while a commit that touches a source does. A HEAD-wide `git log -1` would instead print, in the PDF it records, the commit *before* that artifact's own commit, and the next build would print another date forever. An explicitly exported `SOURCE_DATE_EPOCH` still wins; without git, or when the source set carries no history, the epoch falls back to a SHA-256 digest of the same sources mapped into a fixed window (`BASE = 2025-01-01T00:00:00Z`, `WINDOW = 2 x 365 days`).
 
-**Printed date:** the page-1 "Last modified" date derives from that commit epoch, not the wall clock. `compile.ts` writes `build/builddate.tex` (`\def\builddate{Month D, YYYY}`) from that epoch and the frontmatter prints `\builddate`; `\today` is never rendered. The printed date and `/CreationDate` therefore move together, and a tree rendered two days apart is byte-identical (`scripts/tests/build-date.test.ts`).
+**Printed date:** the page-1 "Last modified" date derives from that commit epoch, not the wall clock. `compile.ts` writes `build/builddate.tex` (`\def\builddate{Month D, YYYY}`) from that epoch **in UTC** (DEC-002) and the frontmatter prints `\builddate`; `\today` is never rendered. The printed date and `/CreationDate` therefore move together, and a tree rendered two days apart is byte-identical (`scripts/tests/build-date.test.ts`). The metadata dates join that guarantee: `CITATION.cff` `date-released` and `.zenodo.json` `publication_date` are projections of `package.json` `metadata.dateReleased`, so two builds on different days leave the metadata files byte-identical too (`scripts/tests/release-dates.test.ts`) — the property whose absence caused the 2026-12-16 revert.
 
 **LaTeX primitives:** `\pdfinfoomitdate=1`, `\pdftrailerid{}`, etc. (see `main.tex`).
 
@@ -104,7 +104,7 @@ scripts/
 
 **Automatic Synchronization:**
 - `CITATION.cff` version (via @release-it/bumper).
-- `CITATION.cff` date-released (via build.ts).
+- `CITATION.cff` `date-released` and `.zenodo.json` `publication_date` — projected from `package.json` `metadata.dateReleased` on every build; the value itself is written once, by the release (`scripts/tasks/release-date.ts`, UTC date of `release.ts`'s stamp, DEC-002).
 - `CITATION.cff` `language` (rendered from the IR by `writeCff`).
 - `.zenodo.json` version and content (rendered from the same IR by `writeZenodo`, never from the CFF).
 
@@ -116,9 +116,9 @@ Every generated file has exactly one editable origin: edit the origin, run
 `pnpm run build`, and a hand edit of a derived file is overwritten by the
 next build. This table states where each chain **starts** and what it
 **writes**; the detail behind rows 1–4 lives in
-[`citations.md`](citations.md) §1–§2, behind row 7 in [`figures.md`](figures.md),
-behind row 8 in [`usage.md`](usage.md) §Counts, behind row 9 in
-[`usage.md`](usage.md) §Shared files, and the release side of rows 5–6 in
+[`citations.md`](citations.md) §1–§2, behind row 8 in [`figures.md`](figures.md),
+behind row 9 in [`usage.md`](usage.md) §Counts, behind row 10 in
+[`usage.md`](usage.md) §Shared files, and the release side of rows 5–7 in
 [`usage.md`](usage.md) §Versioning — it links them instead of repeating them.
 
 | # | Chain | Source of truth (edit here) | Generator | Derived — never edit |
@@ -128,10 +128,11 @@ behind row 8 in [`usage.md`](usage.md) §Counts, behind row 9 in
 | 3 | Citation identity and references | `package.json` `metadata` (`authors`, `license`, `repository.url`, `language`, `resourceType`, `accessRight`, gated by `package-metadata.schema.json`); its `references` come from row 1 | `citation.ts` `buildReleaseMetadata` assembles the `ReleaseMetadata` IR from the two raw files; `writeCff` renders the whole CFF from it — no field is read back from a previous artifact (SPEC-006 D-4) | `CITATION.cff` (fully derived) and `.zenodo.json` (both rendered from the same IR) |
 | 4 | README self-citation regions | `package.json` `metadata.citationKey` (and the freshly rendered `CITATION.cff`, read forward only — SPEC-006 §110; never edited by hand) | `scripts/tasks/selfcitations.ts` (idempotent: `f(f(x)) = f(x)`) | the `badge` and `citation` regions of `README.md` |
 | 5 | Printed version | `package.json` `version`, clean `X.Y.Z` | `selfcitations.ts` writes the token between the `id="version"` markers of `main.tex`; `scripts/build.ts` injects `vX.Y.Z-dev@<id>` — the id derived from the source-content digest, not from HEAD — for the render and restores the source bytes; `@release-it/bumper` copies the value on release | `CITATION.cff` `version`, `pyproject.toml` `project.version`, the `Version:` token of the page-1 footnote |
-| 6 | Dates | the content of the sources — the digest computed by `scripts/utils/git.ts` — read in the project's fixed zone | `scripts/utils/git.ts` → `SOURCE_DATE_EPOCH` plus `TZ=CST6` for latexmk in Docker; `citation.ts` pins `process.env.TZ = 'CST6'` and formats with `todayInProjectZone()` | `CITATION.cff` `date-released`, `.zenodo.json` `publication_date`, the `\builddate` of the page-1 footnote |
-| 7 | Figures | the generators of `scripts/figures/generators/` | `pnpm run figures` (`uv run python scripts/figures/main.py`) | the PDFs and SVGs of `images/` (<!-- counts:begin id="images-files" -->56<!-- counts:end id="images-files" --> files), byte-stable across runs |
-| 8 | Counts | the measurements of the working tree (no editable origin: the Lean sources with comments stripped, the `images/` inventory) | `scripts/tasks/counts.ts` (idempotent: `f(f(x)) = f(x)`) — `pnpm run counts`, `pnpm run counts:check` inside `validate`, and `build.ts` `syncCounts()` before every render | the marked region of `docs/architecture.md` and `docs/counts.md` |
-| 9 | Shared files | `scripts/shared-files.json` — the family's byte-identity manifest: every file the repositories of the family must carry unchanged, pinned with its SHA-256 (SPEC-004 §3) | `scripts/tasks/manifest.ts` — `pnpm run manifest` rewrites the hashes from the working tree, `pnpm run manifest:check` runs inside `validate` after `counts:check` | the pinned hashes themselves; a listed file edited in one repository only fails `manifest:check`, naming the file and both digests |
+| 6 | Release date of the record | `package.json` `metadata.dateReleased` — written ONCE by the release (`scripts/tasks/release-date.ts` from `release.ts`'s `SOURCE_DATE_EPOCH`, UTC date of the release instant) — and `metadata.receivedDate`, static (DEC-002) | `citation.ts` `buildReleaseMetadata` *projects* `dateReleased` into the IR (it formats, never computes, and no `Date` reads it); `selfcitations.ts` renders `receivedDate` between the `id="received"` markers of `main.tex` | `CITATION.cff` `date-released`, `.zenodo.json` `publication_date`, the `Received:` value of the page-1 footnote |
+| 7 | Printed/PDF dates | the content of the render's sources (`scripts/utils/git.ts`), read in UTC | `git.ts` → `SOURCE_DATE_EPOCH`; `compile.ts` writes `build/builddate.tex` from the same epoch and passes `SOURCE_DATE_EPOCH` to latexmk (no `TZ`: pdfTeX honours the epoch for the PDF timestamps and `\today` is never rendered — DEC-002 removed the former `-e TZ=CST6`) | the `\builddate` of the page-1 footnote, the PDF `/CreationDate` |
+| 8 | Figures | the generators of `scripts/figures/generators/` | `pnpm run figures` (`uv run python scripts/figures/main.py`) | the PDFs and SVGs of `images/` (<!-- counts:begin id="images-files" -->56<!-- counts:end id="images-files" --> files), byte-stable across runs |
+| 9 | Counts | the measurements of the working tree (no editable origin: the Lean sources with comments stripped, the `images/` inventory) | `scripts/tasks/counts.ts` (idempotent: `f(f(x)) = f(x)`) — `pnpm run counts`, `pnpm run counts:check` inside `validate`, and `build.ts` `syncCounts()` before every render | the marked region of `docs/architecture.md` and `docs/counts.md` |
+| 10 | Shared files | `scripts/shared-files.json` — the family's byte-identity manifest: every file the repositories of the family must carry unchanged, pinned with its SHA-256 (SPEC-004 §3) | `scripts/tasks/manifest.ts` — `pnpm run manifest` rewrites the hashes from the working tree, `pnpm run manifest:check` runs inside `validate` after `counts:check` | the pinned hashes themselves; a listed file edited in one repository only fails `manifest:check`, naming the file and both digests |
 
 **A change belongs in `package.json`, not in the CFF.** Row 2 runs on
 every build, so an edit of the `title` of `CITATION.cff` survives only until
@@ -141,17 +142,31 @@ the identity fields follow the same rule: `authors`, `license` and
 `license`, `repository.url`) on every sync, so no field of the CFF is edited
 by hand — a hand edit there is a data-loss bug the next build overwrites.
 
-**Why `CST6`.** Both date writers must stamp the project's own calendar day
-(UTC−06:00): `toISOString()` is UTC by definition, so a build started after
-18:00 local would write tomorrow's date into `CITATION.cff` and
-`.zenodo.json`, and the Docker build image carries no
-`/usr/share/zoneinfo`, so a named zone such as `America/Mexico_City` would
-silently fall back to UTC. POSIX `CST6` is a fixed offset needing no zone
-database, which is why `compile.ts` passes `-e TZ=CST6` to latexmk and
-`citation.ts` sets the same value in-process. Reference dates parsed from
-`citation.csl.json` deliberately stay on the UTC path: they are date-only
-strings anchored at UTC midnight, and moving them to the project zone would
-shift every reference by a day.
+**Why UTC — and why `CST6` is gone (DEC-002).** Until DEC-002 four
+mechanisms pinned the project's fixed zone (UTC−06:00): `citation.ts` set
+`process.env.TZ = 'CST6'` for `todayInProjectZone()`, `compile.ts` passed
+`-e TZ=CST6` to latexmk, `scripts/utils/builddate.ts` applied
+`PROJECT_ZONE_OFFSET_SECONDS`, and `scripts/release.ts` applied
+`PROJECT_ZONE_OFFSET_HOURS`. Each was verified dead before removal — the
+metadata date stopped being read from the wall clock (it is projected from
+`package.json` now), the printed date stopped coming from `\today` (it is
+`\builddate` from the content epoch), pdfTeX honours `SOURCE_DATE_EPOCH`
+for the PDF timestamps directly, and no other consumer of the zone or the
+offsets remained in the tree. Dates are now read **in UTC**: the zone of the
+PDF `/CreationDate` and of git's `%ct`, so the printed day, the stamp and
+the record cannot disagree by six hours. Where a date must print as
+`Month D, YYYY` (page 1's `Received:`), `formatCivilDate` in
+`scripts/utils/builddate.ts` assembles it from the civil date's own fields —
+no zone is involved anywhere in the metadata or print path. Reference dates
+parsed from `citation.csl.json` stay on the UTC path as well: they are
+date-only strings anchored at UTC midnight.
+
+**The external record is verified, never computed.** The build has no fetch
+mechanism: nothing in this tree reads Zenodo. The repository's declared
+dates are therefore made *stable and self-consistent* (they are projections
+of `package.json`), and a divergence between them and the published record
+is reported by the release verification step — never patched into the files
+by a build.
 
 **No test writes a figure.** `pnpm run figures` is the only writer of
 `images/`; the suite of this repository asserts numbers, never figure

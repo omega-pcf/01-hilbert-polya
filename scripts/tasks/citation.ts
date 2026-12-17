@@ -34,26 +34,6 @@ const PATHS = {
 };
 
 /**
- * Release dates are read from the calendar in the project's fixed zone.
- *
- * `toISOString()` is UTC by definition, so a sync started after 18:00 CST
- * (-06:00) wrote the *next* day into CITATION.cff and .zenodo.json — the same
- * rollover scripts/tasks/compile.ts guards against for `\today`.  The zone is
- * pinned to POSIX `CST6`, not `America/Mexico_City`: a build image with no
- * /usr/share/zoneinfo silently falls back to UTC for a named zone, and the
- * host's own zone must not be able to move the emitted date either.  This is
- * the in-process equivalent of the `-e TZ=CST6` compile.ts passes to latexmk.
- */
-process.env.TZ = 'CST6';
-
-/** Today's calendar date as YYYY-MM-DD in the pinned zone (never UTC). */
-function todayInProjectZone(): string {
-  const now = new Date();
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
-/**
  * CITATION.cff root constants (SPEC-006 §4.3).
  *
  * `type` stays `software`: the CFF 1.2 root enum admits only `software` and
@@ -405,7 +385,12 @@ export class MetadataPipeline {
 
     return {
       version,
-      dateReleased: todayInProjectZone(),
+      // DEC-002 Option A: the release date is a DECLARED value of the raw
+      // file (package.json metadata.dateReleased, set once by the release
+      // path), projected here — never computed.  A build on any later day
+      // must reproduce the released record's date byte for byte; no Date
+      // reads this value.
+      dateReleased: pkg.metadata.dateReleased,
       title: pkg.description,
       abstract: pkg.metadata.abstract,
       keywords: pkg.keywords,
@@ -427,7 +412,9 @@ export class MetadataPipeline {
    * Render the IR into CITATION.cff (SPEC-006 §4.3 — fully derived).
    *
    * Key order matches the historical hand-authored file so a regeneration is
-   * byte-stable modulo the date fields.  Written only by this method: never
+   * byte-stable — `date-released` is now a projection of package.json too
+   * (DEC-002), so nothing in the file depends on when the sync runs.  Written
+   * only by this method: never
    * read back as an input, never hand-edited (cleanup.ts has classified it
    * as a generated release file since before SPEC-006).
    */

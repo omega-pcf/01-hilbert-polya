@@ -29,6 +29,27 @@ test('the release-it configuration loads and its hooks keep ${version} literal',
   }
 });
 
+// DEC-002: metadata.dateReleased is stamped from release.ts's SOURCE_DATE_EPOCH
+// inside after:bump, BEFORE the render, so the build projects the new date
+// instead of re-rendering the previous release's date.  The ordering is the
+// contract: a hook after build.ts would leave CITATION.cff one release behind.
+test('after:bump stamps metadata.dateReleased before the render', async () => {
+  const mod = (await import('../../.release-it.js')) as {
+    default: { hooks?: Record<string, string | string[]> };
+  };
+  const entry = mod.default.hooks?.['after:bump'];
+  assert.ok(entry, 'after:bump is wired');
+  const commands = Array.isArray(entry) ? entry : [entry];
+  const dateIndex = commands.findIndex(command => command.includes('release-date.ts'));
+  const buildIndex = commands.findIndex(command => command.includes('scripts/build.ts'));
+  assert.ok(dateIndex >= 0, 'after:bump runs scripts/tasks/release-date.ts (DEC-002)');
+  assert.ok(buildIndex >= 0, 'after:bump renders the artifact');
+  assert.ok(
+    dateIndex < buildIndex,
+    'metadata.dateReleased must be stamped before the build projects it'
+  );
+});
+
 // The bumper's TOML writer only replaces the version it finds in
 // pyproject.toml, so a desynced file is skipped without an error, and nothing
 // relocked uv.lock after the pyproject bump unless a `uv run` in the build

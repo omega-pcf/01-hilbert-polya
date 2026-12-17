@@ -11,8 +11,10 @@
  * gate names the field.
  *
  * Excluded on purpose:
- *   - `date-released` / `version`: stamped by the build and the release bump,
- *     not projections of a hand-edited value;
+ *   - `version`: stamped by the release bump, not a projection of a hand-edited
+ *     value (DEC-002 removed `date-released` from this list: since Option A
+ *     landed, the release date IS a projection of package.json
+ *     `metadata.dateReleased` and is gated below like every other field);
  *   - `references`: regenerated from citation.csl.json every sync (gated by
  *     `csl:check`), not from package.json.
  *
@@ -39,6 +41,7 @@ function projection(): {
   abstract: string;
   doi?: string;
   identifiers?: unknown;
+  dateReleased: string;
 } {
   const pkg = JSON.parse(repoFile('package.json')) as {
     description: string;
@@ -50,6 +53,7 @@ function projection(): {
       doi?: string;
       identifiers?: unknown;
       authors: unknown;
+      dateReleased: string;
     };
   };
   assert.ok(pkg.description, 'package.json description must be non-empty (feeds CFF title)');
@@ -70,7 +74,8 @@ function projection(): {
     keywords: pkg.keywords,
     abstract: pkg.metadata.abstract,
     doi: pkg.metadata.doi,
-    identifiers: pkg.metadata.identifiers
+    identifiers: pkg.metadata.identifiers,
+    dateReleased: pkg.metadata.dateReleased
   };
 }
 
@@ -117,5 +122,10 @@ test('CITATION.cff identity fields equal their package.json projection', () => {
     cff.identifiers,
     want.identifiers,
     'CITATION.cff identifiers drifted from package.json metadata.identifiers; the metadata block is the owner — rebuild instead of editing the CFF'
+  );
+  assert.equal(
+    cff['date-released'],
+    want.dateReleased,
+    'CITATION.cff date-released drifted from package.json metadata.dateReleased; the release date is written once by the release (DEC-002) and projected by every build — `pnpm run metadata` (or a build) restores it, never a hand edit'
   );
 });

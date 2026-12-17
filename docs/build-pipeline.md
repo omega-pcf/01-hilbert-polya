@@ -11,7 +11,11 @@
 ## The chain, in one direction
 
 Sources are never written by the build (with two declared exceptions below);
-everything the build writes is reproducible from them.
+everything the build writes is reproducible from them — including the dates:
+`date-released`/`publication_date` are projections of `package.json`
+`metadata.dateReleased`, reproducible from the sources rather than from the
+run time (before DEC-002 they came from the wall clock, which made this
+claim false for the two metadata files).
 
 ### Owners (sources)
 
@@ -25,22 +29,26 @@ everything the build writes is reproducible from them.
 | self-citation key | `package.json` `metadata.citationKey` | `selfcitations` → CSL notes, README regions |
 | references (the whole bibliography) | `citation.csl.json` | `CITATION.cff` `references`, `src/bibliography.bib`, `.zenodo.json` references |
 | root identity of the deposit (authors, `cff-version`, `message`, `license`, `repository-code`, `type`) | **`package.json`** — `metadata.authors`, `metadata.language`, `metadata.resourceType`, `metadata.accessRight`, plus `license` and `repository.url`, all gated by `scripts/schemas/package-metadata.schema.json`; `cff-version`/`message`/`type` are generator constants (SPEC-006 D-4) | `.zenodo.json` `creators` ← `metadata.authors`; `CITATION.cff` is now wholly derived from this row |
-| version, release date | the release (`release-it` bumper + `syncCitationMetadata(version)`) | `CITATION.cff` `version`/`date-released`, `.zenodo.json` |
+| version | the release (`release-it` bumper + `syncCitationMetadata(version)`) | `CITATION.cff` `version`, `.zenodo.json` `version` |
+| release date | `package.json` `metadata.dateReleased` — written ONCE by the release (`scripts/tasks/release-date.ts` from `release.ts`'s stamp, UTC date of the release instant), projected by every build | `CITATION.cff` `date-released`, `.zenodo.json` `publication_date` |
+| received date (page 1) | `package.json` `metadata.receivedDate` — static (DEC-002), never touched by a build | `selfcitations` → the `id="received"` region of `main.tex` (`\receiveddate`), checked by `selfcitations:check` |
 | counts printed in the prose | measured (`pytest --collect-only`) | `docs/counts.md` + the `counts:begin/end` regions |
 | selfcite version line in `main.tex` | `selfcitations` (from `package.json.version`) | the `selfcite:begin/end` region |
 
-Two declared exceptions where the build writes a source: the `selfcite` region
-of `main.tex` (rewritten from the version, restored around a non-release
-render) and the `counts:begin/end` regions (rewritten from the measured
-counts).
+Two declared exceptions where the build writes a source: the `selfcite`
+regions of `main.tex` (the `id="version"` token, rewritten from
+`package.json.version` — the development form is injected for the render and
+the source bytes restored — and the `id="received"` line, rewritten from
+`metadata.receivedDate`) and the `counts:begin/end` regions (rewritten from
+the measured counts).
 
 ### Derived (the build writes these; never edit them by hand)
 
 | File | Produced by | From |
 |---|---|---|
-| `CITATION.cff` (fully derived) | `scripts/tasks/citation.ts` `buildReleaseMetadata` → `writeCff` | `package.json` + `citation.csl.json` |
+| `CITATION.cff` (fully derived) | `scripts/tasks/citation.ts` `buildReleaseMetadata` → `writeCff` | `package.json` (identity **and** the declared `metadata.dateReleased`, DEC-002) + `citation.csl.json` |
 | `src/bibliography.bib` | `citation.ts` `syncBibtex` | `citation.csl.json` (biblatex via citation-js) |
-| `.zenodo.json` | `citation.ts` `writeZenodo` | the `ReleaseMetadata` IR (`package.json` + `citation.csl.json`) — never from the CFF |
+| `.zenodo.json` | `citation.ts` `writeZenodo` | the `ReleaseMetadata` IR (`package.json` + `citation.csl.json`; `publication_date` is the declared `metadata.dateReleased`) — never from the CFF |
 | `docs/counts.md` + count regions | `scripts/tasks/counts.ts` | the measured suite |
 | `build/document-vX.Y.Z.pdf` | `compilePDF` (docker `kjarosh/latex`, atomic swap) | `main.tex` + `src/bibliography.bib` + `images/` |
 | `checksums.txt` | `generateChecksums` — the last step | `sha256sum` of the PDF just built |
@@ -49,8 +57,10 @@ counts).
 owns nothing): since SPEC-006 D-4 every field is computed from the two raw
 files and no field is read back from a previous artifact — `title`,
 `abstract`, `keywords`, `doi` come from `package.json`, `references` from
-`citation.csl.json`, and the root identity (`authors`, `license`,
-`repository-code`) is projected from `package.json`. `.zenodo.json` is
+`citation.csl.json`, the root identity (`authors`, `license`,
+`repository-code`) is projected from `package.json`, and `date-released` is
+the declared `metadata.dateReleased` (a raw-file value the release writes
+once; DEC-002 removed the wall-clock computation). `.zenodo.json` is
 rendered from the same IR and owns nothing.
 
 ### Release artifacts

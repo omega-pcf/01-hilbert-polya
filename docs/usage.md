@@ -169,7 +169,14 @@ from these subjects at each release.
 - **Single source:** the `version` field of `package.json`.
 - **Synchronization chain:** `release-it` bumps `package.json` →
   `@release-it/bumper` writes the same value into `CITATION.cff` →
-  `citation.ts` regenerates `.zenodo.json` from the ReleaseMetadata IR (package.json + citation.csl.json) → the GitHub release
+  the `after:bump` hook `scripts/tasks/release-date.ts` stamps
+  `metadata.dateReleased` with the UTC date of the same release instant
+  `release.ts` exported as `SOURCE_DATE_EPOCH` (DEC-002; before the next
+  release the field holds the last release's date) →
+  `citation.ts` regenerates `CITATION.cff` (including `date-released`) and
+  `.zenodo.json` (including `publication_date`) from the ReleaseMetadata IR
+  — those two dates being projections of `metadata.dateReleased`, never
+  recomputed by a build → the GitHub release
   carries the tag → **Zenodo archives exactly this version** under the
   repository's Concept DOI (one DOI per version, one Concept DOI for all of
   them). Zenodo therefore consumes the same string the repository declares;
@@ -200,19 +207,24 @@ from these subjects at each release.
 
   ```latex
   \renewcommand{\datename}{\textbf{Received:}}
-  \date{<Month D, YYYY>; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{vX.Y.Z}}
+  % selfcite:begin id="received"
+  \def\receiveddate{<Month D, YYYY>}
+  % selfcite:end id="received"
+  \date{\receiveddate; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{vX.Y.Z}}
   ```
 
   which renders `Received: <Month D, YYYY>; Last modified: <builddate>; Version:
   vX.Y.Z.` — with only the identifier in monospace: the labels stay
   `\textbf`, `Version: ` itself is not typed, and the token sits inside
   `\texttt{…}`. The first label lives in `\datename` because amsart prefixes
-  the footnote with it (its own default would read `Date: Received: …`). The
-  version token mirrors the `version` field of `package.json` (v2.5.4), so
-  the printed version, the committed version and the version archived by
-  Zenodo cannot diverge; `pnpm run selfcitations:check` (and `parity`) fails
-  when the token sits outside `\texttt{…}`, and `pnpm run selfcitations`
-  wraps it back.
+  the footnote with it (its own default would read `Date: Received: …`).
+  Inside the `selfcite` markers both values are owned by `package.json` —
+  the Received date by `metadata.receivedDate` (static; DEC-002), the
+  version by `version` — and checked by `pnpm run selfcitations:check`, so
+  the printed Received, the printed version, the committed values and the
+  version archived by Zenodo
+  cannot diverge; that check (and `parity`) also fails when the token sits
+  outside `\texttt{…}`, and `pnpm run selfcitations` wraps it back.
 
 ## Release
 
@@ -222,9 +234,13 @@ pnpm run release:dry-run # Preview without changes
 ```
 
 Both go through `scripts/release.ts`, which fixes one timestamp **before**
-`release-it` runs and hands it to three places at once: `SOURCE_DATE_EPOCH`
+`release-it` runs and hands it to four places at once: `SOURCE_DATE_EPOCH`
 (what the render prints and stamps into the PDF), `GIT_AUTHOR_DATE` and
-`GIT_COMMITTER_DATE` (the times of the `chore: release vX.Y.Z` commit). The
+`GIT_COMMITTER_DATE` (the times of the `chore: release vX.Y.Z` commit), and
+— through the `after:bump` hook `scripts/tasks/release-date.ts` —
+`package.json` `metadata.dateReleased`, the **UTC date** of that same
+instant, which every build then projects into `CITATION.cff`
+`date-released` and `.zenodo.json` `publication_date` (DEC-002). The
 release artifact is rendered in `after:bump`, *before* that commit exists, so
 a render that asked git for the date of its sources would print the previous
 source commit — a date a rebuild at the tag could never reproduce, because the

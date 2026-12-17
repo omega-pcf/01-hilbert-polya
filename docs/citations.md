@@ -41,7 +41,11 @@ Order of operations (`scripts/build.ts`):
 1. `cleanupOldVersions` — clears `build/`.
 2. `syncCitationMetadata` — reads `package.json` and `citation.csl.json`, writes
    `src/bibliography.bib` (BibLaTeX, keys renamed to the CSL `id`s), updates
-   `CITATION.cff` and `.zenodo.json`.
+   `CITATION.cff` and `.zenodo.json`. Their dates come from `package.json`:
+   `date-released`/`publication_date` are projected from the declared
+   `metadata.dateReleased` — written once by the release, never from the run
+   time (DEC-002) — so re-running the step on any later day reproduces the
+   released record's date byte for byte.
 3. `compilePDF` — `latexmk -pdf` inside Docker (`kjarosh/latex:2024.4-full`),
    `SOURCE_DATE_EPOCH` derived from the content of the sources; biber runs automatically
    through latexmk's `bcf → bbl` rule.

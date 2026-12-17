@@ -9,8 +9,9 @@
  * The properties pinned here are the ones the design promises:
  *
  *   (a) the epoch equals `git log -1 --format=%ct -- <sources>` and the date
- *       printed on page 1 is that instant formatted in the project zone
- *       (UTC-06:00);
+ *       printed on page 1 is that instant formatted in UTC (DEC-002 removed
+ *       the former UTC-06:00 project offset with the other three CST
+ *       mechanisms);
  *   (b) rebuilding the same tree twice yields byte-identical PDFs;
  *   (c) a commit that only lands ARTIFACTS does not move the date - the trap:
  *       a HEAD-wide stamp prints the previous commit in the PDF it records and
@@ -41,7 +42,7 @@ import { join } from 'path';
 import { compilePDF } from '../tasks/compile.js';
 import { computeDisplayVersion } from '../tasks/selfcitations.js';
 import { EPOCH_BASE, EPOCH_WINDOW, getSourceEpoch, sourceFiles } from '../utils/git.js';
-import { formatBuildDate } from '../utils/builddate.js';
+import { formatBuildDate, formatCivilDate } from '../utils/builddate.js';
 import type { ReleaseConfig } from '../types.js';
 
 const VERSION = '1.0.0';
@@ -159,10 +160,21 @@ function dockerAvailable(): boolean {
   return spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 }
 
-test('formatBuildDate reads the epoch in the project zone', () => {
-  assert.equal(formatBuildDate(EPOCH_A), 'December 31, 2024');
-  assert.equal(formatBuildDate(EPOCH_B), 'February 1, 2026');
+test('formatBuildDate reads the epoch in UTC (DEC-002)', () => {
+  // EPOCH_A is midnight UTC: the old UTC-06:00 offset printed the PREVIOUS
+  // day (December 31, 2024) — the exact six-hour drift the offset created
+  // between the printed day and the UTC /CreationDate.  Both assertions below
+  // pin the zone removal: the UTC day wins, and the offset day must not come
+  // back.
+  assert.equal(formatBuildDate(EPOCH_A), 'January 1, 2025');
+  assert.notEqual(formatBuildDate(EPOCH_A), 'December 31, 2024', 'the UTC-06:00 offset is gone');
+  assert.equal(formatBuildDate(EPOCH_B), 'February 2, 2026');
   assert.equal(formatBuildDate(EPOCH_B), formatBuildDate(EPOCH_B), 'deterministic');
+  // formatCivilDate (page-1 Received) is zone-free by construction.
+  assert.equal(formatCivilDate('2026-12-15'), 'December 15, 2026');
+  assert.equal(formatCivilDate('2026-01-02'), 'January 2, 2026');
+  assert.throws(() => formatCivilDate('15-12-2026'), /civil date/);
+  assert.throws(() => formatCivilDate('2026-13-01'), /civil date/);
 });
 
 test('(a) the epoch is `git log -1 --format=%ct -- <sources>`', () => {
