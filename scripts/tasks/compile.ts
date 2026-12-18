@@ -325,7 +325,8 @@ export function compilePDF(
     // The §4 gate: on the last round (and on any single-pass run), before the
     // staged PDF is even looked at, so nothing is swapped on a log that still
     // carries unresolved references.
-    if (round === undefined || round >= COMPILATION_ROUNDS) {
+    const finalRound = round === undefined || round >= COMPILATION_ROUNDS;
+    if (finalRound) {
       assertLogGate(`build/${baseName}.log`, artifact);
     }
     const bcfPath = `build/${baseName}.bcf`;
@@ -359,9 +360,22 @@ export function compilePDF(
     }
 
     verifyPdf(sourcePdf);
-    renameSync(sourcePdf, stagedPdf);
-    verifyPdf(stagedPdf);
-    renameSync(stagedPdf, outputPdf);
+    // THE SWAP — final round only.  An intermediate round must not publish:
+    // round 1's render is the half-resolved one (its own labels are complete
+    // but it has not yet seen a complete peer `.aux`), and the §4 log gate
+    // only runs on the last round.  Promoting it here meant a round-2 gate
+    // failure left the half-resolved round-1 PDF where the committed artifact
+    // lives — contradicting docs/build-pipeline.md's "a half-resolved render
+    // never replaces a committed PDF".  A non-final round therefore leaves its
+    // render at `build/<stem>.pdf` and the `finally` below clears it, so round
+    // 2 starts from exactly the state it started from before (no versioned
+    // PDF is touched until the gated round has proved itself), and the
+    // byte-stability and single-artifact identity gates are unaffected.
+    if (finalRound) {
+      renameSync(sourcePdf, stagedPdf);
+      verifyPdf(stagedPdf);
+      renameSync(stagedPdf, outputPdf);
+    }
   } finally {
     rmSync(stagedPdf, { force: true });
     rmSync(sourcePdf, { force: true });
