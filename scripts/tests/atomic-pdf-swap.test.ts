@@ -46,17 +46,20 @@ import type { SpawnFn } from '../tasks/compile.js';
 import { cleanBuildDir, cleanBuildIntermediates, cleanupOldVersions, resetGeneratedFiles } from '../tasks/cleanup.js';
 import { releaseArtifactProblems } from '../tasks/verify-release.js';
 import type { ReleaseConfig } from '../types.js';
+import { artifactOutputPdf, resolveArtifacts } from '../utils/artifacts.js';
 
 const VERSION = '1.0.0';
-const OUTPUT_PDF = `build/document-v${VERSION}.pdf`;
+// Pinned THROUGH THE RESOLVER (multi-artifact build spec §2/§5): the transition
+// default derives exactly the pre-multi-artifact literal path.
+const ARTIFACT = resolveArtifacts({})[0];
+const OUTPUT_PDF = artifactOutputPdf({ buildDir: 'build', version: VERSION }, ARTIFACT);
 
 function config(): ReleaseConfig {
   return {
     version: VERSION,
     buildDir: 'build',
-    sourceTex: 'main.tex',
-    outputPdf: OUTPUT_PDF,
     checksumsFile: 'checksums.txt',
+    artifacts: [ARTIFACT],
   };
 }
 
@@ -102,6 +105,12 @@ function withFixture(run: (dir: string) => void): void {
     mkdirSync(join(dir, 'build'));
     writeFileSync(join(dir, 'main.tex'), '\\documentclass{article}\n');
     writeFileSync(join(dir, OUTPUT_PDF), makePdf('previous release'));
+    // A clean §4 log (the fake latexmk runner never writes one): every
+    // successful compile in this fixture must pass the artifact log gate.
+    writeFileSync(
+      join(dir, 'build', 'main.log'),
+      `Output written on build/${ARTIFACT.source.replace(/\.tex$/, '')}.pdf (1 page, 1000 bytes).\n`
+    );
     process.chdir(dir);
     run(dir);
   } finally {
@@ -123,7 +132,7 @@ test('a failed compile keeps the committed PDF byte-identical', () => {
 
     assert.throws(
       () =>
-        compilePDF(config(), 0, {
+        compilePDF(config(), ARTIFACT, { epoch: 0,
           runLatexmk: () => {
             // A real broken render leaves a truncated PDF behind; the failure
             // path must remove it along with the staging file.
@@ -153,7 +162,7 @@ test('exit 0 with an empty or text-less PDF is a failed build, not a swap', () =
     // An empty file: latexmk "succeeded", the artifact is garbage.
     assert.throws(
       () =>
-        compilePDF(config(), 0, {
+        compilePDF(config(), ARTIFACT, { epoch: 0,
           runLatexmk: () => {
             writeFileSync(join(dir, 'build', 'main.pdf'), '');
             return { status: 0, stdout: '', stderr: '' };
@@ -168,7 +177,7 @@ test('exit 0 with an empty or text-less PDF is a failed build, not a swap', () =
     // A file that is not a readable PDF: pdftotext cannot extract text.
     assert.throws(
       () =>
-        compilePDF(config(), 0, {
+        compilePDF(config(), ARTIFACT, { epoch: 0,
           runLatexmk: () => {
             writeFileSync(join(dir, 'build', 'main.pdf'), '%PDF-1.4 truncated');
             return { status: 0, stdout: '', stderr: '' };
@@ -187,7 +196,7 @@ test('a successful compile swaps the new PDF in and leaves no temporary', () => 
     const previousHash = sha256(readFileSync(join(dir, OUTPUT_PDF)));
     const fresh = makePdf('new release');
 
-    compilePDF(config(), 0, {
+    compilePDF(config(), ARTIFACT, { epoch: 0,
       runLatexmk: () => {
         writeFileSync(join(dir, 'build', 'main.pdf'), fresh);
         return { status: 0, stdout: '', stderr: '' };
@@ -205,7 +214,7 @@ test('a successful compile swaps the new PDF in and leaves no temporary', () => 
 test('the intermediate purge preserves versioned PDFs and the prune keeps the new one', () => {
   withFixture(dir => {
     const build = join(dir, 'build');
-    const previous = join(build, 'document-v0.9.0.pdf');
+const previous = join(build, `${ARTIFACT.output}-v0.9.0.pdf`);
     writeFileSync(previous, makePdf('0.9.0'));
     writeFileSync(join(build, 'main.aux'), 'stale');
     writeFileSync(join(build, 'main.pdf'), 'stale');
@@ -221,7 +230,7 @@ test('the intermediate purge preserves versioned PDFs and the prune keeps the ne
     assert.ok(!existsSync(join(build, `${OUTPUT_PDF}.tmp`)));
     assert.ok(!existsSync(join(build, 'src')));
 
-    cleanupOldVersions(build, `document-v${VERSION}.pdf`);
+    cleanupOldVersions(build, basename(OUTPUT_PDF));
     assert.ok(!existsSync(previous), 'the earlier version is pruned after the swap');
     assert.ok(existsSync(join(dir, OUTPUT_PDF)), 'the published version is kept');
   });
@@ -256,7 +265,7 @@ test('a persistent spawn failure fails the build naming its cause', () => {
   withFixture(() => {
     assert.throws(
       () =>
-        compilePDF(config(), 0, {
+        compilePDF(config(), ARTIFACT, { epoch: 0,
           runLatexmk: () => ({
             status: null,
             stdout: '',
@@ -292,8 +301,8 @@ test('a PATH that lost docker falls back to the absolute locations without waiti
 test('build:cleanup leaves only the current versioned PDF behind', () => {
   withFixture(dir => {
     const build = join(dir, 'build');
-    writeFileSync(join(build, 'document-v0.4.0.pdf'), makePdf('previous release'));
-    writeFileSync(join(build, 'document-v0.6.0.pdf'), makePdf('failed bump'));
+    writeFileSync(join(build, `${ARTIFACT.output}-v0.4.0.pdf`), makePdf('previous release'));
+    writeFileSync(join(build, `${ARTIFACT.output}-v0.6.0.pdf`), makePdf('failed bump'));
     writeFileSync(join(build, 'main.aux'), 'stale');
     writeFileSync(join(build, 'main.log'), 'stale');
     mkdirSync(join(build, 'src'));
@@ -339,27 +348,61 @@ test('resetGeneratedFiles resets only the named tracked files, never the repo', 
 
 test('the release artifact guard compares the on-disk PDF against the tag', () => {
   const tag = 'a'.repeat(64);
-  const facts = { version: '1.0.0', tagChecksums: `${tag}  build/document-v1.0.0.pdf\n` };
+  // Pinned through the resolver: the path the tag's checksums.txt names is
+  // the declared artifact's derived path, never a typed literal (spec §6).
+  const pdf = artifactOutputPdf({ buildDir: 'build', version: '1.0.0' }, ARTIFACT);
+  const tagChecksums = `${tag}  ${pdf}\n`;
 
   assert.deepEqual(
-    releaseArtifactProblems({ ...facts, diskPdfSha: tag, diskChecksums: `${tag}  build/document-v1.0.0.pdf\n` }),
+    releaseArtifactProblems({
+      version: '1.0.0',
+      diskPdfShas: { [pdf]: tag },
+      tagChecksums,
+      diskChecksums: tagChecksums,
+    }),
     [],
     'the tag artifact passes'
   );
 
   const rebuilt = releaseArtifactProblems({
-    ...facts,
-    diskPdfSha: 'b'.repeat(64),
-    diskChecksums: `${tag}  build/document-v1.0.0.pdf\n`,
+    version: '1.0.0',
+    diskPdfShas: { [pdf]: 'b'.repeat(64) },
+    tagChecksums,
+    diskChecksums: tagChecksums,
   });
   assert.equal(rebuilt.length, 1);
   assert.match(rebuilt[0], /rebuilt after the release render/);
 
   const drifted = releaseArtifactProblems({
-    ...facts,
-    diskPdfSha: tag,
-    diskChecksums: `${'c'.repeat(64)}  build/document-v1.0.0.pdf\n`,
+    version: '1.0.0',
+    diskPdfShas: { [pdf]: tag },
+    tagChecksums,
+    diskChecksums: `${'c'.repeat(64)}  ${pdf}\n`,
   });
   assert.equal(drifted.length, 1);
   assert.match(drifted[0], /working-tree checksums\.txt/);
+
+  // Every row of the tag is compared (multi-artifact build spec §6), not just
+  // the first one: a second artifact that is missing or rebuilt fails too.
+  const second = 'd'.repeat(64);
+  const secondPdf = 'build/other-v1.0.0.pdf';
+  const twoRows = `${tag}  ${pdf}\n${second}  ${secondPdf}\n`;
+  assert.deepEqual(
+    releaseArtifactProblems({
+      version: '1.0.0',
+      diskPdfShas: { [pdf]: tag, [secondPdf]: second },
+      tagChecksums: twoRows,
+      diskChecksums: twoRows,
+    }),
+    [],
+    'both rows pass'
+  );
+  const missingSecond = releaseArtifactProblems({
+    version: '1.0.0',
+    diskPdfShas: { [pdf]: tag },
+    tagChecksums: twoRows,
+    diskChecksums: twoRows,
+  });
+  assert.equal(missingSecond.length, 1);
+  assert.match(missingSecond[0], /other-v1\.0\.0\.pdf/);
 });

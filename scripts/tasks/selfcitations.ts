@@ -17,8 +17,8 @@
  * it anywhere), and `--check` fails when the printed value and the field
  * disagree, so the page-1 Received and package.json cannot drift apart.
  *
- * It also owns the version printed by the paper: the marked line of main.tex
- * (id="version") always carries the clean release form `vX.Y.Z` read from
+ * It also owns the version printed by the paper: the marked line of every
+ * artifact source (id="version") always carries the clean release form `vX.Y.Z` read from
  * package.json, so the committed tree is green by construction (SPEC-004 §2
  * as amended 2026-11-20).  The development form `vX.Y.Z-dev@<id>[-dirty]`
  * never enters the file: scripts/build.ts injects it with injectDevVersion()
@@ -39,7 +39,7 @@
  *   --check    four validations, exit 1 on any mismatch: (i) exactly one
  *              marker pair per id, not inverted; (ii) the README regions equal
  *              the rendered output (a unified diff is printed); (iii) the
- *              committed main.tex token is the clean `vX.Y.Z` of
+ *              committed token of each artifact source is the clean `vX.Y.Z` of
  *              package.json — never a `-dev@<sha>` suffix, so a committed tree
  *              is green at rest; (iv) that token sits inside `\texttt{…}` on
  *              the page-1 line — only the identifier is monospace, the labels
@@ -50,14 +50,15 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
-import { DEV_ID_LENGTH, getSourceDigest, isSourceTreeDirty } from '../utils/git.js';
+import { DEV_ID_LENGTH, getSourceDigest, isSourceTreeDirty, type ArtifactRef } from '../utils/git.js';
+import { TRANSITION_DEFAULT_SOURCE, primaryArtifact, resolveArtifacts } from '../utils/artifacts.js';
 import { formatCivilDate } from '../utils/builddate.js';
+import type { ArtifactConfig } from '../types.js';
 
 const PATHS = {
   README: 'README.md',
   CFF: 'CITATION.cff',
   PACKAGE: 'package.json',
-  TEX: 'main.tex',
 } as const;
 
 const REGION_IDS = ['badge', 'citation'] as const;
@@ -67,10 +68,10 @@ const BEGIN = (id: string): string => `<!-- selfcite:begin id="${id}" -->`;
 const END = (id: string): string => `<!-- selfcite:end id="${id}" -->`;
 
 /**
- * The region ids of main.tex, in LaTeX comment form (main.tex has no HTML
- * comments); the marker pair for each is built by findTexRegion.  package.json
- * is the single source of both values: the sync writes them here, --check
- * fails when either disagrees.
+ * The region ids of an artifact source, in LaTeX comment form (a TeX source
+ * has no HTML comments); the marker pair for each is built by findTexRegion.
+ * package.json is the single source of both values: the sync writes them
+ * here, --check fails when either disagrees.
  */
 const TEX_VERSION_ID = 'version';
 /**
@@ -291,6 +292,42 @@ function replaceRegions(readme: string, regions: Map<RegionId, Region>, rendered
 
 /* ---------------------------------------------------------- paper version */
 
+/**
+ * Which artifact's version marker a call works on (multi-artifact build spec
+ * §6): `artifact`/`artifacts` scope the content-derived development id to that
+ * artifact's OWN source set (scripts/utils/git.ts), `where` only names the
+ * source in error messages.  Omitted, everything resolves to the transition
+ * default — one artifact, one marker line — which is the pre-multi-artifact
+ * behaviour byte for byte.
+ */
+export interface TexVersionOptions {
+  /** Source path named in error messages (default: the transition default). */
+  where?: string;
+  /** The artifact whose source set derives the dev id. */
+  artifact?: ArtifactRef;
+  /** The whole resolved list (drives the foreign-`.bib` exclusion, spec §6). */
+  artifacts?: ArtifactRef[];
+}
+
+/** Every resolved artifact source (spec §2 — no tex path is named here). */
+function artifactSources(): ArtifactConfig[] {
+  return resolveArtifacts(JSON.parse(readRequired(PATHS.PACKAGE)));
+}
+
+/** The sources as one message label: a single artifact prints exactly its path. */
+function texSourcesLabel(): string {
+  return artifactSources().map((artifact) => artifact.source).join(', ');
+}
+
+/**
+ * The manuscript anchor's source (DEC-002): the ONE region that carries
+ * page 1's static Received date.  Derived from the same resolver as every
+ * other consumer, so no script names a tex file either.
+ */
+function primarySource(): string {
+  return primaryArtifact({ artifacts: artifactSources() }).source;
+}
+
 /** The version of record: package.json owns it, the paper prints it. */
 function packageVersion(): string {
   const pkg = JSON.parse(readRequired(PATHS.PACKAGE));
@@ -325,12 +362,12 @@ function packageVersion(): string {
  * because such a change cannot reach the PDF.
  *
  * It is a display string for the PDF only: it never enters `package.json`,
- * `CITATION.cff`, `.zenodo.json`, a tag — nor `main.tex` on disk (SPEC-004 §2
+ * `CITATION.cff`, `.zenodo.json`, a tag — nor an artifact source on disk (SPEC-004 §2
  * as amended 2026-11-20); it reaches the page only through
  * injectDevVersion(), applied by build.ts around the render and undone right
  * after it.
  */
-export function computeDisplayVersion(releaseVersion?: string): string {
+export function computeDisplayVersion(releaseVersion?: string, options: TexVersionOptions = {}): string {
   const release = releaseVersion ?? (process.env.RELEASE_IT ? packageVersion() : undefined);
   if (release !== undefined) {
     if (!CLEAN_VERSION.test(release)) {
@@ -338,10 +375,14 @@ export function computeDisplayVersion(releaseVersion?: string): string {
     }
     return `v${release}`;
   }
-  const digest = getSourceDigest();
+  const digest = getSourceDigest({ artifact: options.artifact, artifacts: options.artifacts });
   const id = digest.slice(0, DEV_ID_LENGTH);
   if (!/^[0-9a-f]+$/.test(id)) throw new Error(`cannot derive a content id (got "${id}")`);
-  const dirty = isSourceTreeDirty({ workTreeDigest: digest });
+  const dirty = isSourceTreeDirty({
+    artifact: options.artifact,
+    artifacts: options.artifacts,
+    workTreeDigest: digest,
+  });
   return `v${packageVersion()}-dev@${id}${dirty ? '-dirty' : ''}`;
 }
 
@@ -352,20 +393,25 @@ export function computeDisplayVersion(releaseVersion?: string): string {
  *
  * This is the *only* place the development shape is produced, and it works on
  * a string: scripts/build.ts writes the result, compiles, and writes the
- * original bytes back in a `finally`, so the committed main.tex never carries
+ * original bytes back in a `finally`, so a committed source never carries
  * a suffix.  Throws when the marker pair is missing, duplicated or inverted,
  * or when the region holds no version token.
  */
-export function injectDevVersion(tex: string, releaseVersion?: string): string {
-  const display = computeDisplayVersion(releaseVersion);
-  const region = findTexVersionRegion(tex);
+export function injectDevVersion(
+  tex: string,
+  releaseVersion?: string,
+  options: TexVersionOptions = {}
+): string {
+  const where = options.where ?? TRANSITION_DEFAULT_SOURCE;
+  const display = computeDisplayVersion(releaseVersion, options);
+  const region = findTexVersionRegion(tex, where);
   const token = VERSION_TOKEN.exec(region.content);
   if (!token) {
-    throw new Error(`${PATHS.TEX}: no version token inside the "${TEX_VERSION_ID}" markers`);
+    throw new Error(`${where}: no version token inside the "${TEX_VERSION_ID}" markers`);
   }
   if (!isVersionTokenWrapped(region.content, token.index, token[0].length)) {
     throw new Error(
-      `${PATHS.TEX}: the version token inside the "${TEX_VERSION_ID}" markers is outside ` +
+      `${where}: the version token inside the "${TEX_VERSION_ID}" markers is outside ` +
         `\\texttt{…} — only the identifier is monospace on the page-1 line.  ` +
         `Run \`pnpm run selfcitations\`.`
     );
@@ -377,7 +423,7 @@ export function injectDevVersion(tex: string, releaseVersion?: string): string {
 }
 
 interface TexRegion {
-  start: number; // offset of the marked line inside main.tex
+  start: number; // offset of the marked line inside that source
   end: number; // offset where the region's content stops (the end marker)
   content: string; // the marked line, without the markers
 }
@@ -386,31 +432,44 @@ function literalRe(text: string): RegExp {
   return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
 }
 
-/** Exactly one marker pair of `id` in main.tex, or a thrown error. */
-function findTexRegion(tex: string, id: string): TexRegion {
+/** Exactly one marker pair of `id` in one artifact source, or a thrown error. */
+function findTexRegion(tex: string, id: string, where: string): TexRegion {
   const begins = [...tex.matchAll(literalRe(`% selfcite:begin id="${id}"`))];
   const ends = [...tex.matchAll(literalRe(`% selfcite:end id="${id}"`))];
   if (begins.length !== 1 || ends.length !== 1 || begins[0].index === undefined || ends[0].index === undefined) {
     throw new Error(
-      `${PATHS.TEX}: expected exactly one marker pair for id="${id}", ` +
+      `${where}: expected exactly one marker pair for id="${id}", ` +
         `found ${begins.length} begin / ${ends.length} end marker(s)`
     );
   }
   const beginEnd = begins[0].index + begins[0][0].length;
   const endStart = ends[0].index;
-  if (endStart < beginEnd) throw new Error(`${PATHS.TEX}: marker pair for id="${id}" is inverted`);
+  if (endStart < beginEnd) throw new Error(`${where}: marker pair for id="${id}" is inverted`);
   const contentStart = tex.charAt(beginEnd) === '\n' ? beginEnd + 1 : beginEnd;
   return { start: contentStart, end: endStart, content: tex.slice(contentStart, endStart) };
 }
 
-/** Exactly one `id="version"` marker pair of main.tex, or a thrown error. */
-function findTexVersionRegion(tex: string): TexRegion {
-  return findTexRegion(tex, TEX_VERSION_ID);
+/** Exactly one `id="version"` marker pair of an artifact source, or a thrown error. */
+function findTexVersionRegion(tex: string, where: string): TexRegion {
+  return findTexRegion(tex, TEX_VERSION_ID, where);
 }
 
 /**
- * Keep the printed version of main.tex equal to package.json's clean version,
- * and keep it monospaced.
+ * The version marker is PER ARTIFACT (spec §6): every resolved source is
+ * checked and synced, one marker pair each.  A source without the pair fails
+ * here exactly as a missing pair always did.
+ */
+function syncPaperVersion(check: boolean): boolean {
+  let changed = false;
+  for (const artifact of artifactSources()) {
+    changed = syncPaperVersionFor(artifact.source, check) || changed;
+  }
+  return changed;
+}
+
+/**
+ * The check/rewrite of ONE artifact source's printed version, and keep it
+ * monospaced.
  *
  * The committed token is always the release form `vX.Y.Z` (SPEC-004 §2 as
  * amended 2026-11-20): the `-dev@<id>` suffix exists only in the rendered
@@ -421,13 +480,13 @@ function findTexVersionRegion(tex: string): TexRegion {
  * is missing — the same contract as the README regions.)  Returns true when
  * the on-disk line differs from package.json or lacks the wrapper.
  */
-function syncPaperVersion(check: boolean): boolean {
-  const tex = readRequired(PATHS.TEX);
+function syncPaperVersionFor(source: string, check: boolean): boolean {
+  const tex = readRequired(source);
   const expected = `v${packageVersion()}`;
-  const region = findTexVersionRegion(tex);
+  const region = findTexVersionRegion(tex, source);
   const token = VERSION_TOKEN.exec(region.content);
   if (!token) {
-    throw new Error(`${PATHS.TEX}: no version token inside the "${TEX_VERSION_ID}" markers`);
+    throw new Error(`${source}: no version token inside the "${TEX_VERSION_ID}" markers`);
   }
   const wrapped = isVersionTokenWrapped(region.content, token.index, token[0].length);
   const clean = token[0] === expected;
@@ -436,14 +495,14 @@ function syncPaperVersion(check: boolean): boolean {
   if (check) {
     if (!clean) {
       process.stderr.write(
-        `selfcitations:check failed — ${PATHS.TEX} carries "${token[0]}", expected the clean ${expected} ` +
+        `selfcitations:check failed — ${source} carries "${token[0]}", expected the clean ${expected} ` +
           `(the committed token never carries a -dev@ suffix; SPEC-004 §2 as amended). ` +
           `Run \`pnpm run selfcitations\`.\n`
       );
     }
     if (!wrapped) {
       process.stderr.write(
-        `selfcitations:check failed — ${PATHS.TEX} carries the version token "${token[0]}" outside ` +
+        `selfcitations:check failed — ${source} carries the version token "${token[0]}" outside ` +
           `\`\\texttt{…}\`` +
           `: the page-1 line sets only the identifier in monospace (the labels stay \`\\textbf\`, ` +
           `\`Version: \` itself is not typed).  Run \`pnpm run selfcitations\`.\n`
@@ -454,18 +513,18 @@ function syncPaperVersion(check: boolean): boolean {
 
   if (!wrapped && region.content.includes(TEXTT_OPEN)) {
     throw new Error(
-      `${PATHS.TEX}: the version token sits inside an unexpected \`\\texttt{…}\` span of the ` +
+      `${source}: the version token sits inside an unexpected \`\\texttt{…}\` span of the ` +
         `"${TEX_VERSION_ID}" line — fix that line by hand.`
     );
   }
 
   const at = region.start + token.index;
   const replacement = wrapped ? expected : `${TEXTT_OPEN}${expected}}`;
-  writeFileSync(PATHS.TEX, tex.slice(0, at) + replacement + tex.slice(at + token[0].length));
+  writeFileSync(source, tex.slice(0, at) + replacement + tex.slice(at + token[0].length));
   const changes: string[] = [];
   if (!clean) changes.push(`paper version set to ${expected} (was ${token[0]})`);
   if (!wrapped) changes.push(`version token wrapped in \\texttt{…}`);
-  console.log(`  ✓ ${PATHS.TEX} ${changes.join(', ')}.`);
+  console.log(`  ✓ ${source} ${changes.join(', ')}.`);
   return true;
 }
 
@@ -480,8 +539,8 @@ function packageReceivedDate(): string {
 }
 
 /**
- * Keep the printed Received date of main.tex equal to package.json's
- * `metadata.receivedDate` (DEC-002).
+ * Keep the printed Received date of the manuscript anchor equal to
+ * package.json's `metadata.receivedDate` (DEC-002).
  *
  * The committed region is `\def\receiveddate{Month D, YYYY}`, rendered from
  * the field by `formatCivilDate` — a pure projection: no wall clock, no zone,
@@ -490,15 +549,16 @@ function packageReceivedDate(): string {
  * region differs from the rendered value.
  */
 function syncReceivedDate(check: boolean): boolean {
-  const tex = readRequired(PATHS.TEX);
+  const source = primarySource();
+  const tex = readRequired(source);
   const expected = `\\def\\receiveddate{${formatCivilDate(packageReceivedDate())}}`;
-  const region = findTexRegion(tex, TEX_RECEIVED_ID);
+  const region = findTexRegion(tex, TEX_RECEIVED_ID, source);
   const onDisk = region.content.trim();
   if (onDisk === expected) return false;
 
   if (check) {
     process.stderr.write(
-      `selfcitations:check failed — ${PATHS.TEX} prints Received "${onDisk || '(empty)'}" but ` +
+      `selfcitations:check failed — ${source} prints Received "${onDisk || '(empty)'}" but ` +
         `${PATHS.PACKAGE} metadata.receivedDate renders to "${expected}" (DEC-002: the printed ` +
         `Received value is a projection of package.json, never recomputed). ` +
         `Run \`pnpm run selfcitations\`.\n`
@@ -507,8 +567,8 @@ function syncReceivedDate(check: boolean): boolean {
   }
 
   // The region holds exactly this one line; f(f(x)) = f(x).
-  writeFileSync(PATHS.TEX, `${tex.slice(0, region.start)}${expected}\n${tex.slice(region.end)}`);
-  console.log(`  ✓ ${PATHS.TEX} received date set to ${formatCivilDate(packageReceivedDate())} (metadata.receivedDate).`);
+  writeFileSync(source, `${tex.slice(0, region.start)}${expected}\n${tex.slice(region.end)}`);
+  console.log(`  ✓ ${source} received date set to ${formatCivilDate(packageReceivedDate())} (metadata.receivedDate).`);
   return true;
 }
 
@@ -552,8 +612,8 @@ interface RunResult {
   changed: boolean;
   checked: RegionId[]; // ids compared in --check mode
   stale: RegionId[]; // ids whose on-disk content differed
-  staleTex: boolean; // main.tex's printed version differs from package.json
-  staleReceived: boolean; // main.tex's printed Received differs from metadata.receivedDate
+  staleTex: boolean; // an artifact source's printed version differs from package.json
+  staleReceived: boolean; // the anchor's printed Received differs from metadata.receivedDate
 }
 
 function run(check: boolean): RunResult {
@@ -607,8 +667,8 @@ export function syncSelfCitations(): void {
       ? `  ✓ README.md self-citation regions regenerated (${result.stale.join(', ') || 'paper version'}).`
       : `  ✓ README.md self-citation regions up to date.`
   );
-  if (result.staleTex) console.log(`  ✓ ${PATHS.TEX} paper version aligned with ${PATHS.PACKAGE}'s clean version.`);
-  if (result.staleReceived) console.log(`  ✓ ${PATHS.TEX} received date aligned with ${PATHS.PACKAGE}'s metadata.receivedDate.`);
+  if (result.staleTex) console.log(`  ✓ ${texSourcesLabel()} paper version aligned with ${PATHS.PACKAGE}'s clean version.`);
+  if (result.staleReceived) console.log(`  ✓ ${primarySource()} received date aligned with ${PATHS.PACKAGE}'s metadata.receivedDate.`);
 }
 
 function main(): number {
@@ -619,15 +679,15 @@ function main(): number {
       if (result.stale.length > 0 || result.staleTex || result.staleReceived) return 1;
       console.log(
         `selfcitations:check ✓ README.md regions match the rendered output, ` +
-          `${PATHS.TEX} carries the clean vX.Y.Z token from ${PATHS.PACKAGE} inside \\texttt{…}, ` +
+          `${texSourcesLabel()} carries the clean vX.Y.Z token from ${PATHS.PACKAGE} inside \\texttt{…}, ` +
           `and its printed Received equals metadata.receivedDate.`
       );
       return 0;
     }
     if (result.changed) console.log(`selfcitations ✓ README.md regions updated (${result.stale.join(', ')}).`);
     else console.log('selfcitations ✓ README.md regions already up to date.');
-    if (result.staleTex) console.log(`selfcitations ✓ ${PATHS.TEX} paper version synced.`);
-    if (result.staleReceived) console.log(`selfcitations ✓ ${PATHS.TEX} received date synced.`);
+    if (result.staleTex) console.log(`selfcitations ✓ ${texSourcesLabel()} paper version synced.`);
+    if (result.staleReceived) console.log(`selfcitations ✓ ${primarySource()} received date synced.`);
     return 0;
   } catch (error) {
     process.stderr.write(`selfcitations: ${error instanceof Error ? error.message : String(error)}\n`);

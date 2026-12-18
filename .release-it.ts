@@ -1,4 +1,31 @@
+import { readFileSync } from 'fs';
 import type { Config } from 'release-it';
+
+/**
+ * The GitHub release's assets, derived at config load from package.json's
+ * `artifacts` array (multi-artifact build spec §6): one glob per declared
+ * artifact PDF plus the checksum file.  A repository without the array
+ * resolves the transition default (`document`), so the expression is
+ * self-contained — it never interpolates `${version}` into a path the build
+ * derives itself, and the upload always matches what `pnpm run build` wrote.
+ */
+const releaseAssets: string[] = [
+  ...((): string[] => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    const declared = Array.isArray(pkg.artifacts)
+      ? pkg.artifacts.filter((a: { output?: string }) => a && a.output)
+      : [];
+    const outputs = declared.length > 0 ? declared : [{ output: 'document' }];
+    return [
+      ...outputs.map((artifact: { output: string }) => `build/${artifact.output}-v*.pdf`),
+      // The merged n+1 edition (spec §2d) exists only when the declaration
+      // asks for more than one artifact; a single-artifact repository must
+      // not advertise a glob no build of it can satisfy.
+      ...(declared.length > 1 ? ['build/merged-v*.pdf'] : []),
+    ];
+  })(),
+  'checksums.txt',
+];
 
 export default {
   git: {
@@ -15,7 +42,7 @@ export default {
   github: {
     release: true,
     releaseName: 'v${version}',
-    assets: ['build/document-v*.pdf', 'checksums.txt'],
+    assets: releaseAssets,
   },
   npm: {
     publish: false,

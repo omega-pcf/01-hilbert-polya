@@ -1,8 +1,18 @@
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'fs';
 import { getSourceEpoch } from '../utils/git.js';
+import { artifactOutputPdf } from '../utils/artifacts.js';
 import { writeBuildDate } from '../utils/builddate.js';
-import type { ReleaseConfig } from '../types.js';
+import type { ArtifactConfig, ReleaseConfig } from '../types.js';
+
+/**
+ * The two compilation rounds of the multi-artifact build (spec §4): round 1
+ * gives every artifact its own first-pass `.aux`, round 2 hands each artifact
+ * a complete peer `.aux`, so the cross-references of a cycle converge for two
+ * documents as for N.  A caller that passes no `round` (the atomic-swap
+ * property test) renders one pass and is gated exactly the same way.
+ */
+export const COMPILATION_ROUNDS = 2;
 
 /**
  * Print the tail of the LaTeX log file when compilation fails, so the
@@ -45,6 +55,19 @@ export interface CompileOptions {
    * the swap is exercised without a TeX installation.
    */
   runLatexmk?: () => LatexmkResult;
+  /**
+   * The epoch stamped into the PDF and into `build/builddate.tex`.  Defaults
+   * to THIS artifact's content epoch (scripts/utils/git.ts), which the caller
+   * precomputes per artifact: the dev-token rewrite of one source must not
+   * move another artifact's date (spec §6).
+   */
+  epoch?: number;
+  /**
+   * 1-based pass of `COMPILATION_ROUNDS`.  The log gate runs on the last
+   * round — and on every caller that renders a single pass — never on the
+   * intermediate one, whose `.aux` set is still incomplete by construction.
+   */
+  round?: number;
 }
 
 /** The slice of `spawnSync` the runner needs; the test fakes it. */
@@ -70,7 +93,7 @@ function waitMs(ms: number): void {
 /**
  * `status: null` means the client itself never ran: the spawn failed (a fork
  * under load returns EAGAIN, an exhausted cgroup refuses the pid) or it was
- * killed before reporting. Both causes are transient by nature, so they get
+ * killed before reporting.  Both causes are transient by nature, so they get
  * exactly one retry after a short wait; a real latexmk exit code is never
  * retried, and the cause rides along so the failure names it instead of only
  * "exit code null".
@@ -108,9 +131,11 @@ export function spawnLatexmk(args: string[], spawn: SpawnFn = spawnDocker): Late
  * A non-zero latexmk exit is not the only failure mode: a render can exit 0
  * and still leave a truncated, empty or text-less PDF.  The swap only happens
  * once the staged file is a PDF that actually carries extractable text, so a
- * broken render never replaces the committed document.
+ * broken render never replaces the committed document.  Exported because the
+ * merged artifact (spec §2d, scripts/tasks/merge.ts) gates its staged join
+ * with the very same check.
  */
-function verifyPdf(path: string): void {
+export function verifyPdf(path: string): void {
   if (!existsSync(path)) {
     throw new Error(`PDF compilation failed - ${path} not found.`);
   }
@@ -133,15 +158,114 @@ function verifyPdf(path: string): void {
   }
 }
 
+/* ------------------------------------------------------------- log gate (§4) */
+
+/**
+ * A latexmk exit code of 0 only proves the run finished, not that the render
+ * is publishable: an unresolved `\ref` or `\citation`, a foreign `.aux` (one
+ * artifact's cross-references reaching into another's log), a missing or
+ * duplicated `Output written` line, or a float too large for the page all pass
+ * silently.  The patterns below are the spec §4 gate, verbatim, evaluated per
+ * artifact against that artifact's own log.
+ */
+const REF_UNDEFINED = /Reference `[^']*' on page \d+ undefined/g;
+const CIT_UNDEFINED = /Citation `[^']*' on page \d+ undefined/g;
+const NO_FILE_AUX = /^No file .*\.aux/gm;
+const OUTPUT_WRITTEN_HEAD = 'Output written on build/';
+const FLOAT_TOO_LARGE = /Float too large/g;
+
+function countMatches(log: string, re: RegExp): number {
+  re.lastIndex = 0;
+  return [...log.matchAll(re)].length;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Every violation of the §4 gate found in `log`, as human-readable lines —
+ * empty when the log is clean.  Exported so the verdict can be asserted
+ * without a TeX installation (the property test drives it with fixtures).
+ *
+ * The `Output written` line may name either the latexmk output of THIS
+ * source (`build/<stem>.pdf`) or the versioned name the swap is heading for
+ * (`build/<output>-v*.pdf`); anything else, or a second line, is a gate
+ * failure: exactly one document was rendered.
+ */
+export function logGateProblems(log: string, artifact: ArtifactConfig): string[] {
+  const problems: string[] = [];
+  const stem = artifact.source.replace(/\.tex$/, '');
+
+  const undefinedRefs = countMatches(log, REF_UNDEFINED);
+  if (undefinedRefs > 0) {
+    problems.push(
+      `${undefinedRefs} undefined reference(s) (\`Reference … on page … undefined\`) — an unresolved \\ref survived the final round`
+    );
+  }
+  const undefinedCites = countMatches(log, CIT_UNDEFINED);
+  if (undefinedCites > 0) {
+    problems.push(
+      `${undefinedCites} undefined citation(s) (\`Citation … on page … undefined\`) — a citation leaked past round 2`
+    );
+  }
+  for (const match of log.matchAll(NO_FILE_AUX)) {
+    const line = match[0];
+    const file = line.slice('No file '.length).replace(/\.$/, '');
+    // The first run of a clean build dir legitimately reports the artifact's
+    // OWN missing .aux; anything else is a foreign document's file.
+    if (file !== `${stem}.aux` && file !== `build/${stem}.aux`) {
+      problems.push(`foreign .aux in the log: "${line}" — ${artifact.source} must open only ${stem}.aux`);
+    }
+  }
+  const outputRe = new RegExp(
+    `${OUTPUT_WRITTEN_HEAD}(?:${escapeRegExp(stem)}|${escapeRegExp(artifact.output)}-v[^ ]*)\\.pdf \\((\\d+) pages?`,
+    'g'
+  );
+  const outputs = [...log.matchAll(outputRe)];
+  if (outputs.length !== 1) {
+    problems.push(`expected exactly one "${OUTPUT_WRITTEN_HEAD}${stem}.pdf (N pages" line, found ${outputs.length}`);
+  }
+  const oversized = countMatches(log, FLOAT_TOO_LARGE);
+  if (oversized > 0) {
+    problems.push(`${oversized} \`Float too large\` line(s) — an unrenderable float reached the PDF`);
+  }
+  return problems;
+}
+
+/**
+ * The gate as the build runs it: read the artifact's log, print its tail and
+ * throw BEFORE any swap, so a half-resolved render never replaces a committed
+ * artifact (spec §4).
+ */
+export function assertLogGate(logPath: string, artifact: ArtifactConfig): void {
+  if (!existsSync(logPath)) {
+    printLogTail(logPath);
+    throw new Error(`log gate: ${logPath} not found — ${artifact.source} produced no LaTeX log.`);
+  }
+  const problems = logGateProblems(readFileSync(logPath, 'utf8'), artifact);
+  if (problems.length === 0) return;
+  printLogTail(logPath);
+  throw new Error(
+    `log gate failed for artifact "${artifact.id}" (${logPath}):\n` +
+      problems.map((problem) => `  - ${problem}`).join('\n')
+  );
+}
+
 export function compilePDF(
   config: ReleaseConfig,
-  epoch: number = getSourceEpoch({ sourceTex: config.sourceTex }),
+  artifact: ArtifactConfig,
   options: CompileOptions = {}
 ): void {
-  const { sourceTex, outputPdf } = config;
-  const commitEpoch = epoch;
+  const sourceTex = artifact.source;
+  const outputPdf = artifactOutputPdf(config, artifact);
+  const commitEpoch = options.epoch ?? getSourceEpoch({ artifact, artifacts: config.artifacts });
+  const round = options.round;
 
-  console.log(`\n📄 Compiling PDF with SOURCE_DATE_EPOCH=${commitEpoch}...`);
+  console.log(
+    `\n📄 Compiling ${sourceTex} to ${outputPdf} with SOURCE_DATE_EPOCH=${commitEpoch}` +
+      (round === undefined ? '...' : ` (round ${round}/${COMPILATION_ROUNDS})...`)
+  );
   mkdirSync('build', { recursive: true });
   // The date the paper prints cannot come from `\today`: pdfTeX honours
   // SOURCE_DATE_EPOCH for the PDF timestamps but reads `\today` from the wall
@@ -197,6 +321,12 @@ export function compilePDF(
       throw new Error(
         `latexmk failed with exit code ${result.status}${cause} - see log tail above.`
       );
+    }
+    // The §4 gate: on the last round (and on any single-pass run), before the
+    // staged PDF is even looked at, so nothing is swapped on a log that still
+    // carries unresolved references.
+    if (round === undefined || round >= COMPILATION_ROUNDS) {
+      assertLogGate(`build/${baseName}.log`, artifact);
     }
     const bcfPath = `build/${baseName}.bcf`;
     if (existsSync(bcfPath)) {

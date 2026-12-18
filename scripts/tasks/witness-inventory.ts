@@ -13,8 +13,9 @@
  * `counts:check`) fails with a unified diff when it has drifted, so a stale
  * census is loud instead of a report's footnote.
  *
- * Corpus: every tracked `.tex` source of the manuscript — `main.tex` and the
- * recursive `src/` tree.  Two exclusions, both stated in the generated file:
+ * Corpus: every tracked `.tex` source of the manuscript — the resolved
+ * ARTIFACT SOURCES (multi-artifact build spec §2) and the recursive `src/`
+ * tree.  Two exclusions, both stated in the generated file:
  * a line whose first non-space character is `%` is a TeX comment, and a line
  * that DEFINES one of the counted macros (`\newcommand{\witness}…` and kin) is
  * a definition, not a use.
@@ -31,6 +32,8 @@
 import { execSync } from 'child_process';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { basename, resolve } from 'path';
+import { resolveArtifacts } from '../utils/artifacts.js';
+import type { PackageJsonLike } from '../utils/artifacts.js';
 
 const OUT = 'docs/generated/witness-inventory.md';
 
@@ -59,11 +62,22 @@ interface Source {
   lines: { no: number; text: string }[];
 }
 
-function corpus(): Source[] {
+/**
+ * The declared artifact sources (spec §2): the corpus is the manuscript's own
+ * tex files — every artifact's source plus the recursive `src/` tree — so a
+ * second artifact enters the census by being declared, not by being named here.
+ */
+function artifactSources(): string[] {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJsonLike;
+  return resolveArtifacts(pkg).map((artifact) => artifact.source);
+}
+
+function corpus(declared: string[]): Source[] {
+  const isDeclared = new Set(declared);
   const tracked = sh("git ls-files -- '*.tex'")
     .split('\n')
     .filter((p) => p.length > 0)
-    .filter((p) => p === 'main.tex' || p.startsWith('src/'))
+    .filter((p) => isDeclared.has(p) || p.startsWith('src/'))
     .sort();
   return tracked.map((file) => ({
     file,
@@ -159,6 +173,8 @@ function citationKeys(): Set<string> {
 
 interface Census {
   repo: string;
+  /** The declared artifact sources the corpus is built from (spec §2). */
+  artifactPaths: string[];
   files: number;
   ownIdsP: number;
   ownIdsN: number;
@@ -195,7 +211,8 @@ function countMacro(sources: Source[], name: string): number {
 }
 
 function census(): Census {
-  const sources = corpus();
+  const artifactPaths = artifactSources();
+  const sources = corpus(artifactPaths);
   const keys = citationKeys();
 
   let ownIdsP = 0;
@@ -280,6 +297,7 @@ function census(): Census {
 
   return {
     repo: basename(resolve('.')),
+    artifactPaths,
     files: sources.length,
     ownIdsP,
     ownIdsN,
@@ -321,7 +339,9 @@ function render(c: Census): string {
   );
   out.push('');
   out.push(
-    `Measured over the tracked manuscript sources (\`main.tex\` and \`src/**/*.tex\`) — ${c.files} files. ` +
+    `Measured over the tracked manuscript sources (${c.artifactPaths
+      .map((source) => `\`${source}\``)
+      .join(', ')} and \`src/**/*.tex\`) — ${c.files} files. ` +
       'TeX comments (a line whose first non-space character is `%`) and the lines that *define* a counted ' +
       'macro are excluded; nothing here is copied from an older document. The form taxonomy is the one of ' +
       '`docs/witness-contract.md` §6.1.'

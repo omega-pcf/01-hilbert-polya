@@ -4494,7 +4494,7 @@ export interface PackageMetadata {
   /**
    * Exact body of \keywords{...} in main.tex (parity-gated by keywords-parity.test.ts).
    */
-  keywordsPrinted: string;
+  keywordsPrinted?: string;
   /**
    * Optional Zenodo-flavoured description (may carry HTML); overrides `abstract` in .zenodo.json.
    */
@@ -4614,6 +4614,35 @@ export interface PackageMetadata {
 }
 
 
+// --- package.json artifacts (multi-artifact build spec §2) ---
+
+/**
+ * One entry of package.json's top-level `artifacts` array (multi-artifact build spec §2). The array is the single declaration of what this repository renders: no script may name a tex file or a PDF path literal again. Absent/empty resolves to the transition default (one artifact, source main.tex, spec §5).
+ */
+export interface ArtifactConfig {
+  /**
+   * Stable slug for logs, tests, error messages and docs. Unique within the array.
+   */
+  id: string;
+  /**
+   * Root-relative tex path. Exactly one artifact may be main.tex (the family's manuscript anchor); it is also the default source when artifacts is absent (spec §5).
+   */
+  source: string;
+  /**
+   * Build filename stem: the artifact renders to build/<output>-v<version>.pdf. `document` preserves the historical build/document-v*.pdf name for the primary.
+   */
+  output: string;
+  /**
+   * Verbatim body of this document's \keywords{...} line; the two documents print DIFFERENT keyword lines, so this is per artifact, not per work (gate: keywords-parity.test.ts iterates the list).
+   */
+  keywordsPrinted: string;
+  /**
+   * OPTIONAL: the image files THIS artifact consumes (paths under images/). Absent/empty = the artifact uses no figure. A gate proves each listed file exists, every \includegraphics of the artifact resolves inside its list, and no file is claimed by two artifacts (spec §8 T10).
+   */
+  figures?: string[];
+}
+
+
 // --- Manual Extensions & Citestyle Integration ---
 
 import type { CslItem } from '@citestyle/types';
@@ -4630,7 +4659,7 @@ export interface CitationMetadataState {
 export interface ReleaseConfig {
   version: string;
   buildDir: string;
-  sourceTex: string;
-  outputPdf: string;
   checksumsFile: string;
+  /** Resolved, ordered artifact list (package.json `artifacts`, or the `main.tex` default). */
+  artifacts: ArtifactConfig[];
 }

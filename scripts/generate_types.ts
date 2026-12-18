@@ -8,6 +8,7 @@ async function generate() {
   const cffSchemaPath = 'scripts/schemas/cff-schema.json';
   const zenodoSchemaPath = 'scripts/schemas/zenodo-schema.json';
   const packageMetadataSchemaPath = 'scripts/schemas/package-metadata.schema.json';
+  const packageArtifactsSchemaPath = 'scripts/schemas/package-artifacts.schema.json';
   const outputPath = 'scripts/types.ts';
 
   try {
@@ -36,6 +37,14 @@ async function generate() {
       unreachableDefinitions: true
     });
 
+    // 3b. Generate the artifacts declaration type (multi-artifact build spec §2/§3).
+    console.log(`  Processing ${packageArtifactsSchemaPath}...`);
+    const packageArtifactsTypes = await compileFromFile(packageArtifactsSchemaPath, {
+      bannerComment: '',
+      style: { singleQuote: true },
+      unreachableDefinitions: true
+    });
+
     // 4. Combine and add CiteStyle/CSL imports
     const finalContent = [
       cffTypes,
@@ -43,6 +52,8 @@ async function generate() {
       zenodoTypes,
       '\n// --- package.json metadata (SPEC-006 §4.2) ---\n',
       packageMetadataTypes,
+      '\n// --- package.json artifacts (multi-artifact build spec §2) ---\n',
+      packageArtifactsTypes,
       '\n// --- Manual Extensions & Citestyle Integration ---\n',
       "import type { CslItem } from '@citestyle/types';",
       'export type { CslItem };',
@@ -54,15 +65,18 @@ async function generate() {
       '}',
       // Hand-written tail: build.ts, compile.ts and checksums.ts import
       // ReleaseConfig from this file, so regenerating must keep it.
+      // Multi-artifact build spec §3: the legacy single-artifact fields
+      // (sourceTex/outputPdf) are gone - callers derive them from the
+      // resolved artifact list (primaryArtifact), so no caller can bypass it.
       '/**',
       ' * Configuration for the release build.',
       ' */',
       'export interface ReleaseConfig {',
       '  version: string;',
       '  buildDir: string;',
-      '  sourceTex: string;',
-      '  outputPdf: string;',
       '  checksumsFile: string;',
+      '  /** Resolved, ordered artifact list (package.json `artifacts`, or the `main.tex` default). */',
+      '  artifacts: ArtifactConfig[];',
       '}',
       ''
     ].join('\n');
