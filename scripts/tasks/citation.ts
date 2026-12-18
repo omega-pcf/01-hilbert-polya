@@ -420,6 +420,50 @@ const FREE_TEXT_GROUPS: FreeTextGroup[] = [
 ];
 
 /**
+ * biblatex LITERAL-LIST carriers — citation-js's own `fieldTypes` table marks
+ * them `["list", "literal"]` (`language` is `["list","key"]`, `address` is the
+ * BibTeX-spelling twin of `location`), whose list delimiter is ` and `.
+ *
+ * biblatex parses such a field as an AND-separated list, so a value that
+ * CONTAINS ` and ` must keep the protective brace group citation-js wraps it
+ * in: `location = {{Berkeley and Los Angeles}}`.  Re-sourcing the field as
+ * `location = {Berkeley and Los Angeles}` (the single-brace form) drops that
+ * group, biber re-parses `and` as the localized list separator, and
+ * babel-spanish prints `Berkeley y Los Angeles` — corruption already visible
+ * in 11-ledger's committed PDF entry [94].
+ *
+ * `language` is list-typed too but is not a carrier of FREE_TEXT_GROUPS, so
+ * nothing re-sources it; it is listed here only as the rest of the table.
+ */
+const LITERAL_LIST_CARRIERS = new Set([
+  'publisher',
+  'institution',
+  'school',
+  'organization',
+  'location',
+  'address',
+  'language'
+]);
+
+/** citation-js's `listDelimiters.list` — the delimiter a list carrier splits on. */
+const LITERAL_LIST_DELIMITER = ' and ';
+
+/**
+ * The braced VALUE BODY of one re-sourced carrier, in citation-js's own
+ * shape: for a literal-list carrier whose value contains the list delimiter,
+ * citation-js's `formatList` wraps the value in an extra brace group
+ * (`field = {{…}}`); every other carrier is written bare (`field = {…}`).
+ * Reproducing that rule — rather than inventing an escaping — is what keeps
+ * the re-sourced value parsing the way citation-js's own emission did.
+ */
+function biblatexValueBody(carrier: string, encoded: string): string {
+  if (LITERAL_LIST_CARRIERS.has(carrier) && encoded.includes(LITERAL_LIST_DELIMITER)) {
+    return `{${encoded}}`;
+  }
+  return encoded;
+}
+
+/**
  * Replace one `field = {…}` value inside an entry, or null when the entry
  * carries no such field.  Values are citation-js's own braced, single-line
  * form, so a depth scan finds the closing brace exactly.
@@ -459,7 +503,10 @@ function rewriteEntryFreeText(entry: string, item: CslItem): string {
     if (source === undefined) continue;
     let rewritten = false;
     for (const carrier of group.carriers) {
-      const encoded = encodeBiblatexFreeText(source, carrier.titleCase);
+      const encoded = biblatexValueBody(
+        carrier.bib,
+        encodeBiblatexFreeText(source, carrier.titleCase)
+      );
       const replaced = replaceFieldValue(out, carrier.bib, encoded);
       if (replaced !== null) {
         out = replaced;
@@ -472,7 +519,10 @@ function rewriteEntryFreeText(entry: string, item: CslItem): string {
     if (!rewritten && group.append !== undefined) {
       const carrier = group.carriers.find(c => c.bib === group.append);
       if (carrier !== undefined && /\n\}\s*$/.test(out)) {
-        const encoded = encodeBiblatexFreeText(source, carrier.titleCase);
+        const encoded = biblatexValueBody(
+          carrier.bib,
+          encodeBiblatexFreeText(source, carrier.titleCase)
+        );
         out = out.replace(/(\n\})(\s*)$/, `\n\t${carrier.bib} = {${encoded}},$1$2`);
       }
     }

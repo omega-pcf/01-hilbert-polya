@@ -19,6 +19,7 @@ import { existsSync, readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 import { artifactOutputPdf, resolveArtifacts } from '../utils/artifacts.js';
+import { mergedOutputPdf } from './merge.js';
 import type { PackageJsonLike } from '../utils/artifacts.js';
 
 export interface ArtifactFacts {
@@ -110,11 +111,42 @@ export function reuploadRecipe(tag: string, pdfs: string[]): string {
   ].join('\n');
 }
 
-/** Every artifact PDF path of this release (declaration order). */
+/**
+ * Every artifact PDF path of one DECLARATION (declaration order), plus the
+ * merged n+1 edition when — and only when — the declaration asks for more
+ * than one artifact.
+ *
+ * The rule is the one `generateChecksums` writes `checksums.txt` by
+ * (scripts/tasks/checksums.ts) and `.release-it.ts` builds its asset globs
+ * by (spec §2d/§6).  Without the merged row `diskPdfShas` never carries it,
+ * so `releaseArtifactProblems` reports `build/merged-v*.pdf` as MISSING
+ * although the file exists and matches the tag — aborting every
+ * multi-artifact release in `after:release`, and leaving `reuploadRecipe`
+ * without the asset it must re-upload.
+ *
+ * Pure: it takes the already-resolved list, so the rule itself is testable
+ * without a repository on disk (scripts/tests/release-config.test.ts).
+ */
+export function releaseArtifactPdfsFrom(
+  artifacts: PackageJsonLike['artifacts'],
+  version: string
+): string[] {
+  const config = { buildDir: 'build', version };
+  const list = artifacts ?? [];
+  const pdfs = list.map((artifact) => artifactOutputPdf(config, artifact));
+  if (list.length > 1) pdfs.push(mergedOutputPdf(config));
+  return pdfs;
+}
+
+/** The release's PDFs, resolved from the working tree's package.json. */
+export function releaseArtifactPdfs(pkg: PackageJsonLike, version: string): string[] {
+  return releaseArtifactPdfsFrom(resolveArtifacts(pkg), version);
+}
+
+/** The release's PDFs of THIS working tree (what `main()` walks). */
 function artifactPdfs(version: string): string[] {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJsonLike & { version?: string };
-  const config = { buildDir: 'build', version };
-  return resolveArtifacts(pkg).map((artifact) => artifactOutputPdf(config, artifact));
+  return releaseArtifactPdfs(pkg, version);
 }
 
 function main(): void {
