@@ -17,7 +17,8 @@
  * Sequence, with the §8.4 boundary marked:
  *
  *   [offline]  IR from the two raw files → render payload → schema-validate
- *   [offline]  resolve the release asset set (`build/document-v*.pdf` + `checksums.txt`)
+ *   [offline]  resolve the release asset set (every artifact PDF of the
+ *              resolved list + `checksums.txt`, multi-artifact build spec §6)
  *   [offline]  `--dry-run` stops here: print the PLAN per instance (create vs.
  *              new version — no state read, no write), touch nothing
  *   [network]  idempotency guard → instance schema/license lookup →
@@ -32,6 +33,7 @@
  */
 import { existsSync, readFileSync } from 'fs';
 import { assembleReleaseMetadata, type ReleaseMetadata } from '../tasks/citation.js';
+import { artifactOutputPdf, resolveArtifacts, type PackageJsonLike } from '../utils/artifacts.js';
 import {
   TARGETS_PATH,
   buildDatasetPayload,
@@ -159,9 +161,16 @@ function loadLocalEnv(path: string): void {
   }
 }
 
-/** The release asset set of `.release-it.ts` `github.assets`, resolved for this version. */
+/**
+ * The release asset set of `.release-it.ts` `github.assets`, resolved for this
+ * version: EVERY artifact PDF of the declaration (not a path literal) plus
+ * `checksums.txt` — one upload set, whatever the artifact count (spec §6).
+ */
 function releaseAssets(version: string): string[] {
-  return [`build/document-v${version}.pdf`, 'checksums.txt'];
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJsonLike;
+  const config = { buildDir: 'build', version };
+  const pdfs = resolveArtifacts(pkg).map((artifact) => artifactOutputPdf(config, artifact));
+  return [...pdfs, 'checksums.txt'];
 }
 
 /* --------------------------------------------------------------- figshare */

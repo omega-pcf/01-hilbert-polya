@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ArtifactConfig",
+  "description": "One entry of package.json's top-level `artifacts` array (multi-artifact build spec §2). The array is the single declaration of what this repository renders: no script may name a tex file or a PDF path literal again. Absent/empty resolves to the transition default (one artifact, source main.tex, spec §5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "source",
+    "output",
+    "keywordsPrinted"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable slug for logs, tests, error messages and docs. Unique within the array."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Root-relative tex path. Exactly one artifact may be main.tex (the family's manuscript anchor); it is also the default source when artifacts is absent (spec §5)."
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Build filename stem: the artifact renders to build/<output>-v<version>.pdf. `document` preserves the historical build/document-v*.pdf name for the primary."
+    },
+    "keywordsPrinted": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Verbatim body of this document's \\keywords{...} line; the two documents print DIFFERENT keyword lines, so this is per artifact, not per work (gate: keywords-parity.test.ts iterates the list)."
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "OPTIONAL: the image files THIS artifact consumes (paths under images/). Absent/empty = the artifact uses no figure. A gate proves each listed file exists, every \\includegraphics of the artifact resolves inside its list, and no file is claimed by two artifacts (spec §8 T10)."
+    }
+  }
+}

@@ -2,69 +2,119 @@
 /**
  * `after:release` guard: the published assets must be the tag's artifacts.
  *
- * release-it uploads `build/document-v*.pdf` from the WORKING TREE at upload
- * time.  A rebuild landing while the GitHub step is still running — a slow
- * push, a concurrent build — replaces the file the upload ships: 04-mersenne-cr
- * v0.5.0 published `v0.5.0-dev@<id>-dirty` this way on 2026-12-04 while the tag
- * itself carried the clean `v0.5.0`.  The guard compares, locally and without
- * any network access, the on-disk PDF against the checksums the TAG records,
- * and fails the release with the re-upload recipe on divergence.
+ * release-it uploads every `build/<output>-v*.pdf` of the resolved artifact
+ * list (plus `checksums.txt`) from the WORKING TREE at upload time.  A rebuild
+ * landing while the GitHub step is still running — a slow push, a concurrent
+ * build — replaces the file the upload ships: 04-mersenne-cr v0.5.0 published
+ * `v0.5.0-dev@<id>-dirty` this way on 2026-12-04 while the tag itself carried
+ * the clean `v0.5.0`.  The guard compares, locally and without any network
+ * access, EVERY on-disk PDF and the working-tree `checksums.txt` against the
+ * rows the TAG records (multi-artifact build spec §6), and fails the release
+ * with the re-upload recipe on divergence.
  *
  * Run: `pnpm exec tsx scripts/tasks/verify-release.ts <version>` (after:release).
  */
 import { createHash } from 'crypto';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
+import { artifactOutputPdf, resolveArtifacts } from '../utils/artifacts.js';
+import type { PackageJsonLike } from '../utils/artifacts.js';
 
 export interface ArtifactFacts {
   version: string;
-  /** sha256 of `build/document-v<version>.pdf` as it sits on disk now. */
-  diskPdfSha: string;
+  /** sha256 of every artifact PDF as it sits on disk now, keyed by the path checksums.txt names. */
+  diskPdfShas: Record<string, string>;
   /** the whole `git show v<version>:checksums.txt` payload. */
   tagChecksums: string;
   /** the whole working-tree `checksums.txt` payload. */
   diskChecksums: string;
 }
 
-/** The sha256 token of a `sha256sum` line (`<sha>  <path>`). */
+/** One `<sha>  <path>` line of a sha256sum payload. */
+export interface ChecksumRow {
+  sha: string;
+  path: string;
+}
+
+/**
+ * The rows of a checksums payload, in file order.  The file already tolerates
+ * N rows (one per artifact PDF), so every comparison below is row by row.
+ */
+export function checksumRows(checksums: string): ChecksumRow[] {
+  const rows: ChecksumRow[] = [];
+  for (const line of checksums.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    const parts = trimmed.split(/\s+/);
+    rows.push({ sha: parts[0] ?? '', path: parts.slice(1).join(' ') });
+  }
+  return rows;
+}
+
+/** The sha256 token of the FIRST `sha256sum` line (`<sha>  <path>`). */
 function lineSha(checksums: string): string {
   return checksums.trim().split(/\s+/)[0] ?? '';
 }
 
 /**
- * Pure comparison: which of the two local facts disagree with the tag.  Empty
- * means the artifact on disk is the artifact the tag names — the bytes the
- * release uploaded, or a rebuild that reproduced them byte for byte.
+ * Pure comparison: which of the local facts disagree with the tag.  Empty
+ * means every artifact on disk is the artifact the tag names — the bytes the
+ * release uploaded, or a rebuild that reproduced them byte for byte — and the
+ * working-tree checksums.txt records exactly those rows.
  */
 export function releaseArtifactProblems(f: ArtifactFacts): string[] {
   const problems: string[] = [];
-  const tagSha = lineSha(f.tagChecksums);
-  if (!/^[0-9a-f]{64}$/.test(tagSha)) {
-    problems.push(`the tag's checksums.txt carries no sha256 (got "${tagSha.slice(0, 20)}")`);
+  const tagRows = checksumRows(f.tagChecksums);
+  const firstSha = lineSha(f.tagChecksums);
+  if (!/^[0-9a-f]{64}$/.test(firstSha)) {
+    problems.push(`the tag's checksums.txt carries no sha256 (got "${firstSha.slice(0, 20)}")`);
     return problems;
   }
-  if (f.diskPdfSha !== tagSha) {
-    problems.push(
-      `the on-disk PDF (${f.diskPdfSha.slice(0, 12)}…) is not the tag's artifact ` +
-        `(${tagSha.slice(0, 12)}…) — it was rebuilt after the release render`
-    );
-  }
-  if (lineSha(f.diskChecksums) !== tagSha) {
-    problems.push(
-      `the working-tree checksums.txt (${lineSha(f.diskChecksums).slice(0, 12)}…) ` +
-        `differs from the tag's (${tagSha.slice(0, 12)}…)`
-    );
+
+  const diskRows = new Map(checksumRows(f.diskChecksums).map((row) => [row.path, row]));
+  for (const row of tagRows) {
+    const diskSha = f.diskPdfShas[row.path];
+    if (diskSha === undefined) {
+      problems.push(
+        `the on-disk artifact ${row.path} is missing — the tag records it as (${row.sha.slice(0, 12)}…)`
+      );
+    } else if (diskSha !== row.sha) {
+      problems.push(
+        `the on-disk PDF (${row.path}: ${diskSha.slice(0, 12)}…) is not the tag's artifact ` +
+          `(${row.sha.slice(0, 12)}…) — it was rebuilt after the release render`
+      );
+    }
+    const workingRow = diskRows.get(row.path);
+    if (workingRow === undefined) {
+      problems.push(
+        `the working-tree checksums.txt carries no row for ${row.path} (the tag records ${row.sha.slice(0, 12)}…)`
+      );
+    } else if (workingRow.sha !== row.sha) {
+      problems.push(
+        `the working-tree checksums.txt (${row.path}: ${workingRow.sha.slice(0, 12)}…) ` +
+          `differs from the tag's (${row.sha.slice(0, 12)}…)`
+      );
+    }
   }
   return problems;
 }
 
-export function reuploadRecipe(tag: string, pdf: string): string {
+/** The recipe that re-uploads every artifact PDF of the tag, verbatim. */
+export function reuploadRecipe(tag: string, pdfs: string[]): string {
+  const locals = pdfs.map((pdf) => `/tmp/${pdf.split('/').pop()}`);
   return [
-    `  git show ${tag}:${pdf} > /tmp/${pdf.split('/').pop()}`,
+    ...pdfs.map((pdf, index) => `  git show ${tag}:${pdf} > ${locals[index]}`),
     `  git show ${tag}:checksums.txt > /tmp/checksums.txt`,
-    `  gh release upload ${tag} /tmp/${pdf.split('/').pop()} /tmp/checksums.txt --clobber`,
+    `  gh release upload ${tag} ${locals.join(' ')} /tmp/checksums.txt --clobber`,
   ].join('\n');
+}
+
+/** Every artifact PDF path of this release (declaration order). */
+function artifactPdfs(version: string): string[] {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as PackageJsonLike & { version?: string };
+  const config = { buildDir: 'build', version };
+  return resolveArtifacts(pkg).map((artifact) => artifactOutputPdf(config, artifact));
 }
 
 function main(): void {
@@ -74,7 +124,7 @@ function main(): void {
     process.exit(2);
   }
   const tag = `v${version}`;
-  const pdf = `build/document-v${version}.pdf`;
+  const pdfs = artifactPdfs(version);
   let tagChecksums: string;
   try {
     tagChecksums = execFileSync('git', ['show', `${tag}:checksums.txt`], { encoding: 'utf8' });
@@ -85,17 +135,28 @@ function main(): void {
     console.log(`· release artifact guard skipped: ${tag} does not exist (dry run?)`);
     return;
   }
-  const diskPdfSha = createHash('sha256').update(readFileSync(pdf)).digest('hex');
+  // Every row of the tag's checksums.txt is compared against the bytes on
+  // disk; an absent PDF becomes a problem instead of an exception, so the
+  // guard names what is missing rather than dying in readFileSync.
+  const diskPdfShas: Record<string, string> = {};
+  for (const pdf of pdfs) {
+    if (existsSync(pdf)) {
+      diskPdfShas[pdf] = createHash('sha256').update(readFileSync(pdf)).digest('hex');
+    }
+  }
   const diskChecksums = readFileSync('checksums.txt', 'utf8');
-  const problems = releaseArtifactProblems({ version, diskPdfSha, tagChecksums, diskChecksums });
+  const problems = releaseArtifactProblems({ version, diskPdfShas, tagChecksums, diskChecksums });
   if (problems.length > 0) {
     console.error(`✗ release artifact guard (${tag}):`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error('\nThe published asset may be a post-render rebuild. The tag is the release — re-upload it:');
-    console.error(reuploadRecipe(tag, pdf));
+    console.error(reuploadRecipe(tag, pdfs));
     process.exit(1);
   }
-  console.log(`✓ release artifact guard: ${pdf} matches ${tag} (sha256 ${diskPdfSha.slice(0, 12)}…)`);
+  console.log(
+    `✓ release artifact guard: ${pdfs.join(', ')} matches ${tag} ` +
+      `(sha256 ${lineSha(tagChecksums).slice(0, 12)}…)`
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

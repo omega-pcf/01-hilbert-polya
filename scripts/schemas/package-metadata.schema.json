@@ -7,7 +7,6 @@
   "required": [
     "citationKey",
     "abstract",
-    "keywordsPrinted",
     "authors",
     "language",
     "dateReleased",

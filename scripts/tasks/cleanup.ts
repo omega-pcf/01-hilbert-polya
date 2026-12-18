@@ -2,9 +2,18 @@ import { rmSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { spawnSync } from 'child_process';
+import { TRANSITION_DEFAULT_OUTPUT, resolveArtifacts, type PackageJsonLike } from '../utils/artifacts.js';
+import { MERGED_OUTPUT } from './merge.js';
+import type { ArtifactConfig } from '../types.js';
 
-/** A published artifact, as opposed to an intermediate or a staging file. */
-const VERSIONED_PDF = /^document-v\d+\.\d+\.\d+\.pdf$/;
+/**
+ * A published artifact, as opposed to an intermediate or a staging file:
+ * `<output>-vX.Y.Z.pdf` for ANY declared artifact (`document-v…` is what a
+ * repository without an `artifacts` array produces, spec §5).  The stem is
+ * generalized so every artifact's tracked PDF survives the purge and the prune
+ * — with one artifact the accepted names are the ones they always were.
+ */
+const VERSIONED_PDF = /^[A-Za-z0-9][A-Za-z0-9_-]*-v\d+\.\d+\.\d+\.pdf$/;
 
 /**
  * Purge everything in `build/` EXCEPT the versioned PDFs.
@@ -37,19 +46,23 @@ export function cleanBuildIntermediates(buildDir: string): void {
 }
 
 /**
- * Remove the versioned PDFs of earlier releases, keeping the artifact that was
- * just published.  Called AFTER a successful swap, never before the render:
- * deleting the versioned PDF first is what used to leave the tracked document
- * missing whenever the compile failed.
+ * Remove the versioned PDFs of earlier releases, keeping the CURRENT version
+ * of every artifact (`{build/<output>-v<version>.pdf}`, multi-artifact build
+ * spec §6) together with the current merged edition
+ * (`build/merged-v<version>.pdf`) when the declaration asks for one (§2d).
+ * Called AFTER a successful swap, never before the render: deleting the
+ * versioned PDF first is what used to leave a tracked document missing
+ * whenever the compile failed.  `keep` accepts one name or the whole set.
  */
-export function cleanupOldVersions(buildDir: string, keep?: string): void {
+export function cleanupOldVersions(buildDir: string, keep: string | string[] = []): void {
   if (!existsSync(buildDir)) {
     mkdirSync(buildDir, { recursive: true });
     return;
   }
+  const kept = new Set(Array.isArray(keep) ? keep : [keep]);
 
   const oldPdfs = readdirSync(buildDir).filter(
-    f => VERSIONED_PDF.test(f) && f !== keep
+    f => VERSIONED_PDF.test(f) && !kept.has(f)
   );
 
   if (oldPdfs.length > 0) {
@@ -60,18 +73,34 @@ export function cleanupOldVersions(buildDir: string, keep?: string): void {
     }
   }
 }
+
+/** The current versioned PDF name of every resolved artifact — plus the
+ * current merged edition of a multi-artifact release (spec §2d), so
+ * `build:cleanup` prunes exactly what the build itself keeps. */
+function keepSet(artifacts: ArtifactConfig[], version: string): string[] {
+  return [
+    ...artifacts.map((artifact) => `${artifact.output}-v${version}.pdf`),
+    ...(artifacts.length > 1 ? [`${MERGED_OUTPUT}-v${version}.pdf`] : []),
+  ];
+}
+
 /**
  * Leave `buildDir` holding exactly the current release: the intermediates and
- * staging files gone, every versioned PDF except `document-v<version>.pdf`
- * removed.  The same two purges the build runs itself, composed for on-demand
- * use after a failed render or before a release.  A removed versioned PDF that
- * was TRACKED shows up as a deletion in `git status`; that is the family's
- * model (one published PDF lives in the repository), and committing the
- * deletion is the caller's decision.
+ * staging files gone, every versioned PDF except the CURRENT one of each
+ * artifact removed.  The same two purges the build runs itself, composed for
+ * on-demand use after a failed render or before a release.  Callers that do
+ * not pass the resolved list (a fixture with no declaration) keep exactly the
+ * pre-multi-artifact behaviour: the transition default's single PDF.  A
+ * removed versioned PDF that was TRACKED shows up as a deletion in `git
+ * status`; that is the family's model (one published PDF per artifact lives in
+ * the repository), and committing the deletion is the caller's decision.
  */
-export function cleanBuildDir(buildDir: string, version: string): void {
+export function cleanBuildDir(buildDir: string, version: string, artifacts?: ArtifactConfig[]): void {
   cleanBuildIntermediates(buildDir);
-  cleanupOldVersions(buildDir, `document-v${version}.pdf`);
+  const keep = artifacts === undefined
+    ? `${TRANSITION_DEFAULT_OUTPUT}-v${version}.pdf`
+    : keepSet(artifacts, version);
+  cleanupOldVersions(buildDir, keep);
 }
 
 /**
@@ -119,9 +148,14 @@ export function resetGeneratedFiles(
  * their committed state.  The build process itself never calls this — it
  * WRITES those files; it only imports the granular build-directory verbs above.
  */
-export function runBuildCleanup(options: { version: string; buildDir?: string; files?: string[] }): void {
-  const { version, buildDir = 'build', files = GENERATED_RELEASE_FILES } = options;
-  cleanBuildDir(buildDir, version);
+export function runBuildCleanup(options: {
+  version: string;
+  buildDir?: string;
+  files?: string[];
+  artifacts?: ArtifactConfig[];
+}): void {
+  const { version, buildDir = 'build', files = GENERATED_RELEASE_FILES, artifacts } = options;
+  cleanBuildDir(buildDir, version, artifacts);
   const reset = resetGeneratedFiles(files);
   if (reset.length > 0) {
     console.log(`  ✓ Reset ${reset.join(', ')} to the committed state.`);
@@ -131,12 +165,15 @@ export function runBuildCleanup(options: { version: string; buildDir?: string; f
 }
 
 function main(): void {
-  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string } & PackageJsonLike;
+  // The keep set is the declaration, not a literal: every resolved artifact's
+  // current PDF survives the purge (spec §6).
+  const artifacts = resolveArtifacts(pkg);
   console.log(
-    `🧹 build:cleanup — build/ purged to document-v${pkg.version}.pdf; ` +
+    `🧹 build:cleanup — build/ purged to ${keepSet(artifacts, pkg.version).join(', ')}; ` +
       `derived release files (${GENERATED_RELEASE_FILES.join(', ')}) reset to their committed state`
   );
-  runBuildCleanup({ version: pkg.version });
+  runBuildCleanup({ version: pkg.version, artifacts });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,5 +1,18 @@
 \pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
+% Free-text payload fields are carried verbatim from citation.csl.json into
+% src/bibliography.bib (the syncBibtex root fix); pdflatex has no default
+% mapping for these codepoints either.
+\DeclareUnicodeCharacter{039B}{\ensuremath{\Lambda}}
+\DeclareUnicodeCharacter{1D53D}{\ensuremath{\mathbb{F}}}
+\DeclareUnicodeCharacter{2081}{\textsubscript{1}}
+\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb{Z}}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\DeclareUnicodeCharacter{03C7}{\ensuremath{\chi}}
+\DeclareUnicodeCharacter{2085}{\textsubscript{5}}
+\DeclareUnicodeCharacter{03B6}{\ensuremath{\zeta}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
 
 \usepackage[margin=1in]{geometry}
 \usepackage{mathtools}

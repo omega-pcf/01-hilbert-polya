@@ -42,11 +42,14 @@ import { join } from 'path';
 import { compilePDF } from '../tasks/compile.js';
 import { computeDisplayVersion } from '../tasks/selfcitations.js';
 import { EPOCH_BASE, EPOCH_WINDOW, getSourceEpoch, sourceFiles } from '../utils/git.js';
+import { artifactOutputPdf, resolveArtifacts } from '../utils/artifacts.js';
 import { formatBuildDate, formatCivilDate } from '../utils/builddate.js';
 import type { ReleaseConfig } from '../types.js';
 
 const VERSION = '1.0.0';
-const OUTPUT_PDF = `build/document-v${VERSION}.pdf`;
+/** The transition-default artifact: the resolver decides, never this file. */
+const ARTIFACT = resolveArtifacts({})[0];
+const OUTPUT_PDF = artifactOutputPdf({ buildDir: 'build', version: VERSION }, ARTIFACT);
 
 /** Epochs two years apart inside the family's build window. */
 const EPOCH_A = 1735689600; // 2025-01-01T00:00:00Z
@@ -74,9 +77,8 @@ function config(): ReleaseConfig {
   return {
     version: VERSION,
     buildDir: 'build',
-    sourceTex: 'main.tex',
-    outputPdf: OUTPUT_PDF,
     checksumsFile: 'checksums.txt',
+    artifacts: [ARTIFACT],
   };
 }
 
@@ -181,7 +183,7 @@ test('(a) the epoch is `git log -1 --format=%ct -- <sources>`', () => {
   const dir = sourceFixture();
   try {
     inDir(dir, () => {
-      const files = sourceFiles('main.tex');
+      const files = sourceFiles(ARTIFACT);
       assert.deepEqual(files, ['main.tex', 'src/chapter.tex'], 'the digest source set');
       assert.equal(getSourceEpoch(), gitSourceEpoch(dir, files));
       assert.equal(getSourceEpoch(), SOURCE_1_EPOCH);
@@ -276,13 +278,13 @@ test(
       inDir(dir, () => {
         assert.equal(getSourceEpoch(), SOURCE_1_EPOCH);
 
-        compilePDF(config());
+        compilePDF(config(), ARTIFACT);
         const first = readFileSync(join(dir, OUTPUT_PDF));
         const firstText = pageOne(join(dir, OUTPUT_PDF));
         assert.match(firstText, new RegExp(formatBuildDate(SOURCE_1_EPOCH)));
         assert.equal(creationDate(join(dir, OUTPUT_PDF)), SOURCE_1_EPOCH, 'the stamp is the epoch');
 
-        compilePDF(config());
+        compilePDF(config(), ARTIFACT);
         const second = readFileSync(join(dir, OUTPUT_PDF));
         assert.equal(sha256(second), sha256(first), 'the same tree renders identical bytes');
       });
@@ -311,7 +313,7 @@ test(
 
       // Epoch A, twice: the second render must reproduce the first byte for
       // byte, including the page-1 date.
-      compilePDF(config(), EPOCH_A);
+      compilePDF(config(), ARTIFACT, { epoch: EPOCH_A });
       const first = readFileSync(join(dir, OUTPUT_PDF));
       const firstText = pageOne(join(dir, OUTPUT_PDF));
       assert.match(firstText, new RegExp(formatBuildDate(EPOCH_A)));
@@ -319,12 +321,12 @@ test(
       assert.equal(formatBuildDate(creationDate(join(dir, OUTPUT_PDF))), formatBuildDate(EPOCH_A),
         'the printed date and the stamp agree');
 
-      compilePDF(config(), EPOCH_A);
+      compilePDF(config(), ARTIFACT, { epoch: EPOCH_A });
       const second = readFileSync(join(dir, OUTPUT_PDF));
       assert.equal(sha256(second), sha256(first), 'the same epoch renders identical bytes');
 
       // Epoch B: the printed date and the stamp move TOGETHER.
-      compilePDF(config(), EPOCH_B);
+      compilePDF(config(), ARTIFACT, { epoch: EPOCH_B });
       const laterText = pageOne(join(dir, OUTPUT_PDF));
       assert.match(laterText, new RegExp(formatBuildDate(EPOCH_B)));
       assert.notEqual(laterText, firstText, 'a different epoch prints a different date');
