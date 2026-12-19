@@ -129,3 +129,85 @@ test('CITATION.cff identity fields equal their package.json projection', () => {
     'CITATION.cff date-released drifted from package.json metadata.dateReleased; the release date is written once by the release (DEC-002) and projected by every build — `pnpm run metadata` (or a build) restores it, never a hand edit'
   );
 });
+
+/**
+ * R1 (DEC-002 Q5): the root `type` is schema-forced to `software`, so the
+ * preprint identity of the WORK is carried by `preferred-citation` — the
+ * block GitHub's "Cite this repository" renders instead of `[Computer
+ * software]`.  It is a projection of the same package.json fields the root
+ * projects, so it is gated here with them.
+ */
+test('CITATION.cff carries the preprint preferred-citation (R1 / DEC-002 Q5)', () => {
+  const cff = parseYaml(repoFile('CITATION.cff')) as Record<string, any>;
+  const want = projection();
+  const pc = cff['preferred-citation'];
+
+  assert.ok(
+    pc,
+    'CITATION.cff has no preferred-citation; GitHub would offer [Computer software] / @software for a preprint whose root type is schema-forced to `software` — rebuild (`pnpm run metadata`), never hand-edit'
+  );
+  assert.equal(
+    pc.type,
+    'article',
+    'preferred-citation type must be `article`: `preprint` is absent from the reference enum of scripts/schemas/cff-schema.json, and `article` is the CSL Appendix III spelling for a work posted to a repository'
+  );
+  assert.equal(
+    pc.title,
+    want.title,
+    'preferred-citation title drifted from package.json description; the description is the owner — rebuild instead of editing the CFF'
+  );
+  assert.deepEqual(
+    pc.authors,
+    want.authors,
+    'preferred-citation authors drifted from package.json metadata.authors; the metadata block is the owner — rebuild instead of editing the CFF'
+  );
+  assert.equal(
+    pc.year,
+    Number(want.dateReleased.slice(0, 4)),
+    'preferred-citation year must be the year of metadata.dateReleased (the release-owned date, DEC-002)'
+  );
+  if (want.doi) {
+    assert.equal(
+      pc.doi,
+      want.doi,
+      'preferred-citation doi drifted from package.json metadata.doi; the concept DOI is the preprint locator — rebuild instead of editing the CFF'
+    );
+  } else {
+    assert.equal(
+      pc.url,
+      want.repositoryCode,
+      'before the first deposit a repository without a concept DOI must point preferred-citation at repository-code, not at an invented locator'
+    );
+  }
+});
+
+/**
+ * R1, first half: the Zenodo payload of a preprint is `upload_type:
+ * publication` + `publication_type: preprint`, mapped from the canonical
+ * `metadata.resourceType` (SPEC-006 §10.1 — the 2026-07 type flip-flop is
+ * why the pairing lives in ZENODO_RESOURCE_TYPES behind this enum).  This is
+ * the file the official Zenodo webhook reads on release, so the assertion
+ * names the deposit vocabulary directly.
+ */
+test('.zenodo.json carries the preprint publication type (R1)', () => {
+  const zenodo = JSON.parse(repoFile('.zenodo.json')) as Record<string, unknown>;
+  const pkg = JSON.parse(repoFile('package.json')) as {
+    metadata: { resourceType?: string };
+  };
+
+  assert.equal(
+    pkg.metadata.resourceType,
+    'preprint',
+    'package.json metadata.resourceType is the canonical type of the work; every adapter maps it, none may invent one'
+  );
+  assert.equal(
+    zenodo.upload_type,
+    'publication',
+    '.zenodo.json upload_type drifted from metadata.resourceType; the ZENODO_RESOURCE_TYPES map in citation.ts owns this pairing — rebuild instead of editing the payload'
+  );
+  assert.equal(
+    zenodo.publication_type,
+    'preprint',
+    '.zenodo.json publication_type drifted from metadata.resourceType; the deposit must describe the work as a preprint, never as software'
+  );
+});

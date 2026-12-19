@@ -2478,3 +2478,30 @@ references:
     notes: Correspondence regarding the origin of the Hilbert-Pólya conjecture
     type: personal-communication
 doi: 10.5281/zenodo.17619486
+preferred-citation:
+  type: article
+  title: "The Hilbert–Pólya Operator and the Primitive Structure of the Complex
+    Plane: Between 𝔽₁, String Theory, and Ancient Geometry"
+  authors:
+    - family-names: González García
+      given-names: Jorge Armando
+      orcid: https://orcid.org/0009-0000-2845-5486
+      affiliation: TTAMAYO PUNTO COM, S.A.P.I. de C.V., Research & Development
+        Division, Naucalpan de Juárez, State of Mexico, Mexico
+    - family-names: González García
+      given-names: Víctor Manuel
+      orcid: https://orcid.org/0009-0009-0935-2954
+      affiliation: TTAMAYO PUNTO COM, S.A.P.I. de C.V., Research & Development
+        Division, Naucalpan de Juárez, State of Mexico, Mexico
+    - family-names: Dressler Pérez
+      given-names: Itzel Marion
+      affiliation: Independent Researcher
+    - family-names: García Ordóñez
+      given-names: Luz María
+      affiliation: TTAMAYO PUNTO COM, S.A.P.I. de C.V., Research & Development
+        Division, Naucalpan de Juárez, State of Mexico, Mexico
+    - family-names: Moreno
+      given-names: M.
+      affiliation: Independent Researcher
+  year: 2026
+  doi: 10.5281/zenodo.17619486

@@ -16,6 +16,7 @@ import type {
   CitationFileFormat,
   License,
   PackageMetadata,
+  Reference,
   ZenodoDepositionMetadata
 } from '../types.js';
 
@@ -42,13 +43,24 @@ const PATHS = {
  * `type` stays `software`: the CFF 1.2 root enum admits only `software` and
  * `dataset` (vendored cff-schema.json), so `type: preprint` is not expressable
  * — the work's preprint identity travels in .zenodo.json via
- * `metadata.resourceType` instead (SPEC-006 §10.1 records the schema-forced
- * divergence).  `message` and `cff-version` are format boilerplate no repo of
- * the family customizes.
+ * `metadata.resourceType` (SPEC-006 §10.1 records the schema-forced
+ * divergence) and, since R1 (DEC-002 Q5), in the root's `preferred-citation`
+ * block, whose `reference.type` enum DOES admit `article` — the CFF spelling
+ * of a preprint, and the only escape GitHub's "Cite this repository" has from
+ * rendering `[Computer software]` / `@software`.  `message` and `cff-version`
+ * are format boilerplate no repo of the family customizes.
  */
 const CFF_VERSION = '1.2.0';
 const CFF_MESSAGE = 'If you use this software, please cite it using these metadata.';
 const CFF_TYPE = 'software' as const;
+
+/**
+ * `preferred-citation`'s type (R1 / DEC-002 Q5): `article`, never
+ * `preprint` — `preprint` is absent from the reference enum of the vendored
+ * cff-schema.json, and `article` is the same mapping CSL 1.0.2 Appendix III
+ * prescribes for a work posted to a repository (family rule 1b).
+ */
+const PREFERRED_CITATION_TYPE = 'article' as const;
 
 /**
  * Canonical `metadata.resourceType` → Zenodo's vocabulary (SPEC-006 §10.1).
@@ -963,7 +975,28 @@ export class MetadataPipeline {
       ...(ir.identifiers ? { identifiers: ir.identifiers } : {}),
       abstract: ir.abstract,
       references: ir.references,
-      ...(ir.doi ? { doi: ir.doi } : {})
+      ...(ir.doi ? { doi: ir.doi } : {}),
+      // R1 (DEC-002 Q5): the preprint identity of the WORK, projected from
+      // the same IR — root `type` stays `software` (schema-forced), but
+      // GitHub reads this block instead, so its "Cite this repository"
+      // offers `@article` on the paper rather than `[Computer software]`.
+      // Title/authors/year are verbatim projections; the concept DOI is the
+      // locator while one exists, the repository URL before the first
+      // deposit.  Nothing here reaches .zenodo.json: the deposit payload is
+      // rendered by writeZenodo below, unchanged by this block.
+      'preferred-citation': {
+        type: PREFERRED_CITATION_TYPE,
+        title: ir.title,
+        // A COPY of the author list, not the list itself: the YAML emitter
+        // anchors any node object it sees twice, and an aliased
+        // `authors: *a1` inside this block would be one parser quirk away
+        // from a consumer that rejects it.  Fresh objects ⇒ plain YAML.
+        // The tuple assertion keeps `Reference['authors']`' non-empty shape,
+        // which `metadata.authors` already guarantees (schema minItems 1).
+        authors: ir.authors.map(a => ({ ...a })) as Reference['authors'],
+        year: Number(ir.dateReleased.slice(0, 4)),
+        ...(ir.doi ? { doi: ir.doi } : { url: ir.repositoryCode })
+      }
     };
 
     writeFileSync(PATHS.CFF, stringifyYaml(cff));
