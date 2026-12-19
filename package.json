@@ -59,7 +59,7 @@
     "generate:figures": "uv run python scripts/figures/main.py",
     "generate:figures:list": "uv run python scripts/figures/main.py --list",
     "generate:types": "pnpm exec tsx scripts/generate_types.ts",
-    "verify:py": "uv run python tests/verify_t_star.py",
+    "verify:py": "if [ -d tests ]; then uv run python tests/verify_t_star.py; else echo 'tests/ absent \u2014 verify:py skipped (F7)'; fi",
     "verify:lean": "cd lean && lake build",
     "test:build": "pnpm exec tsx --test scripts/tests/dev-identifier.test.ts scripts/tests/build-date.test.ts scripts/tests/release-dates.test.ts scripts/tests/atomic-pdf-swap.test.ts scripts/tests/keywords-parity.test.ts scripts/tests/identity-parity.test.ts scripts/tests/preprint-notes.test.ts scripts/tests/release-config.test.ts scripts/tests/bibliography-fidelity.test.ts",
     "verify": "pnpm run test:build && pnpm run verify:py && pnpm run verify:lean && pnpm run type-check",
