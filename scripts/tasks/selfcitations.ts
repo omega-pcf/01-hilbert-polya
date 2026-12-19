@@ -11,11 +11,19 @@
  *                    blank line, bibtex fence.
  *
  * It also owns the STATIC Received date of page 1 (DEC-002): the
- * `id="received"` region of main.tex carries `\def\receiveddate{Month D, YYYY}`
- * rendered from package.json `metadata.receivedDate` — the publication_date of
- * the first Zenodo deposit.  A build never recomputes it (no wall clock reads
- * it anywhere), and `--check` fails when the printed value and the field
- * disagree, so the page-1 Received and package.json cannot drift apart.
+ * `id="received"` region of every artifact source carries the WHOLE printed
+ * prefix — `\def\receiveddate{\textbf{Received:} Month D, YYYY; }` when
+ * package.json `metadata.receivedDate` is non-blank (the publication_date of
+ * the first Zenodo deposit), `\def\receiveddate{}` when it is empty (a
+ * repository with no deposit yet).  The page-1 `\date` line consumes
+ * `\receiveddate` and carries no literal `;` after it — the separator lives
+ * inside the macro — and every artifact source keeps `\datename` empty,
+ * because amsart composes the footnote as `\@setdate = \datename\ \@date`
+ * and would otherwise prefix a second label.  So `Received: <date>; ` prints
+ * on page 1 exactly when the field is non-blank, and nothing prints when it
+ * is blank: no label, no orphan punctuation.  A build never recomputes the
+ * value (no wall clock reads it anywhere), and `--check` fails when the
+ * printed shape and the field disagree.
  *
  * It also owns the version printed by the paper: the marked line of every
  * artifact source (id="version") always carries the clean release form `vX.Y.Z` read from
@@ -44,14 +52,20 @@
  *              is green at rest; (iv) that token sits inside `\texttt{…}` on
  *              the page-1 line — only the identifier is monospace, the labels
  *              stay `\textbf` and `Version: ` itself is not typed; (v) the
- *              `id="received"` region equals `metadata.receivedDate` rendered
- *              as `Month D, YYYY` (DEC-002).  The default mode restores
- *              (iii), (iv) and (v) in place.  Exit 0 otherwise.
+ *              `id="received"` region is the EXACT shape of the field's
+ *              state — the full `\textbf{Received:} Month D, YYYY; ` prefix
+ *              when `metadata.receivedDate` is non-blank, `\def\receiveddate{}`
+ *              when it is empty — and (vi) every artifact source carries the
+ *              composition that shape needs: the `\date` line consumes
+ *              `\receiveddate` with no literal `;` after it and `\datename`
+ *              is empty (DEC-002).  The default mode restores (iii), (iv) and
+ *              (v) in place; for (vi) it refuses to guess and names the line
+ *              to fix.  Exit 0 otherwise.
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { parse as parseYaml } from 'yaml';
 import { DEV_ID_LENGTH, getSourceDigest, isSourceTreeDirty, type ArtifactRef } from '../utils/git.js';
-import { TRANSITION_DEFAULT_SOURCE, primaryArtifact, resolveArtifacts } from '../utils/artifacts.js';
+import { TRANSITION_DEFAULT_SOURCE, resolveArtifacts } from '../utils/artifacts.js';
 import { formatCivilDate } from '../utils/builddate.js';
 import type { ArtifactConfig } from '../types.js';
 
@@ -85,11 +99,12 @@ const TEX_VERSION_ID = 'version';
 export const VERSION_TOKEN = /v\d+\.\d+\.\d+(?:-dev@[0-9a-f]{7,}(?:-dirty)?)?/;
 
 /**
- * The line of main.tex that carries the STATIC Received date of page 1
- * (DEC-002): package.json `metadata.receivedDate` rendered as
- * `\def\receiveddate{Month D, YYYY}` between the markers.  Owned exactly like
- * the version — the sync writes it, `--check` fails when the printed value and
- * package.json disagree, and no build ever recomputes it.
+ * The region that carries the STATIC Received prefix of page 1 (DEC-002),
+ * in every artifact source: package.json `metadata.receivedDate` rendered as
+ * `\def\receiveddate{\textbf{Received:} Month D, YYYY; }` when the field is
+ * non-blank and as `\def\receiveddate{}` when it is empty.  Owned exactly
+ * like the version — the sync writes it, `--check` fails when the printed
+ * shape and package.json disagree, and no build ever recomputes it.
  */
 const TEX_RECEIVED_ID = 'received';
 
@@ -319,15 +334,6 @@ function texSourcesLabel(): string {
   return artifactSources().map((artifact) => artifact.source).join(', ');
 }
 
-/**
- * The manuscript anchor's source (DEC-002): the ONE region that carries
- * page 1's static Received date.  Derived from the same resolver as every
- * other consumer, so no script names a tex file either.
- */
-function primarySource(): string {
-  return primaryArtifact({ artifacts: artifactSources() }).source;
-}
-
 /** The version of record: package.json owns it, the paper prints it. */
 function packageVersion(): string {
   const pkg = JSON.parse(readRequired(PATHS.PACKAGE));
@@ -528,48 +534,145 @@ function syncPaperVersionFor(source: string, check: boolean): boolean {
   return true;
 }
 
-/** package.json's static Received date (DEC-002): `YYYY-MM-DD`, never computed. */
-function packageReceivedDate(): string {
+/**
+ * package.json's static Received date (DEC-002): `YYYY-MM-DD`, never
+ * computed, or `null` for the empty field of a repository that has no
+ * deposit yet — that state must print no `Received:` on page 1 at all.
+ */
+function packageReceivedDate(): string | null {
   const pkg = JSON.parse(readRequired(PATHS.PACKAGE));
   const received = pkg?.metadata?.receivedDate;
-  if (typeof received !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(received)) {
-    throw new Error(`${PATHS.PACKAGE}: missing or malformed "metadata.receivedDate" (expected YYYY-MM-DD)`);
+  if (typeof received !== 'string') {
+    throw new Error(
+      `${PATHS.PACKAGE}: missing "metadata.receivedDate" (expected YYYY-MM-DD, or "" while the repository has no deposit)`
+    );
+  }
+  if (received === '') return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(received)) {
+    throw new Error(
+      `${PATHS.PACKAGE}: malformed "metadata.receivedDate" (expected YYYY-MM-DD, or "" while the repository has no deposit)`
+    );
   }
   return received;
 }
 
 /**
- * Keep the printed Received date of the manuscript anchor equal to
- * package.json's `metadata.receivedDate` (DEC-002).
+ * The exact bytes of the `id="received"` region for the field's state — the
+ * WHOLE printed prefix, so a blank value leaves no punctuation behind:
+ * non-blank -> `\def\receiveddate{\textbf{Received:} Month D, YYYY; }`,
+ * blank     -> `\def\receiveddate{}` (DEC-002).
+ */
+function expectedReceivedRegion(): { tex: string; blank: boolean; civil: string | null } {
+  const received = packageReceivedDate();
+  if (received === null) return { tex: '\\def\\receiveddate{}', blank: true, civil: null };
+  const civil = formatCivilDate(received);
+  return { tex: `\\def\\receiveddate{\\textbf{Received:} ${civil}; }`, blank: false, civil };
+}
+
+/**
+ * The page-1 composition the received prefix needs (DEC-002), read off the
+ * class's own rule: amsart prints `\date` as the footnote at the foot of
+ * page 1 through `\@adminfootnotes -> \@setdate`, and
+ * `\def\@setdate{\datename\ \@date\@addpunct.}` — the label therefore lives
+ * EITHER in `\datename` or inside `\receiveddate`, never in both — and the
+ * `\date` line must consume `\receiveddate` first with no literal `;` after
+ * it, because the separator is part of the macro.  Returns the problems of
+ * `source`; empty when the composition is the one that region needs.
+ */
+function receivedCompositionProblems(source: string): string[] {
+  const tex = readRequired(source);
+  const problems: string[] = [];
+
+  const datenames = [...tex.matchAll(/\\renewcommand\{\\datename\}\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
+  if (datenames.length === 0) {
+    problems.push('no \\renewcommand{\\datename} — amsart would prefix the line with its own "Date:"');
+  } else {
+    for (const [, body] of datenames) {
+      if (body.length > 0) {
+        problems.push(
+          `\\datename is \\renewcommand{\\datename}{${body}} — it must be empty, the label lives inside \\receiveddate`
+        );
+      }
+    }
+  }
+
+  const region = findTexRegion(tex, TEX_VERSION_ID, source);
+  const dateLine = region.content.split('\n').find((line) => line.startsWith('\\date{'));
+  if (!dateLine) {
+    problems.push(`no \\date{…} line inside the "${TEX_VERSION_ID}" markers`);
+  } else if (!dateLine.startsWith('\\date{\\receiveddate')) {
+    problems.push(`the \\date line must start \\date{\\receiveddate… — got "${dateLine}"`);
+  } else if (dateLine.includes('\\receiveddate;')) {
+    problems.push(
+      `the \\date line carries a literal ";" after \\receiveddate — the separator lives inside the macro — got "${dateLine}"`
+    );
+  }
+  return problems;
+}
+
+/**
+ * Keep the printed Received prefix of EVERY artifact source equal to
+ * package.json's `metadata.receivedDate` (DEC-002), and the page-1
+ * composition that prefix needs.
  *
- * The committed region is `\def\receiveddate{Month D, YYYY}`, rendered from
- * the field by `formatCivilDate` — a pure projection: no wall clock, no zone,
- * so the printed value cannot drift from package.json without `--check`
- * failing (and `validate` runs `--check`).  Returns true when the on-disk
- * region differs from the rendered value.
+ * The committed region is the exact shape of the field's state —
+ * `\def\receiveddate{\textbf{Received:} Month D, YYYY; }` when the field is
+ * non-blank, `\def\receiveddate{}` when it is empty — rendered from the
+ * field by `formatCivilDate`: a pure projection, no wall clock and no zone,
+ * so the printed line cannot drift from package.json without `--check`
+ * failing (and `validate` runs `--check`).  Returns true when an on-disk
+ * region differs from the rendered shape.
  */
 function syncReceivedDate(check: boolean): boolean {
-  const source = primarySource();
+  let changed = false;
+  for (const artifact of artifactSources()) {
+    changed = syncReceivedSource(artifact.source, check) || changed;
+  }
+  return changed;
+}
+
+/** One artifact source: its region shape, plus the date line that consumes it. */
+function syncReceivedSource(source: string, check: boolean): boolean {
+  const expected = expectedReceivedRegion();
   const tex = readRequired(source);
-  const expected = `\\def\\receiveddate{${formatCivilDate(packageReceivedDate())}}`;
   const region = findTexRegion(tex, TEX_RECEIVED_ID, source);
   const onDisk = region.content.trim();
-  if (onDisk === expected) return false;
+  const composition = receivedCompositionProblems(source);
 
   if (check) {
-    process.stderr.write(
-      `selfcitations:check failed — ${source} prints Received "${onDisk || '(empty)'}" but ` +
-        `${PATHS.PACKAGE} metadata.receivedDate renders to "${expected}" (DEC-002: the printed ` +
-        `Received value is a projection of package.json, never recomputed). ` +
-        `Run \`pnpm run selfcitations\`.\n`
-    );
-    return true;
+    let stale = false;
+    if (onDisk !== expected.tex) {
+      stale = true;
+      process.stderr.write(
+        `selfcitations:check failed — ${source} carries the Received region "${onDisk || '(empty)'}" but ` +
+          `${PATHS.PACKAGE} metadata.receivedDate ${
+            expected.blank ? 'is empty, so the region must be' : 'renders to'
+          } "${expected.tex}" (DEC-002: the printed Received is a projection of package.json, ` +
+          `never recomputed). Run \`pnpm run selfcitations\`.\n`
+      );
+    }
+    for (const problem of composition) {
+      stale = true;
+      process.stderr.write(`selfcitations:check failed — ${source}: ${problem}. Run \`pnpm run selfcitations\`.\n`);
+    }
+    return stale;
   }
 
   // The region holds exactly this one line; f(f(x)) = f(x).
-  writeFileSync(source, `${tex.slice(0, region.start)}${expected}\n${tex.slice(region.end)}`);
-  console.log(`  ✓ ${source} received date set to ${formatCivilDate(packageReceivedDate())} (metadata.receivedDate).`);
-  return true;
+  if (onDisk !== expected.tex) {
+    writeFileSync(source, `${tex.slice(0, region.start)}${expected.tex}\n${tex.slice(region.end)}`);
+    console.log(`  ✓ ${source} received region set to ${expected.civil ?? '(empty — no deposit)'} (metadata.receivedDate).`);
+  }
+  // The composition is hand-written LaTeX this tool will not guess at: it
+  // names the line instead of rewriting it (same contract as the version
+  // token's \texttt wrapper).
+  if (composition.length > 0) {
+    throw new Error(
+      `${source}: the page-1 date composition is stale (${composition.join('; ')}) — fix the \\date line and ` +
+        `\\datename by hand, then run \`pnpm run selfcitations\`.`
+    );
+  }
+  return onDisk !== expected.tex;
 }
 
 /* -------------------------------------------------------------------- diff */
@@ -613,7 +716,7 @@ interface RunResult {
   checked: RegionId[]; // ids compared in --check mode
   stale: RegionId[]; // ids whose on-disk content differed
   staleTex: boolean; // an artifact source's printed version differs from package.json
-  staleReceived: boolean; // the anchor's printed Received differs from metadata.receivedDate
+  staleReceived: boolean; // an artifact source's Received region or date composition differs from package.json
 }
 
 function run(check: boolean): RunResult {
@@ -668,7 +771,7 @@ export function syncSelfCitations(): void {
       : `  ✓ README.md self-citation regions up to date.`
   );
   if (result.staleTex) console.log(`  ✓ ${texSourcesLabel()} paper version aligned with ${PATHS.PACKAGE}'s clean version.`);
-  if (result.staleReceived) console.log(`  ✓ ${primarySource()} received date aligned with ${PATHS.PACKAGE}'s metadata.receivedDate.`);
+  if (result.staleReceived) console.log(`  ✓ ${texSourcesLabel()} received regions aligned with ${PATHS.PACKAGE}'s metadata.receivedDate.`);
 }
 
 function main(): number {
@@ -680,14 +783,14 @@ function main(): number {
       console.log(
         `selfcitations:check ✓ README.md regions match the rendered output, ` +
           `${texSourcesLabel()} carries the clean vX.Y.Z token from ${PATHS.PACKAGE} inside \\texttt{…}, ` +
-          `and its printed Received equals metadata.receivedDate.`
+          `and every artifact source's page-1 Received matches metadata.receivedDate.`
       );
       return 0;
     }
     if (result.changed) console.log(`selfcitations ✓ README.md regions updated (${result.stale.join(', ')}).`);
     else console.log('selfcitations ✓ README.md regions already up to date.');
     if (result.staleTex) console.log(`selfcitations ✓ ${texSourcesLabel()} paper version synced.`);
-    if (result.staleReceived) console.log(`selfcitations ✓ ${primarySource()} received date synced.`);
+    if (result.staleReceived) console.log(`selfcitations ✓ ${texSourcesLabel()} received region synced.`);
     return 0;
   } catch (error) {
     process.stderr.write(`selfcitations: ${error instanceof Error ? error.message : String(error)}\n`);
