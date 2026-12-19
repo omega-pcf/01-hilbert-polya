@@ -24,7 +24,7 @@ claim false for the two metadata files).
 | title | `package.json` `description` | `CITATION.cff` `title` → `.zenodo.json` `title` |
 | abstract | `package.json` `metadata.abstract` | `CITATION.cff` `abstract` → `.zenodo.json` `description` |
 | keywords (catalog) | `package.json` `keywords` | `CITATION.cff` `keywords` → `.zenodo.json` `keywords` |
-| keywords (printed) | `package.json` `artifacts[].keywordsPrinted` — ONE verbatim mirror per artifact of that source's `\keywords{…}` (the two documents print different lines; parity gate: `scripts/tests/keywords-parity.test.ts` iterates the resolved list, run by `test:build`) | the PDF, page 1 |
+| keywords (printed) | `package.json` `artifacts[].keywordsPrinted` — ONE verbatim mirror per artifact of that source's `\keywords{…}` (documents may print different lines, so each artifact mirrors its own; parity gate: `scripts/tests/keywords-parity.test.ts` iterates the resolved list, run by `test:build`) | the PDF, page 1 |
 | DOI (all-versions) | `package.json` `metadata.doi` | `CITATION.cff` `doi` |
 | self-citation key | `package.json` `metadata.citationKey` | `selfcitations` → CSL notes, README regions |
 | references (the whole bibliography) | `citation.csl.json` | `CITATION.cff` `references`, `src/bibliography.bib` + the per-artifact `src/bibliography/<id>.bib`, `.zenodo.json` references |
@@ -80,13 +80,14 @@ built PDF — anyone recomputes `sha256sum` against the tagged file.
 `package.json`'s top-level `artifacts[]` is the SINGLE declaration of what
 this repository renders (`scripts/utils/artifacts.ts` resolves it; an absent
 array resolves to the transition default, so a repository that declares
-nothing builds exactly what it built before — spec §5). This repository
-declares two:
-
-| id | source | output | notes |
-|---|---|---|---|
-| `genealogy` | `main.tex` | `document` | the primary; carries `images/` plates (declared in `figures`, gated before the render) |
-| `specification` | `spec.tex` | `specification` | no figures |
+nothing builds exactly what it built before — spec §5). The rule, in every
+repository of the family: **one PDF per entry of `artifacts[]`** — the entry's
+`id` names the artifact, its `output` names the `build/<output>-v<version>.pdf`
+stem — and, when the declaration asks for more than one artifact, the build
+additionally emits `build/merged-v<version>.pdf`, the concatenated n+1 edition
+described below. No repository carries its own table of documents here: the
+declaration in `package.json` is the list, so this document states the rule
+instead of enumerating one repository's entries.
 
 Mechanism constants (never configuration): **two compilation rounds** over the
 declared order — round 1 gives every artifact its own first-pass `.aux`, round
@@ -120,10 +121,13 @@ never reset them). The command is the composition, for on-demand use after a
 failed render or an interrupted release:
 
 1. **`cleanBuildDir(buildDir, version)`** — `cleanBuildIntermediates` (all of
-   `build/` except versioned PDFs) + `cleanupOldVersions` (keep only
-   `document-v<package.json.version>.pdf`). A removed PDF that was *tracked*
+   `build/` except versioned PDFs) + `cleanupOldVersions` (keep every declared
+   artifact's `<output>-v<package.json.version>.pdf`, plus
+   `merged-v<package.json.version>.pdf` when the declaration asks for more than
+   one artifact). A removed PDF that was *tracked*
    appears as a deletion in `git status`; committing it is the caller's
-   decision (the family keeps one published PDF in the repository).
+   decision (the family keeps the published PDFs of the declared artifacts in
+   the repository).
 2. **`resetGeneratedFiles(files)`** — `GENERATED_RELEASE_FILES =
    ['.zenodo.json', 'CITATION.cff', 'checksums.txt']`, reset **only those
    paths** to their committed state (`git status --porcelain` decides what is

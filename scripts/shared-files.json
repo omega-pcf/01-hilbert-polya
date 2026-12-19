@@ -8,7 +8,7 @@
     ".python-version": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
     ".release-it.ts": "b02e4574f8e74d5f07834a24ba3e23ba0d994283a526568d8fef8f4f70028c25",
     "LICENSE": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
-    "docs/build-pipeline.md": "5709d222edddc958de08e9bd5fa253cedfebcb66e3d73bb4b3b2ce11f3ccdb31",
+    "docs/build-pipeline.md": "d8324544ee3b1daff094e702a044e7b844f4369633cb8a62fb34ccba3b4bb4a2",
     "docs/witness-contract.md": "d5683eda65fe972ebd96840881469dae9f5b80d7df30b324535940fe1f8a13ab",
     "docs/witness-decisions.md": "bdd6ca99f7c73eb3c0f3f7e71e52fba9edd1428af838b74fd06178c3b41fb952",
     "scripts/build.ts": "86cc70ba02f5402363b61eaee33e472da9eebe9ea22c5c432c8a0ed257dcaadd",
