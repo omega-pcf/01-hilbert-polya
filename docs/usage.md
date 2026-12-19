@@ -206,18 +206,23 @@ from these subjects at each release.
   as:
 
   ```latex
-  \renewcommand{\datename}{\textbf{Received:}}
+  \renewcommand{\datename}{}
   % selfcite:begin id="received"
-  \def\receiveddate{<Month D, YYYY>}
+  \def\receiveddate{\textbf{Received:} <Month D, YYYY>; } % \def\receiveddate{} while the field is blank
   % selfcite:end id="received"
-  \date{\receiveddate; \textbf{Last modified:} \builddate; \textbf{Version:} \texttt{vX.Y.Z}}
+  \date{\receiveddate\textbf{Last modified:} \builddate; \textbf{Version:} \texttt{vX.Y.Z}}
   ```
 
   which renders `Received: <Month D, YYYY>; Last modified: <builddate>; Version:
   vX.Y.Z.` — with only the identifier in monospace: the labels stay
   `\textbf`, `Version: ` itself is not typed, and the token sits inside
-  `\texttt{…}`. The first label lives in `\datename` because amsart prefixes
-  the footnote with it (its own default would read `Date: Received: …`).
+  `\texttt{…}`. The WHOLE `Received: <date>; ` prefix — label, value and
+  separator — lives inside `\receiveddate`, and the `\date` line types no
+  `;` after it; `\datename` therefore stays empty, because amsart prefixes
+  the footnote with it (`\@setdate = \datename\ \@date`) and would otherwise
+  print the label twice. While `metadata.receivedDate` is the empty string
+  (no deposit yet) the region is empty too and page 1 prints no `Received:`
+  at all — no label, no orphan punctuation.
   Inside the `selfcite` markers both values are owned by `package.json` —
   the Received date by `metadata.receivedDate` (static; DEC-002), the
   version by `version` — and checked by `pnpm run selfcitations:check`, so

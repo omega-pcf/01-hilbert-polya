@@ -4508,7 +4508,7 @@ export interface PackageMetadata {
    */
   dateReleased: string;
   /**
-   * Static Received date of page 1 - the publication_date of the first Zenodo deposit (records 25225158/25255534). Projected into the id="received" region of main.tex by selfcitations.ts; `pnpm run validate` fails when the printed value and this field disagree (DEC-002). Never updated by a build.
+   * Static Received date of page 1 - the publication_date of the first Zenodo deposit of this repository; the empty string while there is no deposit yet, in which case page 1 prints no `Received:` at all. Projected into the id="received" region of every artifact source by selfcitations.ts - the region carries the whole `Received: <date>; ` prefix (label, value and separator), so an empty value leaves no punctuation - and `pnpm run validate` fails when the printed shape and this field disagree (DEC-002). Never updated by a build.
    */
   receivedDate: string;
   /**

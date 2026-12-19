@@ -12,9 +12,12 @@
  *   (2) two metadata syncs run on different wall-clock days leave
  *       CITATION.cff / .zenodo.json / src/bibliography.bib byte-identical
  *       (the guard that was missing on 2026-12-16);
- *   (3) the printed Received of main.tex equals `metadata.receivedDate`
- *       rendered as `Month D, YYYY`, and `selfcitations --check` — which
- *       `pnpm run validate` runs — FAILS when the two disagree;
+ *   (3) the printed Received of main.tex is the EXACT shape of
+ *       `metadata.receivedDate`'s state — the whole `Received: <date>; `
+ *       prefix when the field is non-blank, nothing when it is empty — the
+ *       `\date` line consumes `\receiveddate` with no literal `;` after it and
+ *       `\datename` is empty, and `selfcitations --check` — which
+ *       `pnpm run validate` runs — FAILS on every one of those drifts;
  *   (4) the release writer derives the date from SOURCE_DATE_EPOCH in UTC
  *       (no wall clock, no project offset) and refuses to run without it.
  *
@@ -37,7 +40,18 @@ function repoFile(name: string): string {
   return readFileSync(join(REPO, name), 'utf8');
 }
 
-/** The static Received date of this repository (the first deposit's day). */
+/** The exact line between the `id="received"` markers of a tex source. */
+function regionOf(text: string): string {
+  const at = text.indexOf('% selfcite:begin id="received"');
+  if (at < 0) return '';
+  const start = text.indexOf('\n', at) + 1;
+  const end = text.indexOf('% selfcite:end id="received"', start);
+  if (end < 0) return '';
+  return text.slice(start, text.lastIndexOf('\n', end)).trim();
+}
+
+/** The static Received date of this repository: the publication_date of
+ * the first Zenodo deposit (record 17619487). */
 const FIRST_DEPOSIT_DAY = '2025-11-15';
 /** The declared release date: the value `metadata.dateReleased` must carry. */
 const DATE_RELEASED_DAY = '2026-12-09';
@@ -133,22 +147,39 @@ test('(2) two metadata syncs on different wall-clock days are byte-identical', (
   }
 });
 
-test('(3) the printed Received equals metadata.receivedDate', () => {
+test('(3) the printed Received matches metadata.receivedDate', () => {
   const pkg = JSON.parse(repoFile('package.json')) as { metadata: { receivedDate: string } };
-  // STATIC by ruling: the publication_date of the first Zenodo deposit.
-  assert.equal(pkg.metadata.receivedDate, FIRST_DEPOSIT_DAY, 'the Received date is static (DEC-002)');
+  const received = pkg.metadata.receivedDate;
+  // Read before the assertion below: node:assert/strict's equal() asserts
+  // `actual is typeof expected`, so it narrows the field to the constant's
+  // literal type and an `=== ''` after it would be dead code to tsc.
+  const blank = received === '';
+  // STATIC by ruling: the publication_date of the first Zenodo deposit, or
+  // the empty string while this repository has no deposit (DEC-002).
+  assert.equal(received, FIRST_DEPOSIT_DAY, 'the Received date is static (DEC-002)');
 
   const tex = repoFile('main.tex');
-  const region =
-    /% selfcite:begin id="received"\n\\def\\receiveddate\{([^}]*)\}\n% selfcite:end id="received"/.exec(tex);
-  assert.ok(region, 'main.tex carries exactly the id="received" selfcite region');
+  const region = regionOf(tex);
+  const expected = blank
+    ? '\\def\\receiveddate{}'
+    : `\\def\\receiveddate{\\textbf{Received:} ${formatCivilDate(received)}; }`;
   assert.equal(
-    region[1],
-    formatCivilDate(pkg.metadata.receivedDate),
-    'the printed Received must equal metadata.receivedDate rendered as Month D, YYYY'
+    region,
+    expected,
+    'the region is the exact shape of the field: the whole Received prefix (label, value, separator) when non-blank, nothing when blank'
   );
-  // The page-1 line consumes the macro, not a second literal date.
-  assert.match(tex, /\\date\{\\receiveddate;/, 'the \date line reads \receiveddate');
+
+  // The page-1 line consumes the macro and types no ";" after it — the
+  // separator lives inside the macro, so a blank value prints no punctuation.
+  assert.match(
+    tex,
+    /\\date\{\\receiveddate\\textbf\{Last modified:\}/,
+    'the \\date line consumes \\receiveddate without a literal ;'
+  );
+  assert.ok(!tex.includes('\\receiveddate;'), 'no literal ; follows \\receiveddate');
+  // amsart prints \\date through \\@setdate = \\datename\\ \\@date, and the
+  // label now lives inside the macro: a non-empty \\datename would print it twice.
+  assert.match(tex, /\\renewcommand\{\\datename\}\{\}/, 'the \\datename slot must be empty');
 });
 
 test('(3b) selfcitations --check fails when the printed Received and package.json disagree', () => {
@@ -165,15 +196,43 @@ test('(3b) selfcitations --check fails when the printed Received and package.jso
 
     assert.equal(check(), 0, 'the committed tree is green at rest');
 
-    // Drift the printed value only — package.json still declares 2026-12-15.
     const texPath = join(dir, 'main.tex');
-    const drifted = readFileSync(texPath, 'utf8').replace(
-      '\\def\\receiveddate{November 15, 2025}',
-      '\\def\\receiveddate{November 16, 2025}'
+    const clean = readFileSync(texPath, 'utf8');
+
+    // (a) the region's shape: a stale non-empty region over a blank field —
+    // and an empty one over a non-blank field — must both fail the gate.
+    const regionDrift = clean.replace(
+      regionOf(clean),
+      '\\def\\receiveddate{\\textbf{Received:} January 1, 2000; }'
     );
-    assert.notEqual(drifted, readFileSync(texPath, 'utf8'), 'the fixture must actually drift');
-    writeFileSync(texPath, drifted);
-    assert.equal(check(), 1, 'validate must FAIL when the printed Received and package.json disagree');
+    assert.notEqual(regionDrift, clean, 'the fixture must actually drift');
+    writeFileSync(texPath, regionDrift);
+    assert.equal(check(), 1, 'selfcitations:check must FAIL when the region does not match metadata.receivedDate');
+
+    // (b) a literal ";" after \\receiveddate: the separator lives inside the
+    // macro, so the date line must not type it (it would print orphaned
+    // punctuation while the field is blank).
+    const compositionDrift = regionDrift.replace(
+      '\\date{\\receiveddate\\textbf{Last modified:}',
+      '\\date{\\receiveddate; \\textbf{Last modified:}'
+    );
+    assert.notEqual(compositionDrift, regionDrift, 'the fixture must actually drift');
+    writeFileSync(texPath, compositionDrift);
+    assert.equal(
+      check(),
+      1,
+      'selfcitations:check must FAIL when the \\date line types a literal ; after \\receiveddate'
+    );
+
+    // (c) amsart prefixes \\date with \\datename: a non-empty slot would
+    // print the Received label a second time.
+    const datenameDrift = compositionDrift.replace(
+      '\\renewcommand{\\datename}{}',
+      '\\renewcommand{\\datename}{\\textbf{Received:}}'
+    );
+    assert.notEqual(datenameDrift, compositionDrift, 'the fixture must actually drift');
+    writeFileSync(texPath, datenameDrift);
+    assert.equal(check(), 1, 'selfcitations:check must FAIL when \\datename is not empty');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
