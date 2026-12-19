@@ -47,11 +47,23 @@ const PATHS = {
  * divergence) and, since R1 (DEC-002 Q5), in the root's `preferred-citation`
  * block, whose `reference.type` enum DOES admit `article` — the CFF spelling
  * of a preprint, and the only escape GitHub's "Cite this repository" has from
- * rendering `[Computer software]` / `@software`.  `message` and `cff-version`
- * are format boilerplate no repo of the family customizes.
+ * rendering `[Computer software]` / `@software`.  `cff-version` is format
+ * boilerplate no repo of the family customizes; `message` is worded per the
+ * 2026-12-19 operator ruling ("mejore cff message") — see CFF_MESSAGE.
  */
 const CFF_VERSION = '1.2.0';
-const CFF_MESSAGE = 'If you use this software, please cite it using these metadata.';
+
+/**
+ * `message` (operator ruling 2026-12-19, "mejore cff message").
+ *
+ * The string sits where GitHub prints "Cite this repository" and where a
+ * human reads how to cite, so it serves BOTH audiences: the manuscript is
+ * cited through the root's `preferred-citation` block (R1 / DEC-002 Q5), and
+ * this file's own metadata stays the fallback for the software itself — it
+ * must never read as a claim that the paper is software.
+ */
+const CFF_MESSAGE =
+  'For the manuscript, cite the preferred-citation entry below; for this software, cite the metadata in this file.';
 const CFF_TYPE = 'software' as const;
 
 /**

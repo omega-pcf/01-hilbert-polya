@@ -1,5 +1,6 @@
 cff-version: 1.2.0
-message: If you use this software, please cite it using these metadata.
+message: For the manuscript, cite the preferred-citation entry below; for this
+  software, cite the metadata in this file.
 title: "The Hilbert–Pólya Operator and the Primitive Structure of the Complex
   Plane: Between 𝔽₁, String Theory, and Ancient Geometry"
 type: software
