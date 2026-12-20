@@ -149,7 +149,6 @@ test('a failed compile keeps the committed PDF byte-identical', () => {
 
     const after = readFileSync(join(dir, OUTPUT_PDF));
     assert.equal(sha256(after), beforeHash, 'the committed PDF must not change');
-    assert.deepEqual(after, before, 'the committed PDF must stay byte-identical');
     assert.deepEqual(stagedFiles(dir), [], 'no staging file survives a failure');
     assert.ok(!existsSync(join(dir, 'build', 'main.pdf')), 'no intermediate PDF survives');
   });
@@ -205,7 +204,7 @@ test('a successful compile swaps the new PDF in and leaves no temporary', () => 
 
     const published = readFileSync(join(dir, OUTPUT_PDF));
     assert.notEqual(sha256(published), previousHash);
-    assert.deepEqual(published, fresh, 'the published bytes are the rendered bytes');
+    assert.equal(sha256(published), sha256(fresh), 'the published bytes are the rendered bytes');
     assert.deepEqual(stagedFiles(dir), [], 'the staging file is renamed away');
     assert.ok(!existsSync(join(dir, 'build', 'main.pdf')));
   });
@@ -312,7 +311,7 @@ test('build:cleanup leaves only the current versioned PDF behind', () => {
     cleanBuildDir('build', VERSION);
 
     assert.deepEqual(readdirSync(build), [basename(OUTPUT_PDF)], 'only the current artifact survives');
-    assert.deepEqual(readFileSync(join(dir, OUTPUT_PDF)), before, 'the kept PDF is untouched');
+    assert.equal(sha256(readFileSync(join(dir, OUTPUT_PDF))), sha256(before), 'the kept PDF is untouched');
     assert.ok(existsSync(join(dir, 'main.tex')), 'the source is out of scope');
   });
 });

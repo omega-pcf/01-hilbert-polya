@@ -318,8 +318,18 @@ export function compilePDF(
     if (result.status !== 0) {
       const cause = result.error === undefined ? '' : ` (${result.error})`;
       if (cause === '') printLogTail(`build/${baseName}.log`);
+      // Spawn-level failure (the client itself never ran) names the missing
+      // dependency and the fix instead of leaving "exit code null" to be
+      // decoded: a docker-less or docker-inaccessible host must fail fast
+      // with the actionable cause (docs/installation.md §2).
+      const dependencyHint =
+        result.error === undefined
+          ? ''
+          : '\nThe Docker client itself did not run — the reproducible build requires Docker'
+            + ' (docs/installation.md §2): install it and give this user access'
+            + ' (sudo usermod -aG docker "$USER", then re-login).';
       throw new Error(
-        `latexmk failed with exit code ${result.status}${cause} - see log tail above.`
+        `latexmk failed with exit code ${result.status}${cause}${dependencyHint} - see log tail above.`
       );
     }
     // The §4 gate: on the last round (and on any single-pass run), before the

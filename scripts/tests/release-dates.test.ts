@@ -132,9 +132,12 @@ test('(2) two metadata syncs on different wall-clock days are byte-identical', (
     const first = syncOnce('2026-12-17T09:00:00Z');
     const second = syncOnce('2027-08-01T23:30:00Z');
 
-    assert.deepEqual(second.cff, first.cff, 'CITATION.cff must not move with the wall clock');
-    assert.deepEqual(second.zenodo, first.zenodo, '.zenodo.json must not move with the wall clock');
-    assert.deepEqual(second.bib, first.bib, 'the bibliography must not move with the wall clock');
+    // Byte-identity via Buffer.equals (never strict deepEqual on Buffers:
+    // node 26's assertion diff on a failing typed-array comparison allocates
+    // without bound — the OOM class found on 2026-12-20).
+    assert.ok(second.cff.equals(first.cff), 'CITATION.cff must not move with the wall clock');
+    assert.ok(second.zenodo.equals(first.zenodo), '.zenodo.json must not move with the wall clock');
+    assert.ok(second.bib.equals(first.bib), 'the bibliography must not move with the wall clock');
 
     const declared = (JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as {
       metadata: { dateReleased: string };
