@@ -85,6 +85,13 @@ fails the build otherwise.
    API preferred; then OpenAlex, publisher pages, arXiv, zbMATH). Example
    batched verification:
    `https://api.crossref.org/works?query.bibliographic=...&rows=3&select=DOI,title,author,issued,page,volume,issue,container-title`
+   The family's registry verification process,
+   `pnpm exec tsx scripts/tasks/verify-citations.ts --live`, performs that
+   check against the register that owns the identifier and records its
+   result in the record's `note` as the evidence clause
+   `Registry check: <Authority>, <YYYY-MM-DD>; <verdict>.`; the embedded
+   clauses are re-checked offline by `pnpm run csl:verify` inside
+   `validate`.
 2. Append one CSL JSON object to `citation.csl.json`, keeping the array
    order stable (existing ids first, new entries appended).
 3. Fields that apply to the type — omit, never null-pad:
