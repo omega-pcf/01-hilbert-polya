@@ -99,4 +99,6 @@ evidence and the method.>
 
 ## Reports of this repository
 
-*(none yet — the first report of this repository will be indexed here.)*
+| id | title | status | date | file |
+|---|---|---|---|---|
+| `CIT-001` | Registry verification of the 134 records: the propagation wave's live pass and its 30 findings | applied | 2026-12-20 | `20261220_CIT-001_registry_verification_propagation.md` |
