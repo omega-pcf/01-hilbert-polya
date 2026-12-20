@@ -38,6 +38,7 @@
     "scripts/tasks/parity.ts": "65c6d7423b3920f315dad1337ca5b7dbf595e8acd1f21727287d5e0c4b68d02c",
     "scripts/tasks/preprint-notes.ts": "276c715201c84d35f4ad52213768e730d848b39d657f3921214c01a5e5b3e980",
     "scripts/tasks/selfcitations.ts": "ce4a8b1ba10e09752bf445b43a3561178954abffe232c51443f66a2353c6d562",
+    "scripts/tasks/verify-citations.ts": "d3f97ba5c2b17dba06633472679b99bc86529954f76ad020cf543dcf12dc4ffc",
     "scripts/tasks/verify-release.ts": "a2c08cc55fa01f03c3446c78951338e97f031ee00a059154308bb61663376498",
     "scripts/tasks/witness-inventory.ts": "36889bbf0f79f3477adfc7683bc9e0ba0df37acb2e1d547f4e1f4e475d45a9f7",
     "scripts/tests/atomic-pdf-swap.test.ts": "c2571e00b6bca7804682482d6808ac68248f03353d60506b3b0ac2f1cc9942ce",
