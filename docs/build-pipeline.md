@@ -97,6 +97,11 @@ declared order — round 1 gives every artifact its own first-pass `.aux`, round
 citation, no foreign `.aux`, exactly one `Output written on build/<stem>.pdf`
 line, no `Float too large`. A failed gate prints the log tail and aborts
 BEFORE the swap, so a half-resolved render never replaces a committed PDF.
+The rename is the LAST step of the render: only after every call of both
+rounds has succeeded and every gate has passed is any committed PDF
+replaced — a failure in any call aborts before ANY rename, so both
+committed PDFs stay untouched (spec §4's worked example) — and a failed
+run removes every staging file it left behind.
 
 Each artifact has its OWN epoch, digest and development id
 (`scripts/utils/git.ts`): its source set is its own `source` plus the `src/`
