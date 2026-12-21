@@ -108,3 +108,35 @@ the process treats as a material difference in its own right.
   family-wide.
 - `08-sp-clock` `docs/reports/20261220_CIT-002_61_record_registry_verification.md`
   — the first application of the process.
+
+
+---
+
+## Addendum (2026-12-21) — MATERIAL fixes applied
+
+Applied on branch `wave/cit-material` under the operator's ruling on the
+triage `CIT_TRIAGE_20261221`: every MATERIAL row of that triage is applied,
+the `type` rows included at the triage's medium confidence, one rejection
+noted below. The rows of this report stay untouched as the snapshot of the
+pass; this section records the settlement.
+
+| key | field | before | after | authority |
+|---|---|---|---|---|
+| `weierstrass76` | type | `book` | `chapter` | Crossref 10.1007/978-3-662-43012-5_1 (medium) |
+| `hecke20` | DOI (and its `https://doi.org/…` URL mirror) | `10.1007/BF01612081` | `10.1007/BF01202991` | Crossref, 2026-12-21 |
+| `odlyzko01` | DOI (and its URL mirror) | `10.1090/conm/290/04746` | `10.1090/conm/290/04578` | Crossref, 2026-12-21 |
+| `tarski52` | DOI (and its URL mirror) | `10.2307/2267705` | `10.1525/9780520348097` | Crossref, 2026-12-21 (medium; operator approved) |
+
+The venue and page fields of `tarski52` stay as cited (JSL 17(3):207): the
+triage's open sub-question — book artefact or JSL notice of it — remains with
+the owner. The registry `note` clauses of the four records are unchanged: each
+still names the register that owns the new identifier.
+
+Derived artifacts were regenerated with `pnpm run metadata`
+(`src/bibliography.bib` and `CITATION.cff` follow the records; `.zenodo.json`
+moves only in the reference and related-identifier lines these records drive
+and is byte-identical across regeneration runs). Gates after the edit:
+`csl:check`, `csl:verify`, `selfcitations:check`, `preprint-notes:check`
+(where the repository carries it), `type-check`, `test:build` and the full
+`validate`. Nothing was pushed; the work is a local `--no-ff` merge of
+`wave/cit-material`.
