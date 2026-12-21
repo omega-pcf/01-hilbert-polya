@@ -1,0 +1,3043 @@
+{
+ "counts": {
+  "equations": 7,
+  "imported": 0,
+  "nodes": 120,
+  "own": 113,
+  "per_state": {
+   "abierto": 0,
+   "lean": 0,
+   "literatura": 0,
+   "numerico": 0,
+   "sin_declarar": 120
+  },
+  "sin_declarar": 120,
+  "sin_etiqueta": 0,
+  "statements": 113
+ },
+ "header": {
+  "generated_by": "scripts/generate/claims.py@1.0.0",
+  "inputs": {
+   "main.tex": "27769c2be6bc779c6b7291f39610a585c4dcd4764e41086c328f280e4627e2a5",
+   "package.json": "04f0cf311f4aefd10b85878d75ec2bd945ec6f9f53255ec51db175d5bf864bab",
+   "src/chapters/abstract.tex": "90f1dc21bb93b23e39c148a906de9888e499df8a9d2acf7721a6260ef8e073f4",
+   "src/chapters/acknowledgments.tex": "a37ef08e4874efaa451d9958fa4b5b68d6ffdd7c43eca79f5e153206fde17f00",
+   "src/chapters/appendix.tex": "5e5e72c59156dc94a66b286f524f36046383d8cd156e7e5de4ec5e33b4ce8a89",
+   "src/chapters/background.tex": "60cdbfe12557161950ba149d17eea7adfdabf159df8f4ed115cb8e7423c87473",
+   "src/chapters/categorical.tex": "bf17da6b289bb90cd3119388f4f8ac8b44878772cf0d5c670e76202c283d485d",
+   "src/chapters/conclusions.tex": "fa3f8fd2cd2d2e3cac47c1447a1c6f331023c2c15bd7ea94f7366a586e6bcf35",
+   "src/chapters/disclosure.tex": "d62bb920e601c016943b345fcd8a0e95dcc8bf6f18a53b6f6bfc86ec54093d36",
+   "src/chapters/discussion.tex": "96e3a09c3cda544a472ed2feda803a112466c124851723f17ccdc3aeef884738",
+   "src/chapters/introduction.tex": "43bbdf3b909ada3babfc170836afe723548ea3b9a1d16ded0a4a1265e8cc6b74",
+   "src/chapters/methods.tex": "20608c3327cb5a03e7c7ea38be93f09398275adb43f247d8bbaa07910e1afae1",
+   "src/chapters/results.tex": "9b78735d37f5666f79d9e14ad9d2582859bdfced4efa7ac6089cd6eef04cb991",
+   "src/chapters/squeeze.tex": "ad6a51ccdbb1df3294b4711c412f69eb93df53e6fea4a8ee2ac03d2f0ce2089a"
+  },
+  "schema": "omega-pcf/claims@1"
+ },
+ "nodes": [
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:explicit-formula",
+   "extracto": "\\psi(x) = x - \\sum_\\rho \\frac{x^\\rho}{\\rho} - \\log(2\\pi) - \\tfrac{1}{2}\\log(1-x^{-2}),",
+   "id": "01-hilbert-polya:eq:explicit-formula",
+   "localizacion": {
+    "archivo": "src/chapters/introduction.tex",
+    "lineas": [
+     119,
+     122
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:main-intro",
+   "extracto": "\\label{thm:main-intro} Within the PCF categorical framework, let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Then $\\mathrm{Re}(\\rho)=1/2$.",
+   "id": "01-hilbert-polya:thm:main-intro",
+   "localizacion": {
+    "archivo": "src/chapters/introduction.tex",
+    "lineas": [
+     510,
+     515
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:triple",
+   "extracto": "\\{\\text{origin},\\;\\text{modulus (radial magnitude)},\\;\\text{angle (direction)}\\},",
+   "id": "01-hilbert-polya:eq:triple",
+   "localizacion": {
+    "archivo": "src/chapters/background.tex",
+    "lineas": [
+     72,
+     75
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:axioms",
+   "extracto": "The PCF framework rests on the following axioms and definitions: \\begin{align} i^2 &= -1, \\label{eq:i-sq} \\\\ \\golden^2 &= \\golden + 1, \\label{eq:phi-sq} \\\\ \\mathrm{fib}(0) = 0,\\quad \\mathrm{fib}(1) = ",
+   "id": "01-hilbert-polya:def:axioms",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     61,
+     82
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:component-norms",
+   "extracto": "The three factors carry canonical norms: \\begin{align} \\norm{P} &= \\frac{1}{\\sqrt{3}}, \\label{eq:norm-P} \\\\ \\norm{C} &= 1, \\label{eq:norm-C} \\\\ \\norm{F} &= \\frac{\\sqrt{3}}{2}. \\label{eq:norm-F} \\end{a",
+   "id": "01-hilbert-polya:def:component-norms",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     84,
+     102
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:object-norm",
+   "extracto": "An \\emph{object norm} on a monoidal category $(\\cat{C},\\otimes,I)$ is a multiplicative assignment $\\norm{\\cdot}\\colon\\ob{\\cat{C}}\\to\\mathbb{R}_{>0}$ satisfying: \\footnote{This is a monoid homomorphism",
+   "id": "01-hilbert-polya:def:object-norm",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     104,
+     117
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:contractive-cat",
+   "extracto": "A \\emph{contractive monoidal category} is a tuple $(\\cat{C},\\otimes,I,\\norm{\\cdot})$ equipped with an object norm such that there exists a tripartite object $\\Omega\\cong X_1\\otimes X_2\\otimes X_3$ wit",
+   "id": "01-hilbert-polya:def:contractive-cat",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     119,
+     124
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:E3-basis",
+   "extracto": "The space $\\Ecube$ (\\cref{def:axioms}, \\cref{eq:E3}) admits the basis $\\{1,\\, i,\\, \\golden\\}$.",
+   "id": "01-hilbert-polya:prop:E3-basis",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     139,
+     142
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:phi-cf",
+   "extracto": "\\begin{equation}\\label{eq:phi-continued-frac} \\golden = 1 + \\frac{1}{\\golden}. \\end{equation}",
+   "id": "01-hilbert-polya:lem:phi-cf",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     173,
+     177
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:phi-nr",
+   "extracto": "\\begin{equation}\\label{eq:phi-nested-radical} \\golden = \\sqrt{1+\\golden}. \\end{equation}",
+   "id": "01-hilbert-polya:lem:phi-nr",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     184,
+     188
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:golden-unique",
+   "extracto": "The equation $x=1+1/x$ for $x>0$ has a unique solution $x=\\golden$.",
+   "id": "01-hilbert-polya:prop:golden-unique",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     195,
+     197
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:cf-seq",
+   "extracto": "Define $\\mathrm{cf}\\colon\\mathbb{N}\\to\\mathbb{R}$ recursively: \\begin{equation}\\label{eq:cf-def} \\mathrm{cf}(0)=1, \\qquad \\mathrm{cf}(n{+}1) = 1 + \\frac{1}{\\mathrm{cf}(n)}. \\end{equation}",
+   "id": "01-hilbert-polya:def:cf-seq",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     209,
+     214
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:cf-bounds",
+   "extracto": "For all $n \\in \\mathbb{N}$, the sequence satisfies: \\begin{equation}\\label{eq:cf-bounds} 1 \\le \\mathrm{cf}(n) \\le 2 \\qquad\\text{and}\\qquad |\\mathrm{cf}(n{+}1)-\\mathrm{cf}(n)| \\le \\golden^{-n}. \\end{eq",
+   "id": "01-hilbert-polya:lem:cf-bounds",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     216,
+     222
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:cf-converges",
+   "extracto": "\\label{thm:cf-converges} The sequence $\\mathrm{cf}(n)$ is Cauchy and $\\mathrm{cf}(n)\\to\\golden$ as $n\\to\\infty$.",
+   "id": "01-hilbert-polya:thm:cf-converges",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     232,
+     235
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:nr-seq",
+   "extracto": "Define $\\mathrm{nr}\\colon\\mathbb{N}\\to\\mathbb{R}$ by: \\begin{equation}\\label{eq:nr-def} \\mathrm{nr}(0)=1, \\qquad \\mathrm{nr}(n{+}1)=\\sqrt{1+\\mathrm{nr}(n)}. \\end{equation}",
+   "id": "01-hilbert-polya:def:nr-seq",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     243,
+     248
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:nr-bounds",
+   "extracto": "For all $n \\in \\mathbb{N}$, the sequence $\\mathrm{nr}(n)$ is monotone non-decreasing and bounded: $1 \\le \\mathrm{nr}(n) \\le \\golden$.",
+   "id": "01-hilbert-polya:lem:nr-bounds",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     250,
+     252
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:nr-converges",
+   "extracto": "\\label{thm:nr-converges} $\\mathrm{nr}(n)\\to\\golden$ as $n\\to\\infty$.",
+   "id": "01-hilbert-polya:thm:nr-converges",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     266,
+     269
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:projection",
+   "extracto": "\\begin{equation}\\label{eq:projection-pcf} \\pi_{\\mathrm{PCF}}(a,b,c) = \\frac{ab}{c\\sqrt{3}} \\cdot\\frac{\\pi}{3}. \\end{equation}",
+   "id": "01-hilbert-polya:def:projection",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     289,
+     294
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:epsilon0",
+   "extracto": "\\begin{equation}\\label{eq:epsilon0} \\varepsilon_0 = \\frac{\\ln\\golden}{6\\sqrt{3}}. \\end{equation}",
+   "id": "01-hilbert-polya:def:epsilon0",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     296,
+     300
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:omega-root",
+   "extracto": "\\begin{equation}\\label{eq:omega-root} \\omega = e^{2\\pi i/3}. \\end{equation}",
+   "id": "01-hilbert-polya:def:omega-root",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     325,
+     329
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:Omega-hat",
+   "extracto": "The diagonal matrix and its eigenvalue map: \\begin{align} \\OmH &= \\tfrac{1}{2}\\,\\mathrm{diag}(1,\\,\\omega,\\,\\omega^2), \\label{eq:Omega-hat-matrix} \\\\ \\OmH(k) &= \\tfrac{1}{2}\\,\\omega^k, \\qquad k\\in\\{0,1",
+   "id": "01-hilbert-polya:def:Omega-hat",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     331,
+     339
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:lattice-pcf",
+   "extracto": "\\begin{align} M_{\\mathrm{PCF}} &= \\frac{6\\sqrt{3}\\,\\pi}{\\ln\\golden}, \\label{eq:M-pcf} \\\\ \\Lambda_{\\mathrm{PCF}} &= \\langle M_{\\mathrm{PCF}},\\; M_{\\mathrm{PCF}}\\cdot i\\rangle. \\label{eq:Lambda-pcf} \\en",
+   "id": "01-hilbert-polya:def:lattice-pcf",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     371,
+     379
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:tau-pcf",
+   "extracto": "\\begin{align} \\tau_{\\mathrm{PCF}} &= i, \\label{eq:tau-pcf} \\\\ \\omega_E &= e^{2\\pi i/3} \\qquad\\text{(Eisenstein, coincides with~\\cref{eq:omega-root})}, \\label{eq:eisenstein-omega} \\\\ \\text{eigenvalues ",
+   "id": "01-hilbert-polya:def:tau-pcf",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     381,
+     393
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:tower-params",
+   "extracto": "\\begin{align} \\lambda_{\\log} &= \\frac{\\ln 2}{\\ln\\golden}, \\label{eq:lambda-log} \\\\ \\varepsilon(\\sigma) &= \\varepsilon_0\\cdot\\golden^\\sigma, \\label{eq:epsilon-sigma} \\\\ M_\\sigma &= \\golden^\\sigma \\cdot",
+   "id": "01-hilbert-polya:def:tower-params",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     454,
+     463
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:tower-recurrence",
+   "extracto": "\\begin{equation}\\label{eq:tower-recurrence} \\varepsilon(\\sigma+1) = \\golden\\cdot\\varepsilon(\\sigma). \\end{equation}",
+   "id": "01-hilbert-polya:lem:tower-recurrence",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     465,
+     469
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:mersenne",
+   "extracto": "\\begin{align} M(p) &= 2^p - 1, \\label{eq:mersenne-def} \\\\ \\log_\\golden(x) &= \\frac{\\ln x}{\\ln\\golden}. \\label{eq:log-phi} \\end{align}",
+   "id": "01-hilbert-polya:def:mersenne",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     517,
+     524
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:mersenne-bridge",
+   "extracto": "\\begin{equation}\\label{eq:mersenne-bridge} \\golden^{\\lambda_{\\log}} = 2, \\qquad\\text{where } \\lambda_{\\log} = \\frac{\\ln 2}{\\ln\\golden} \\approx 1.440 \\;\\text{(\\cref{eq:lambda-log})}. \\end{equation}",
+   "id": "01-hilbert-polya:thm:mersenne-bridge",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     526,
+     533
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:log-correspondence",
+   "extracto": "There exists a correspondence $\\Phi\\colon\\sigma\\mapsto p_\\sigma$ between levels of the golden tower $R_\\sigma = 3\\golden^\\sigma$ and prime exponents of Mersenne primes $M_p = 2^p - 1$, determined by: ",
+   "id": "01-hilbert-polya:thm:log-correspondence",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     545,
+     558
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:critical-mediator",
+   "extracto": "The modulus $\\norm{\\Omega} = 1/2 = 2^{-1}$ (\\cref{eq:norm-Omega-half}) is necessary and sufficient for the golden-Mersenne correspondence~\\cref{eq:log-correspondence}: it simultaneously encodes $S_3$ ",
+   "id": "01-hilbert-polya:prop:critical-mediator",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     568,
+     576
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:ifs",
+   "extracto": "Let $v_k = \\OmH(k)$ be the eigenvalues~\\cref{eq:Omega-hat-eigenvalues}. The iterated function system is: \\begin{equation}\\label{eq:ifs} T_k(z) = \\tfrac{1}{2}(z - v_k) + v_k, \\qquad k\\in\\{0,1,2\\}. \\end",
+   "id": "01-hilbert-polya:def:ifs",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     606,
+     612
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:hausdorff",
+   "extracto": "\\label{prop:hausdorff} \\begin{equation}\\label{eq:hausdorff-dim} \\dim_H = \\frac{\\ln 3}{\\ln 2}, \\qquad\\text{satisfying}\\quad 2^{\\dim_H} = 3. \\end{equation}",
+   "id": "01-hilbert-polya:prop:hausdorff",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     623,
+     630
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:E3-point",
+   "extracto": "An $\\Ecube$-point is a triple $(x,y,\\golden y)\\in\\Ecube$ (cf.~\\cref{eq:E3}), with projection: \\begin{equation}\\label{eq:proj-E3-to-C} \\pi\\colon \\Ecube\\to\\mathbb{C}, \\qquad (x,y,\\golden y)\\mapsto x + i",
+   "id": "01-hilbert-polya:def:E3-point",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     647,
+     654
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:certainty",
+   "extracto": "Let $\\varepsilon_0 = \\ln\\golden/(6\\sqrt{3})$ be the base angular rotation rate of the golden tower (\\cref{def:epsilon0}), and $M_{\\mathrm{PCF}} = 6\\sqrt{3}\\,\\pi/\\ln\\golden$ the spatial period of the P",
+   "id": "01-hilbert-polya:prop:certainty",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     656,
+     669
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:critical-dims",
+   "extracto": "The PCF architecture is structured across five critical dimensions mapping to the Fibonacci-graded introduction of algebraic generators and the structural unfolding of the spectral manifold $\\mathcal{",
+   "id": "01-hilbert-polya:cor:critical-dims",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     739,
+     757
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:hypercube",
+   "extracto": "The $k$-dimensional hypercube $H_k = \\{0,1\\}^k$ has $2^k$ vertices. In particular $|H_3| = 2^3 = 8$ and $|H_5| = 2^5 = 32$.",
+   "id": "01-hilbert-polya:thm:hypercube",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     823,
+     826
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:pentagonal-planes",
+   "extracto": "The number of distinct axis-aligned plane orientations in $H_5$ is $\\binom{5}{2} = 10 = 2\\times 5$, linking binary and pentagonal structure.",
+   "id": "01-hilbert-polya:prop:pentagonal-planes",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     833,
+     836
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:vigesimal",
+   "extracto": "$20 = 4\\times 5 = 2^2\\times 5$, with Euler totient \\begin{equation}\\label{eq:vigesimal-totient} \\varphi(20) = \\varphi(4)\\cdot\\varphi(5) = 2\\cdot 4 = 8 = 2^3. \\end{equation} The group of units $\\Ztwent",
+   "id": "01-hilbert-polya:prop:vigesimal",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     848,
+     855
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:sextuple-8",
+   "extracto": "\\label{prop:sextuple-8} The value $8 = 2^3$ arises independently through six structures, no pair using the other as input: \\begin{enumerate}[label=(\\roman*)] \\item $|H_3| = 2^3 = 8$ (vertices of 3-dim",
+   "id": "01-hilbert-polya:prop:sextuple-8",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     867,
+     880
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:pentagon-phi",
+   "extracto": "In the regular pentagon inscribed in the unit circle, the diagonal $d$ and side $s$ satisfy: \\begin{equation}\\label{eq:pentagon-phi} \\frac{d}{s} = \\golden. \\end{equation}",
+   "id": "01-hilbert-polya:prop:pentagon-phi",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     921,
+     927
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:pentagon-phi-derivation",
+   "extracto": "\\left(\\frac{d}{s}\\right)^{\\!2} = \\frac{5+\\sqrt{5}}{5-\\sqrt{5}} = \\frac{3+\\sqrt{5}}{2} = \\golden^2.",
+   "id": "01-hilbert-polya:eq:pentagon-phi-derivation",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     933,
+     937
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:galois-contraction",
+   "extracto": "The Galois functor $G: \\Ztwenty \\twoheadrightarrow \\mathbb{Z}_2 \\times \\mathbb{Z}_2$ induces a contraction of the spectral volume by a factor of 2, corresponding to the common modulus $\\mu = 1/2$.",
+   "id": "01-hilbert-polya:prop:galois-contraction",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     941,
+     945
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:golden-prime-classes",
+   "extracto": "\\label{thm:golden-prime-classes} For primes $p>5$, the residue $p\\bmod 20\\in\\Ztwenty$ is governed by the golden ratio through: \\begin{equation}\\label{eq:golden-prime-function} G(p) = 2\\sin\\!\\Bigl(\\fra",
+   "id": "01-hilbert-polya:thm:golden-prime-classes",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     964,
+     985
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:cyclotomic",
+   "extracto": "The $8$ Golden Prime classes correspond to the zeros of \\begin{equation}\\label{eq:Phi20} \\Phi_{20}(x) = x^8 - x^6 + x^4 - x^2 + 1, \\end{equation} with $\\deg\\Phi_{20} = 8 = \\varphi(20)$. The hierarchy ",
+   "id": "01-hilbert-polya:prop:cyclotomic",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     994,
+     1003
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:legendre-5",
+   "extracto": "For $a\\in\\Ztwenty$, $\\chi_5(a) := (a|5)$: \\begin{equation}\\label{eq:legendre-5} \\chi_5(a) = \\begin{cases} +1 & \\text{if } a\\equiv\\pm 1\\pmod{5}\\;\\text{(QR)}, \\\\ -1 & \\text{if } a\\equiv\\pm 2\\pmod{5}\\;\\t",
+   "id": "01-hilbert-polya:def:legendre-5",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1016,
+     1025
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:artin-golden",
+   "extracto": "The magnitude of $G(a)$ separates from its sign: \\begin{equation}\\label{eq:artin-golden} |G(a)| = \\golden^{-\\chi_5(a)}, \\end{equation} where $\\chi_5$ is the Legendre symbol (\\cref{def:legendre-5}). Bo",
+   "id": "01-hilbert-polya:prop:artin-golden",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1027,
+     1035
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:spectral-identities",
+   "extracto": "The PCF invariants $\\mu = 1/2$, $\\sigma = 3/2$ (\\cref{eq:mu-ternary,eq:sigma-ternary}) satisfy: \\begin{align} \\sigma + \\mu &= 2 = \\dim_{\\mathbb{R}}(\\mathbb{C}), \\label{eq:sigma-plus-mu} \\\\ \\sigma - \\m",
+   "id": "01-hilbert-polya:prop:spectral-identities",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1092,
+     1111
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:c-function",
+   "extracto": "\\begin{equation}\\label{eq:c-function} c(n,\\alpha,\\beta) = 2 + \\frac{\\alpha}{1+\\beta\\ln n}. \\end{equation}",
+   "id": "01-hilbert-polya:def:c-function",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1133,
+     1137
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:mersenne-correction",
+   "extracto": "For $n\\in\\mathbb{N}$, let $\\delta_M(n) := \\min_{p\\in S}|n - M_p|$ where $S = \\{2,3,5,7,13,17,19,31\\}$. The correction: \\begin{equation}\\label{eq:mersenne-correction} C_M(n) = 1 + \\varepsilon_M\\cdot e^",
+   "id": "01-hilbert-polya:def:mersenne-correction",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1139,
+     1152
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:golden-modulation",
+   "extracto": "\\begin{equation}\\label{eq:golden-modulation} M_G(n) = \\begin{cases} 1 & \\text{if } n\\bmod 20 \\in \\Ztwenty, \\\\ 0.995 & \\text{otherwise}. \\end{cases} \\end{equation}",
+   "id": "01-hilbert-polya:def:golden-modulation",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1154,
+     1161
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:Tstar",
+   "extracto": "The operator has two regimes, with transition at $n = 30$ (the last index in generation $G_4 = \\{16,\\ldots,31\\}$ before the pentagonal threshold $2^5 = 32$): \\medskip\\noindent \\textbf{Regime~I} ($n\\le",
+   "id": "01-hilbert-polya:def:Tstar",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1163,
+     1184
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:structural-params",
+   "extracto": "\\begin{align} \\lambda_\\alpha &= 20 \\qquad\\text{(vigesimal period)}, \\label{eq:lambda-alpha} \\\\ \\beta_0 &= \\frac{1}{8} = \\frac{1}{|\\Ztwenty|} \\qquad\\text{(inverse group order)}, \\label{eq:beta0} \\\\ \\al",
+   "id": "01-hilbert-polya:def:structural-params",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1187,
+     1200
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:alpha0-structural",
+   "extracto": "\\alpha_0 = \\sigma_3 - \\frac{\\mu_3}{\\lambda_\\alpha} = \\frac{3}{2} - \\frac{1/2}{20} = \\frac{59}{40}.",
+   "id": "01-hilbert-polya:eq:alpha0-structural",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1203,
+     1206
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:Tstar-example",
+   "extracto": "T^*(31) = c(31)\\cdot\\frac{\\pi\\cdot 31}{\\ln(31/2 + 3/2)} = c(31)\\cdot\\frac{31\\pi}{\\ln 17},",
+   "id": "01-hilbert-polya:eq:Tstar-example",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1213,
+     1216
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:c-convergence",
+   "extracto": "$c(n,\\alpha_0,\\beta_0) \\to 2 = \\sigma + \\mu$ (\\cref{eq:sigma-plus-mu}) as $n\\to\\infty$, with rate $O(1/\\ln n)$.",
+   "id": "01-hilbert-polya:lem:c-convergence",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1222,
+     1225
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:Tstar-asymptotic",
+   "extracto": "Under RH, $\\lim_{n\\to\\infty} T^*(n)/t_n = 1$, where $\\{t_n\\}$ are the heights of non-trivial zeros. The Riemann--von Mangoldt formula gives $t_n\\sim 2\\pi n/\\ln n$, and $c(n)\\to 2$ ensures $T^*(n)\\sim ",
+   "id": "01-hilbert-polya:thm:Tstar-asymptotic",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1237,
+     1241
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:HPCF-spectral",
+   "extracto": "\\tilde{H}_{\\mathrm{PCF}} = \\sum_{n=1}^{\\infty} T^*(n)\\,|e_n\\rangle\\langle e_n|,",
+   "id": "01-hilbert-polya:eq:HPCF-spectral",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1279,
+     1282
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "eq:domain-HPCF",
+   "extracto": "\\mathcal{D} := \\Bigl\\{\\, \\psi = \\sum_{n=1}^{\\infty} c_n\\,|e_n\\rangle \\;\\Big|\\; \\sum_{n=1}^{\\infty} |T^*(n)|^2\\,|c_n|^2 < \\infty \\Bigr\\}.",
+   "id": "01-hilbert-polya:eq:domain-HPCF",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1287,
+     1293
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "ecuacion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:domain-dense",
+   "extracto": "$\\mathcal{D}$ is dense in~$\\mathcal{H}$.",
+   "id": "01-hilbert-polya:thm:domain-dense",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1297,
+     1299
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:hermiticity",
+   "extracto": "$\\tilde{H}_{\\mathrm{PCF}}$ is symmetric on~$\\mathcal{D}$: for all $\\psi,\\phi\\in\\mathcal{D}$, \\[ \\langle\\psi,\\,\\tilde{H}_{\\mathrm{PCF}}\\,\\phi\\rangle = \\langle\\tilde{H}_{\\mathrm{PCF}}\\,\\psi,\\,\\phi\\rangl",
+   "id": "01-hilbert-polya:thm:hermiticity",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1311,
+     1318
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:self-adjoint",
+   "extracto": "$\\tilde{H}_{\\mathrm{PCF}}$ is self-adjoint: \\[ \\tilde{H}_{\\mathrm{PCF}}^{\\,*} = \\tilde{H}_{\\mathrm{PCF}}, \\qquad \\operatorname{dom}(\\tilde{H}_{\\mathrm{PCF}}^{\\,*}) = \\mathcal{D}. \\]",
+   "id": "01-hilbert-polya:thm:self-adjoint",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1333,
+     1340
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:ess-sa",
+   "extracto": "The restriction $\\tilde{H}_{\\mathrm{PCF}}\\!\\upharpoonright_{\\mathcal{D}_0}$ is essentially self-adjoint: its closure equals~$\\tilde{H}_{\\mathrm{PCF}}$.",
+   "id": "01-hilbert-polya:thm:ess-sa",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1364,
+     1369
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:spectral-thm",
+   "extracto": "All spectral values of~$\\tilde{H}_{\\mathrm{PCF}}$ are real. By the spectral theorem for unbounded self-adjoint operators~\\cite{REED1972249}, there exists a unique projection-valued measure~$E$ on~$\\ma",
+   "id": "01-hilbert-polya:cor:spectral-thm",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1394,
+     1405
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:simple-eigenvalues",
+   "extracto": "The eigenvalues of~$\\tilde{H}_{\\mathrm{PCF}}$ are simple: $T^*(n)\\neq T^*(m)$ for $n\\neq m$.",
+   "id": "01-hilbert-polya:prop:simple-eigenvalues",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1407,
+     1410
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:compact-resolvent",
+   "extracto": "For $z\\notin\\sigma(\\tilde{H}_{\\mathrm{PCF}})$, the resolvent $(\\tilde{H}_{\\mathrm{PCF}} - zI)^{-1}$ is compact. The spectrum is purely discrete: no continuous or residual spectrum exists.",
+   "id": "01-hilbert-polya:prop:compact-resolvent",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1424,
+     1429
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:spectral-gap",
+   "extracto": "The mean eigenvalue spacing satisfies \\begin{equation}\\label{eq:spectral-gap} T^*(n+1) - T^*(n) \\;\\sim\\; \\frac{2\\pi}{\\ln n} \\qquad (n\\to\\infty), \\end{equation} coinciding with the mean spacing of the ",
+   "id": "01-hilbert-polya:prop:spectral-gap",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1441,
+     1448
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:density",
+   "extracto": "$N_{\\mathrm{PCF}}(T) := \\#\\{n\\in\\mathbb{N} : T^*(n)\\le T\\}$ satisfies \\begin{equation}\\label{eq:density} N_{\\mathrm{PCF}}(T) \\;\\sim\\; \\frac{T}{2\\pi}\\ln T \\qquad (T\\to\\infty), \\end{equation} the same l",
+   "id": "01-hilbert-polya:prop:density",
+   "localizacion": {
+    "archivo": "src/chapters/methods.tex",
+    "lineas": [
+     1522,
+     1529
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:bias-decomposition",
+   "extracto": "For $n > 30$ (Regime~II): \\begin{equation}\\label{eq:bias-decomp} \\frac{T^*(n)}{t_n} = \\underbrace{\\frac{c(n)}{2}}_{\\substack{\\text{Factor~I:}\\\\\\text{spectral}\\\\\\text{modulation}}} \\;\\cdot\\; \\underbrac",
+   "id": "01-hilbert-polya:thm:bias-decomposition",
+   "localizacion": {
+    "archivo": "src/chapters/results.tex",
+    "lineas": [
+     127,
+     139
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:peaked-bias",
+   "extracto": "The ratio $R(n) = T^*(n)/t_n$ satisfies: \\emph{(1)} $R(n) < 1$ for $n \\lesssim 5 \\times 10^3$ \\textup{(Factor~III dominates)}. \\emph{(2)} $R(n) > 1$ and increasing for $5 \\times 10^3 \\lesssim n \\lesss",
+   "id": "01-hilbert-polya:thm:peaked-bias",
+   "localizacion": {
+    "archivo": "src/chapters/results.tex",
+    "lineas": [
+     175,
+     187
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "conj:bounded-error",
+   "extracto": "There exists $M > 0$ such that $|T^*(n) - t_n|/t_n < M$ for all $n \\in \\mathbb{N}$.",
+   "id": "01-hilbert-polya:conj:bounded-error",
+   "localizacion": {
+    "archivo": "src/chapters/results.tex",
+    "lineas": [
+     230,
+     233
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "conjetura",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:ZtwentyStar",
+   "extracto": "\\begin{equation}\\label{eq:ZtwentyStar} \\Ztwenty = \\{1,3,7,9,11,13,17,19\\} \\subset \\mathbb{Z}/20\\mathbb{Z}. \\end{equation}",
+   "id": "01-hilbert-polya:def:ZtwentyStar",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     63,
+     67
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:ZtwentyStar-card",
+   "extracto": "\\begin{equation}\\label{eq:ZtwentyStar-card} |\\Ztwenty| = 8. \\end{equation}",
+   "id": "01-hilbert-polya:prop:ZtwentyStar-card",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     69,
+     73
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:add-destroyed",
+   "extracto": "\\label{prop:add-destroyed} The group $\\Ztwenty$ is closed under multiplication in $\\mathbb{Z}/20\\mathbb{Z}$: \\begin{equation}\\label{eq:mul-preserved} a,b\\in\\Ztwenty \\implies a\\cdot b \\in \\Ztwenty, \\en",
+   "id": "01-hilbert-polya:prop:add-destroyed",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     81,
+     92
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:exponent-two",
+   "extracto": "The Galois group $G\\cong\\mathbb{Z}_2\\times\\mathbb{Z}_2$ satisfies: \\begin{equation}\\label{eq:exponent-two} \\forall g\\in G,\\quad g + g = 0. \\end{equation}",
+   "id": "01-hilbert-polya:prop:exponent-two",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     106,
+     111
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:fiber-partition",
+   "extracto": "The Galois homomorphism $G\\colon\\Ztwenty\\to\\mathbb{Z}_2\\times\\mathbb{Z}_2$ has four fibers that partition $\\Ztwenty$ into four pairs.",
+   "id": "01-hilbert-polya:prop:fiber-partition",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     119,
+     122
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:zeta-forced",
+   "extracto": "\\begin{equation}\\label{eq:primes-in-ZtwentyStar} \\forall p\\text{ prime},\\; p > 5 \\implies p\\bmod 20 \\in \\Ztwenty. \\end{equation}",
+   "id": "01-hilbert-polya:thm:zeta-forced",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     131,
+     136
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:arith-fragment",
+   "extracto": "The arithmetic fragment characterizes the theory through the distinction between two categorical arities~$n$: \\begin{equation}\\label{eq:arith-fragment} \\mathrm{ArithFragment} := \\mathrm{binary}~(n{=}2",
+   "id": "01-hilbert-polya:def:arith-fragment",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     146,
+     159
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:fragment-mu",
+   "extracto": "The spectral parameter $\\mu$ is uniquely determined by the fragment's arity: \\begin{equation}\\label{eq:fragment-mu-ternary} \\mathrm{fragment\\_mu}(\\mathrm{ternary}) = \\mu_3 = \\tfrac{1}{2}. \\end{equatio",
+   "id": "01-hilbert-polya:prop:fragment-mu",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     161,
+     166
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:spectral-params",
+   "extracto": "\\label{ssec:spectral-params} For arity~$n$: \\begin{align} \\sigma_n &= \\frac{n}{2}, \\label{eq:sigma-n} \\\\ \\mu_n &= 2 - \\frac{n}{2}. \\label{eq:mu-n} \\end{align} These satisfy the spectral completeness r",
+   "id": "01-hilbert-polya:def:spectral-params",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     191,
+     204
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:arity-unique",
+   "extracto": "The conditions $\\mu_n < 1$ (obstruction effective) and $\\mu_n > 0$ (non-degenerate) hold simultaneously if and only if $n=3$.",
+   "id": "01-hilbert-polya:thm:arity-unique",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     206,
+     209
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:spectral-values",
+   "extracto": "At $n=3$: \\begin{align} \\mu_2 &= 1 \\qquad\\text{(binary)}, \\label{eq:mu-binary} \\\\ \\mu_3 &= \\tfrac{1}{2} \\qquad\\text{(ternary)}, \\label{eq:mu-ternary} \\\\ \\sigma_3 &= \\tfrac{3}{2}. \\label{eq:sigma-terna",
+   "id": "01-hilbert-polya:cor:spectral-values",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     215,
+     225
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:diagonal-contraction",
+   "extracto": "If $0<t<1$, then $t^2 < t$. In particular, $t\\le t^2$ is impossible.",
+   "id": "01-hilbert-polya:lem:diagonal-contraction",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     238,
+     240
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:no-diagonal",
+   "extracto": "Let $\\Omega$ be a tripartite object (\\cref{def:object-norm}) with $\\norm{\\Omega}<1$. Then there is no evaluation $\\mathrm{eval}\\colon\\Omega\\otimes\\Omega\\to\\Omega$ with $\\mathrm{eval}\\circ\\Delta=\\mathr",
+   "id": "01-hilbert-polya:thm:no-diagonal",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     247,
+     254
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:equiv-obstructions",
+   "extracto": "For $0 < \\norm{\\Omega} < 1$, the following are equivalent: \\\\ (a) No exponential: $\\Omega^\\Omega$ is not representable. \\\\ (b) No predominance: no point-surjection $\\Omega\\to\\Omega^\\Omega$. \\\\ (c) No ",
+   "id": "01-hilbert-polya:prop:equiv-obstructions",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     292,
+     302
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:paradox-avoidance",
+   "extracto": "Tripartite objects with $\\norm{\\Omega}<1$ avoid Russell, Cantor, G\\\"odel, and halting-problem paradoxes.",
+   "id": "01-hilbert-polya:cor:paradox-avoidance",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     330,
+     333
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:set-level",
+   "extracto": "$\\mu=1$, diagonal permitted, Lawvere applies.",
+   "id": "01-hilbert-polya:prop:set-level",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     344,
+     346
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:hilb-level",
+   "extracto": "Both algebraic norm ($\\norm{I}=1$) and element norm ($\\norm{\\Omega}=\\tfrac{1}{2}$, from~\\cref{eq:norm-Omega-half}) coexist. The diagonal is quadratic, not linear.",
+   "id": "01-hilbert-polya:prop:hilb-level",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     356,
+     360
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:met-level",
+   "extracto": "$\\mu=1/2<1$ (\\cref{eq:mu-ternary}), Lawvere is blocked.",
+   "id": "01-hilbert-polya:prop:met-level",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     371,
+     374
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:arity-transition",
+   "extracto": "$\\Set$, $\\Hilb$, $\\Met$ are levels of a single binary-to-ternary transition connected by the forgetful functor.",
+   "id": "01-hilbert-polya:thm:arity-transition",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     384,
+     387
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:spectral-uniqueness",
+   "extracto": "The system \\begin{equation}\\label{eq:spectral-system} \\sigma + \\mu = 2, \\qquad \\sigma\\,\\mu = \\tfrac{3}{4} \\end{equation} has the unique solution $\\sigma = 3/2$, $\\mu = 1/2$.",
+   "id": "01-hilbert-polya:prop:spectral-uniqueness",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     415,
+     421
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:two-level-norms",
+   "extracto": "The forgetful functor $U\\colon C^*\\text{--}\\mathbf{Alg}\\to\\Hilb$ carries two coexisting norm levels: \\begin{enumerate}[label=\\alph*), leftmargin=2em] \\item \\textbf{Algebra unit norm:} $\\norm{\\cdot}_{\\",
+   "id": "01-hilbert-polya:def:two-level-norms",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     434,
+     441
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:galois-functor",
+   "extracto": "The \\emph{Galois functor} is the surjective group homomorphism \\begin{equation}\\label{eq:galois-functor} G\\colon\\Ztwenty\\longrightarrow\\mathbb{Z}_2\\times\\mathbb{Z}_2, \\qquad G(p\\bmod 20) = \\bigl(\\chi_",
+   "id": "01-hilbert-polya:def:galois-functor",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     445,
+     465
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:zeta-factorization",
+   "extracto": "The Euler product of $\\zeta(s)$ maps into the categorical framework through four real-character $L$-functions, via \\cref{thm:zeta-forced} and $G$.",
+   "id": "01-hilbert-polya:thm:zeta-factorization",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     496,
+     500
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:Omega-norm-tower",
+   "extracto": "\\begin{equation}\\label{eq:Omega-norm} \\norm{\\Omega}_k = \\left(\\tfrac{1}{2}\\right)^{2^k}, \\qquad k = 0,1,2,\\ldots \\end{equation}",
+   "id": "01-hilbert-polya:def:Omega-norm-tower",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     531,
+     536
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "lem:tower-properties",
+   "extracto": "The tower norm $\\norm{\\Omega}_k = (1/2)^{2^k}$ consists of eight properties (\\textsc{l}1)--(\\textsc{l}8) that assemble into the convergence structure. The first four define the sequence behavior for a",
+   "id": "01-hilbert-polya:lem:tower-properties",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     538,
+     547
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "lema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:no-diagonal-tower",
+   "extracto": "For all $k$, no diagonal morphism exists at level~$k$ (by \\cref{thm:no-diagonal} applied to $\\norm{\\Omega}_k < 1$). No retraction is possible at any level.",
+   "id": "01-hilbert-polya:cor:no-diagonal-tower",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     562,
+     566
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:tower-base",
+   "extracto": "\\begin{equation}\\label{eq:tower-base} \\norm{\\Omega}_0 = \\mu_3 = \\tfrac{1}{2} \\qquad\\text{(\\cref{eq:mu-ternary})}. \\end{equation}",
+   "id": "01-hilbert-polya:prop:tower-base",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     575,
+     580
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:contraction-factor",
+   "extracto": "\\begin{equation}\\label{eq:contraction-factor} \\frac{\\mu_2}{\\mu_3} = \\frac{1}{1/2} = 2, \\qquad\\text{and}\\quad \\mu_3 < \\mu_2 \\quad\\text{(strict contraction)}. \\end{equation}",
+   "id": "01-hilbert-polya:prop:contraction-factor",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     589,
+     595
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:cat-limit",
+   "extracto": "The tower $\\{\\norm{\\Omega}_k\\}$ converges to zero, with $\\norm{\\Omega}_0 = \\mu_3$. Components~(L1)--(L8) assemble into the representability tower structure. The triple equality holds: \\begin{equation}",
+   "id": "01-hilbert-polya:thm:cat-limit",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     602,
+     609
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:omega-properties",
+   "extracto": "The primitive cube root $\\omega = e^{2\\pi i/3}$ (\\cref{eq:omega-root}) satisfies: \\begin{equation}\\label{eq:omega-re-im} \\mathrm{Re}(\\omega) = -\\tfrac{1}{2}, \\qquad \\mathrm{Im}(\\omega) = \\tfrac{\\sqrt{",
+   "id": "01-hilbert-polya:prop:omega-properties",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     637,
+     644
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:Omega-hat-re",
+   "extracto": "\\begin{equation}\\label{eq:Omega-hat-0-re} \\mathrm{Re}\\bigl(\\OmH(0)\\bigr) = \\tfrac{1}{2}, \\end{equation} and this is the \\emph{unique} eigenvalue with positive real part: \\begin{equation}\\label{eq:Omeg",
+   "id": "01-hilbert-polya:prop:Omega-hat-re",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     653,
+     662
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:spectral-embedding",
+   "extracto": "Let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Within the PCF categorical framework: \\begin{equation}\\label{eq:spectral-embedding} \\mathrm{Re}(\\rho) \\;\\in\\; \\mathrm{Re}\\b",
+   "id": "01-hilbert-polya:prop:spectral-embedding",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     676,
+     684
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:rh-spectral",
+   "extracto": "Let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Within the PCF categorical framework, $\\mathrm{Re}(\\rho) = 1/2$.",
+   "id": "01-hilbert-polya:thm:rh-spectral",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     744,
+     748
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:omega-master",
+   "extracto": "The operator $\\OmH$ encodes five properties simultaneously: \\begin{enumerate}[label=(\\arabic*), leftmargin=2.5em] \\item $\\OmH(k) = \\tfrac{1}{2}\\omega^k$ (eigenvalue formula, \\cref{eq:Omega-hat-eigenva",
+   "id": "01-hilbert-polya:thm:omega-master",
+   "localizacion": {
+    "archivo": "src/chapters/categorical.tex",
+    "lineas": [
+     758,
+     767
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:hecke",
+   "extracto": "Let~$\\chi$ be a self-dual Dirichlet character ($\\chi = \\overline{\\chi}$). If $L(\\rho,\\chi) = 0$ with $0 < \\mathrm{Re}(\\rho) < 1$, then $L(1-\\rho,\\chi) = 0$.",
+   "id": "01-hilbert-polya:thm:hecke",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     26,
+     28
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:abstract-squeeze",
+   "extracto": "Let $P$ be a predicate on~$\\mathbb{R}$. Given a universal bound $h_{\\mathrm{ub}}\\colon \\forall t, P(t)\\implies t\\le\\mu_3$ and a Hecke pairing $h_{\\mathrm{hp}}\\colon \\forall t, P(t)\\implies P(1-t)$, th",
+   "id": "01-hilbert-polya:thm:abstract-squeeze",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     34,
+     36
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:TernaryLZero",
+   "extracto": "A \\emph{ternary $L$-zero} is a real number $\\rho_{\\mathrm{re}}$ satisfying: \\begin{align} 0 &< \\rho_{\\mathrm{re}}, \\label{eq:TLZ-pos} \\\\ \\rho_{\\mathrm{re}} &< 1, \\label{eq:TLZ-strip} \\\\ \\rho_{\\mathrm{",
+   "id": "01-hilbert-polya:def:TernaryLZero",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     45,
+     60
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:rh-squeeze",
+   "extracto": "For any ternary $L$-zero $\\rho_{\\mathrm{re}}$: \\begin{equation}\\label{eq:rh-squeeze} \\rho_{\\mathrm{re}} = \\tfrac{1}{2}. \\end{equation}",
+   "id": "01-hilbert-polya:thm:rh-squeeze",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     62,
+     67
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:bounds-independent",
+   "extracto": "Neither bound alone suffices: \\begin{align} &\\text{Witness $\\rho_{\\mathrm{re}}=1/3$: upper bound holds, companion fails.} \\label{eq:bound-alone} \\\\ &\\text{Witness $\\rho_{\\mathrm{re}}=2/3$: companion h",
+   "id": "01-hilbert-polya:prop:bounds-independent",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     99,
+     109
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:premise-A",
+   "extracto": "The upper bound $\\rho_{\\mathrm{re}}\\le\\mu_3$ is derived through six steps: \\begin{enumerate} \\item \\emph{Primes force $\\Ztwenty$} (\\cref{thm:zeta-forced}, \\cref{eq:primes-in-ZtwentyStar}). \\item \\emph",
+   "id": "01-hilbert-polya:prop:premise-A",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     129,
+     149
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:premise-B",
+   "extracto": "The companion bound $1-\\rho_{\\mathrm{re}}\\le\\mu_3$ is derived through six steps: \\begin{enumerate} \\item \\emph{Exponent two}: $\\forall g\\in G,\\; g+g=0$ (\\cref{prop:exponent-two}, \\cref{eq:exponent-two",
+   "id": "01-hilbert-polya:prop:premise-B",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     163,
+     174
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:spectral-involution",
+   "extracto": "\\begin{equation}\\label{eq:spectral-involution} \\sigma_n = 2 - \\mu_n \\qquad\\text{(restates~\\cref{eq:spectral-completeness})}. \\end{equation} At $n=3$, the ternary involution: \\begin{equation}\\label{eq:",
+   "id": "01-hilbert-polya:prop:spectral-involution",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     190,
+     201
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:fixed-point",
+   "extracto": "The equation $x = 1-x$ has the unique solution $x = 1/2$, and this~$x$ is~$\\mu_3$. \\begin{equation}\\label{eq:fixed-point-mu3} \\exists!\\, x\\in\\mathbb{R},\\; x = 1-x; \\qquad \\text{that } x = \\mu_3 = \\tfr",
+   "id": "01-hilbert-polya:thm:fixed-point",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     210,
+     217
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "def:canonical-zero",
+   "extracto": "\\begin{equation}\\label{eq:canonical-zero} \\rho_{\\mathrm{re}}^{\\mathrm{can}} = \\tfrac{1}{2}. \\end{equation}",
+   "id": "01-hilbert-polya:def:canonical-zero",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     228,
+     232
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "definicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:canonical-zero-works",
+   "extracto": "\\label{prop:canonical-zero-works} $\\rho_{\\mathrm{re}}^{\\mathrm{can}} = 1/2$ is a valid ternary $L$-zero (\\cref{def:TernaryLZero}), and satisfies $\\mathrm{rh\\_squeeze}$ (\\cref{thm:rh-squeeze}).",
+   "id": "01-hilbert-polya:prop:canonical-zero-works",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     234,
+     239
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "prop:premises-satisfiable",
+   "extracto": "\\label{prop:premises-satisfiable} The abstract hypotheses of \\cref{thm:abstract-squeeze} are satisfiable.",
+   "id": "01-hilbert-polya:prop:premises-satisfiable",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     249,
+     253
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "proposicion",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:master-bridge",
+   "extracto": "\\label{thm:master-bridge} The complete PCF bridge assembles twelve verified components into a single structure: \\begin{enumerate} \\item Axiomatic framework (\\cref{ssec:axioms}), \\item Component norms ",
+   "id": "01-hilbert-polya:thm:master-bridge",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     263,
+     281
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "cor:identification",
+   "extracto": "\\label{cor:identification} The identification $\\mathrm{Re}(\\rho)=1/2$ follows from the master bridge (\\cref{thm:master-bridge}) without additional hypotheses.",
+   "id": "01-hilbert-polya:cor:identification",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     294,
+     298
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "corolario",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:rh-contradiction",
+   "extracto": "\\begin{equation}\\label{eq:rh-contradiction} \\neg(\\rho_{\\mathrm{re}} \\ne \\tfrac{1}{2}). \\end{equation}",
+   "id": "01-hilbert-polya:thm:rh-contradiction",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     308,
+     312
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:full-chain",
+   "extracto": "The complete chain from vigesimal arithmetic to $\\mathrm{Re}(\\rho)=1/2$ proceeds through thirteen verified blocks: \\begin{center} \\small \\begin{tabular}{cll} \\toprule Step & Logic Identifier & Deducti",
+   "id": "01-hilbert-polya:thm:full-chain",
+   "localizacion": {
+    "archivo": "src/chapters/squeeze.tex",
+    "lineas": [
+     319,
+     346
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  },
+  {
+   "capa_E": {
+    "lean_nombrado": [],
+    "lean_propio": []
+   },
+   "estado": {
+    "attest": null,
+    "marca_original": null,
+    "traducido": "sin_declarar"
+   },
+   "etiqueta": "thm:hecke-app",
+   "extracto": "Let~$\\chi$ be a self-dual Dirichlet character ($\\chi = \\overline{\\chi}$). If $L(\\rho,\\chi) = 0$ with $0 < \\mathrm{Re}(\\rho) < 1$, then $L(1-\\rho,\\chi) = 0$.",
+   "id": "01-hilbert-polya:thm:hecke-app",
+   "localizacion": {
+    "archivo": "src/chapters/appendix.tex",
+    "lineas": [
+     107,
+     110
+    ]
+   },
+   "pagina": null,
+   "pagina_fuente": "sin fuente",
+   "tipo_de_nodo": "teorema",
+   "titulo": null
+  }
+ ],
+ "repository": "01-hilbert-polya",
+ "root": "main.tex",
+ "sin_etiqueta": []
+}

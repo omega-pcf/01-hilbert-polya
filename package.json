@@ -56,6 +56,7 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "figures": "pnpm run generate:figures",
+    "generate:claims": "uv run python scripts/generate/claims.py",
     "generate:figures": "uv run python scripts/figures/main.py",
     "generate:figures:list": "uv run python scripts/figures/main.py --list",
     "generate:types": "pnpm exec tsx scripts/generate_types.ts",

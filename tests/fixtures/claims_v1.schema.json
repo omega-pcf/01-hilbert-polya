@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "omega-pcf/claims@1",
+  "title": "omega-pcf/claims@1 — the claims a sibling repository emits",
+  "description": "Family contract of SPEC-002 §7 (registry-first consumption): every repo owns its claims and emits them as claims.json from its own sources (generate:claims); the ledger consumes this registry and never scrapes sibling prose. Tex-extraction (SPEC-001) is the fallback for a work that has not shipped a registry. The registry id is <repository>:<etiqueta>; the ledger's artifact id is W<n>:<etiqueta> (SPEC-002 §3: registry id ≠ artifact id). facetas is the author's classification (INSTR §5/§6), declared per node — never derived by any agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["header", "nodes", "counts", "repository", "root", "sin_etiqueta"],
+  "properties": {
+    "header": {"$ref": "#/definitions/header"},
+    "nodes": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/node"}
+    },
+    "counts": {"$ref": "#/definitions/counts"},
+    "repository": {
+      "type": "string",
+      "pattern": "^[0-9]{2}-[a-z0-9-]+$",
+      "description": "The emitting repository's own name (from its package.json)."
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The manuscript root the counts were scanned from."
+    },
+    "sin_etiqueta": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/sin_etiqueta"},
+      "description": "Statement environments with no \\label: listed, never nodes (SPEC-001 §2)."
+    }
+  },
+  "definitions": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "generated_by", "inputs"],
+      "properties": {
+        "schema": {"const": "omega-pcf/claims@1"},
+        "generated_by": {"type": "string", "minLength": 1},
+        "inputs": {
+          "type": "object",
+          "description": "Every file the generating pass read: relative path → sha256.",
+          "additionalProperties": {"$ref": "#/definitions/sha256"}
+        }
+      }
+    },
+    "attest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archivo", "linea"],
+      "properties": {
+        "archivo": {"type": "string", "minLength": 1},
+        "linea": {"type": "integer", "minimum": 1}
+      }
+    },
+    "estado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traducido", "marca_original", "attest"],
+      "properties": {
+        "traducido": {
+          "enum": ["lean", "numerico", "literatura", "abierto", "sin_declarar",
+                   "demostrado_sin_lean"],
+          "description": "SPEC-001 §8's translation of the mark — never deduced."
+        },
+        "marca_original": {"type": ["string", "null"]},
+        "attest": {"oneOf": [{"$ref": "#/definitions/attest"}, {"type": "null"}]}
+      }
+    },
+    "capa_E": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lean_propio", "lean_nombrado"],
+      "properties": {
+        "lean_propio": {"type": "array", "items": {"type": "string"}},
+        "lean_nombrado": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "localizacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archivo", "lineas"],
+      "properties": {
+        "archivo": {"type": "string", "minLength": 1},
+        "lineas": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "facetas": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "INSTR §5's declared classification keys. The classification owner is the author (INSTR §6/§11): entered in the registry, never derived from tex.",
+      "properties": {
+        "area": {"type": "string", "minLength": 1},
+        "dewey": {"type": "string", "minLength": 1},
+        "rama": {"type": "string", "minLength": 1},
+        "msc": {"type": "string", "minLength": 1}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "etiqueta", "tipo_de_nodo", "titulo", "pagina",
+                   "pagina_fuente", "localizacion", "estado", "capa_E", "extracto"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{2}-[a-z0-9-]+:.+",
+          "description": "<repository>:<etiqueta> — the registry id, never the artifact id."
+        },
+        "etiqueta": {"type": "string", "minLength": 1},
+        "tipo_de_nodo": {
+          "enum": ["definicion", "lema", "proposicion", "teorema", "corolario",
+                   "conjetura", "supuesto", "importado", "ecuacion"]
+        },
+        "titulo": {"type": ["string", "null"], "description": "Editorial; assigned by the construction wave."},
+        "pagina": {"type": ["integer", "null"], "minimum": 1},
+        "pagina_fuente": {"type": "string", "minLength": 1},
+        "localizacion": {"$ref": "#/definitions/localizacion"},
+        "estado": {"$ref": "#/definitions/estado"},
+        "capa_E": {"$ref": "#/definitions/capa_E"},
+        "extracto": {"type": "string", "maxLength": 200},
+        "facetas": {"$ref": "#/definitions/facetas"}
+      }
+    },
+    "sin_etiqueta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["env", "localizacion"],
+      "properties": {
+        "env": {"type": "string", "minLength": 1},
+        "localizacion": {"$ref": "#/definitions/localizacion"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equations", "imported", "nodes", "own", "per_state",
+                   "sin_declarar", "sin_etiqueta", "statements"],
+      "description": "Computed by the same pass over the sources, never copied.",
+      "properties": {
+        "equations": {"type": "integer", "minimum": 0},
+        "imported": {"type": "integer", "minimum": 0},
+        "nodes": {"type": "integer", "minimum": 0},
+        "own": {"type": "integer", "minimum": 0},
+        "sin_declarar": {"type": "integer", "minimum": 0},
+        "sin_etiqueta": {"type": "integer", "minimum": 0},
+        "statements": {"type": "integer", "minimum": 0},
+        "per_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["abierto", "lean", "literatura", "numerico", "sin_declarar"],
+          "properties": {
+            "abierto": {"type": "integer", "minimum": 0},
+            "lean": {"type": "integer", "minimum": 0},
+            "literatura": {"type": "integer", "minimum": 0},
+            "numerico": {"type": "integer", "minimum": 0},
+            "sin_declarar": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}
