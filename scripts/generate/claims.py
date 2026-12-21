@@ -7,8 +7,10 @@ manuscript ``main.tex`` following ``\\input`` (skipping ``build/``) under
 SPEC-001 §2's counting rules:
 
 * a **statement node** is an environment of ``definition, lemma,
-  proposition, theorem, corollary, conjecture, imported, assumption``
-  (case-INSENSITIVE) carrying at least one ``\\label`` directly inside it —
+  proposition, theorem, corollary, conjecture, imported, assumption`` or
+  their Spanish names ``definicion, lema, proposicion, teorema,
+  corolario, conjetura, importado, supuesto`` (case-INSENSITIVE) carrying
+  at least one ``\\label`` directly inside it —
   COUNT ENVS, not labels; a label inside a nested equation belongs to the
   statement and creates no node;
 * an **equation node** is a ``\\label`` inside ``equation, align, gather,
@@ -55,14 +57,19 @@ GENERATOR = "scripts/generate/claims.py"
 GENERATOR_VERSION = "1.0.0"
 
 STMT = frozenset({"definition", "lemma", "proposition", "theorem", "corollary",
-                  "conjecture", "imported", "assumption"})
+                  "conjecture", "imported", "assumption", "definicion", "lema",
+                  "proposicion", "teorema", "corolario", "conjetura",
+                  "importado", "supuesto"})
 EQ = frozenset({"equation", "align", "gather", "eqnarray", "multline"})
 
 # The delivered vocabulary of the ledger's graphs (INSTR §4), so a registry
 # node needs no translation on the consuming side.
 TIPO = {"definition": "definicion", "lemma": "lema", "proposition": "proposicion",
         "theorem": "teorema", "corollary": "corolario", "conjecture": "conjetura",
-        "assumption": "supuesto", "imported": "importado", "equation": "ecuacion"}
+        "assumption": "supuesto", "imported": "importado", "equation": "ecuacion",
+        "definicion": "definicion", "lema": "lema", "proposicion": "proposicion",
+        "teorema": "teorema", "corolario": "corolario", "conjetura": "conjetura",
+        "importado": "importado", "supuesto": "supuesto"}
 
 # SPEC-001 §8: the mark is translated, never deduced; marca_original kept.
 MARK_MAP = {"P": "lean", "P*": "lean", "N": "numerico", "Nc": "numerico",
