@@ -40,7 +40,7 @@
     "scripts/tasks/selfcitations.ts": "ce4a8b1ba10e09752bf445b43a3561178954abffe232c51443f66a2353c6d562",
     "scripts/tasks/verify-citations.ts": "d3f97ba5c2b17dba06633472679b99bc86529954f76ad020cf543dcf12dc4ffc",
     "scripts/tasks/verify-release.ts": "a2c08cc55fa01f03c3446c78951338e97f031ee00a059154308bb61663376498",
-    "scripts/tasks/witness-inventory.ts": "36889bbf0f79f3477adfc7683bc9e0ba0df37acb2e1d547f4e1f4e475d45a9f7",
+    "scripts/tasks/witness-inventory.ts": "84872d3af724ca62c23cd06a1bc69bdae79efb3e57f41b44bb368a3fd11853e5",
     "scripts/tests/atomic-pdf-swap.test.ts": "c2571e00b6bca7804682482d6808ac68248f03353d60506b3b0ac2f1cc9942ce",
     "scripts/tests/build-date.test.ts": "55e75da70a45d1ae7ccc2dd261b199945596d18f82ec092e09806693f1cb3197",
     "scripts/tests/deposit.test.ts": "fa343b54d7b0582815250c82715ed06c454c03b54317a8889bf89f68a9152edc",

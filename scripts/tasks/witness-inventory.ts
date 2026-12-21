@@ -198,12 +198,43 @@ interface Census {
   perFile: { file: string; count: number }[];
 }
 
+/**
+ * Every macro this census counts.  A definition of any of them is apparatus,
+ * never a manuscript use — including for the other counted macros it may
+ * mention in its body.
+ */
+const COUNTED_MACROS = ['LeanInline', 'LeanStar', 'LeanTally', 'LeanCW', 'leanline', 'code', 'testref', 'witness', 'witnessblock'];
+
+/**
+ * The lines a counted macro's definition occupies — its declaration line and
+ * the body that follows, up to the brace that closes the body.  Counting only
+ * the declaration line let the body's own tokens through: `\string\witness\space`
+ * and `\in@{\testref}` inflated the census by one token each (AUD-004 D5).
+ */
+function definitionSpans(lines: { no: number; text: string }[]): Set<number> {
+  const spans = new Set<number>();
+  for (let i = 0; i < lines.length; i++) {
+    if (!COUNTED_MACROS.some((n) => defLine(lines[i].text, n))) continue;
+    let depth = 0;
+    for (let j = i; j < lines.length; j++) {
+      for (const ch of lines[j].text) {
+        if (ch === '{') depth += 1;
+        else if (ch === '}') depth -= 1;
+      }
+      spans.add(lines[j].no);
+      if (depth <= 0) break;
+    }
+  }
+  return spans;
+}
+
 function countMacro(sources: Source[], name: string): number {
   const re = new RegExp(`\\\\${name}(?![A-Za-z@])`, 'g');
   let total = 0;
   for (const src of sources) {
+    const skip = definitionSpans(src.lines);
     for (const line of src.lines) {
-      if (defLine(line.text, name)) continue;
+      if (skip.has(line.no)) continue;
       total += matches(line.text, re).length;
     }
   }
@@ -293,7 +324,7 @@ function census(): Census {
     .map(([id, count]) => ({ id, count }))
     .sort((a, b) => (b.count - a.count) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-  const macroNames = ['LeanInline', 'LeanStar', 'LeanTally', 'LeanCW', 'leanline', 'code', 'testref', 'witness', 'witnessblock'];
+  const macroNames = COUNTED_MACROS;
 
   return {
     repo: basename(resolve('.')),
