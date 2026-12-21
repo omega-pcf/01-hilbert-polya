@@ -102,7 +102,7 @@
     "Hart, Vaughan; Hicks, Peter (1998). Paper Palaces: Rise of the Renaissance Architectural Treatise. Yale University Press.",
     "Hasse, Helmut (1934). Abstrakte Begründung der komplexen Multiplikation und Riemannsche Vermutung in Funktionenkörpern. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg. 10, 325–348. https://doi.org/10.1007/BF02940685",
     "Hawking, Stephen W. (1975). Particle creation by black holes. Communications in Mathematical Physics. 43(3), 199–220.",
-    "Hecke, Erich (1920). Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der Primzahlen. (Zweite Mitteilung.). Mathematische Zeitschrift. 6, 11–51. https://doi.org/10.1007/BF01612081",
+    "Hecke, Erich (1920). Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der Primzahlen. (Zweite Mitteilung.). Mathematische Zeitschrift. 6, 11–51. https://doi.org/10.1007/BF01202991",
     "Hejhal, Dennis A. (1976). The Selberg Trace Formula for PSL(2,ℝ). Vol. I. Springer-Verlag. 548.",
     "Hesselholt, Lars; Madsen, Ib (1995). On the K-theory of finite algebras over Witt vectors of perfect fields. Aarhus Universitet. Matematisk Institut.",
     "Hopf, Heinz (1931). Über die Abbildungen der dreidimensionalen Sphäre auf die Kugelfläche. Mathematische Annalen. 104, 637–665. https://doi.org/10.1007/BF01457962",
@@ -141,7 +141,7 @@
     "Noether, Emmy (1921). Idealtheorie in Ringbereichen. Mathematische Annalen. 83, 24–66. https://doi.org/10.1007/BF01464225",
     "O'Connor, John J.; Robertson, Edmund F. (2000). Jean-Robert Argand. MacTutor History of Mathematics Archive. University of St Andrews. https://mathshistory.st-andrews.ac.uk/Biographies/Argand/",
     "Odlyzko, Andrew M. (1987). On the distribution of spacings between zeros of the zeta function. Mathematics of Computation. 48(177), 273–308. https://doi.org/10.1090/S0025-5718-1987-0866115-0",
-    "Odlyzko, Andrew M. (2001). The 10<sup>22</sup>-nd zero of the Riemann zeta function. Dynamical, Spectral, and Arithmetic Zeta Functions. 290, 139–144. https://doi.org/10.1090/conm/290/04746",
+    "Odlyzko, Andrew M. (2001). The 10<sup>22</sup>-nd zero of the Riemann zeta function. Dynamical, Spectral, and Arithmetic Zeta Functions. 290, 139–144. https://doi.org/10.1090/conm/290/04578",
     "Oort, Frans (2014). The Weil conjectures. Nieuw Archief voor Wiskunde. 15(3), 211–219.",
     "Oppen, Derek C. (1973). Elementary bounds for presburger arithmetic. Proceedings of the Fifth Annual ACM Symposium on Theory of Computing., 4. https://doi.org/10.1145/800125.804033",
     "Pacioli, Luca (1509). De Divina Proportione.",
@@ -163,7 +163,7 @@
     "Sigler, Laurence E (2002). Fibonacci's Liber Abaci: A Translation into Modern English of Leonardo Pisano's Book of Calculation. Springer Science & Business Media.",
     "Skolem, Thoralf (1931). Über einige Satzfunktionen in der Arithmetik. Dybwad. https://books.google.com.mx/books?id=oODfcQAACAAJ",
     "Soulé, Christophe (2003). Les variétés sur le corps à un élément. arXiv. https://arxiv.org/abs/math/0304444",
-    "Tarski, Alfred (1952). A Decision Method for Elementary Algebra and Geometry. Journal of Symbolic Logic. 17(3), 207–207. https://doi.org/10.2307/2267705",
+    "Tarski, Alfred (1952). A Decision Method for Elementary Algebra and Geometry. Journal of Symbolic Logic. 17(3), 207–207. https://doi.org/10.1525/9780520348097",
     "Tarski, Alfred; Givant, Steven (1999). Tarski's system of geometry. The Bulletin of Symbolic Logic. 5(2), 175–214. https://doi.org/10.2307/421089",
     "Teichmüller, Oswald (1939). Extremale quasikonforme Abbildungen und quadratische Differentiale. Abhandlungen der Preußischen Akademie der Wissenschaften. 22, 1–197. https://cir.nii.ac.jp/crid/1570291224319453568",
     "Titchmarsh, Edward C. (1986). The Theory of the Riemann Zeta-Function. Oxford University Press.",
@@ -190,7 +190,7 @@
     {
       "identifier": "10.1007/978-3-662-43012-5_1",
       "relation": "cites",
-      "resource_type": "publication-book"
+      "resource_type": "publication"
     },
     {
       "identifier": "10.1007/BF01464225",
@@ -228,7 +228,7 @@
       "resource_type": "publication-article"
     },
     {
-      "identifier": "10.1007/BF01612081",
+      "identifier": "10.1007/BF01202991",
       "relation": "cites",
       "resource_type": "publication-article"
     },
@@ -243,7 +243,7 @@
       "resource_type": "publication-article"
     },
     {
-      "identifier": "10.1090/conm/290/04746",
+      "identifier": "10.1090/conm/290/04578",
       "relation": "cites",
       "resource_type": "publication"
     },
@@ -353,7 +353,7 @@
       "resource_type": "publication"
     },
     {
-      "identifier": "10.2307/2267705",
+      "identifier": "10.1525/9780520348097",
       "relation": "cites",
       "resource_type": "publication-article"
     },

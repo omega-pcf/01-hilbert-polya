@@ -99,7 +99,7 @@ references:
       city: Berlin
     start: "1"
     end: "52"
-    type: book
+    type: generic
   - authors:
       - family-names: Argand
         given-names: Jean Robert
@@ -357,15 +357,15 @@ references:
   - authors:
       - family-names: Hecke
         given-names: Erich
-    doi: 10.1007/BF01612081
+    doi: 10.1007/BF01202991
     identifiers:
       - type: doi
-        value: 10.1007/BF01612081
+        value: 10.1007/BF01202991
       - type: url
-        value: https://doi.org/10.1007/BF01612081
+        value: https://doi.org/10.1007/BF01202991
     title: Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der
       Primzahlen. (Zweite Mitteilung.)
-    url: https://doi.org/10.1007/BF01612081
+    url: https://doi.org/10.1007/BF01202991
     date-published: 1920-01-01
     year: 1920
     journal: Mathematische Zeitschrift
@@ -418,14 +418,14 @@ references:
   - authors:
       - family-names: Odlyzko
         given-names: Andrew M.
-    doi: 10.1090/conm/290/04746
+    doi: 10.1090/conm/290/04578
     identifiers:
       - type: doi
-        value: 10.1090/conm/290/04746
+        value: 10.1090/conm/290/04578
       - type: url
-        value: https://doi.org/10.1090/conm/290/04746
+        value: https://doi.org/10.1090/conm/290/04578
     title: The 10<sup>22</sup>-nd zero of the Riemann zeta function
-    url: https://doi.org/10.1090/conm/290/04746
+    url: https://doi.org/10.1090/conm/290/04578
     collection-title: Contemporary Mathematics
     date-published: 2001-01-01
     year: 2001
@@ -1501,14 +1501,14 @@ references:
   - authors:
       - family-names: Tarski
         given-names: Alfred
-    doi: 10.2307/2267705
+    doi: 10.1525/9780520348097
     identifiers:
       - type: doi
-        value: 10.2307/2267705
+        value: 10.1525/9780520348097
       - type: url
-        value: https://doi.org/10.2307/2267705
+        value: https://doi.org/10.1525/9780520348097
     title: A Decision Method for Elementary Algebra and Geometry
-    url: https://doi.org/10.2307/2267705
+    url: https://doi.org/10.1525/9780520348097
     date-published: 1952-01-01
     year: 1952
     issue: "3"

@@ -31,7 +31,7 @@
     ],
     "container-title": "Functionenlehre",
     "DOI": "10.1007/978-3-662-43012-5_1",
-    "type": "book",
+    "type": "chapter",
     "id": "weierstrass76",
     "citation-key": "weierstrass76",
     "ISBN": "978-3-662-43012-5",
@@ -392,7 +392,7 @@
         "family": "Hecke"
       }
     ],
-    "DOI": "10.1007/BF01612081",
+    "DOI": "10.1007/BF01202991",
     "type": "article-journal",
     "id": "hecke20",
     "citation-key": "hecke20",
@@ -407,7 +407,7 @@
     "publisher": "Springer",
     "title": "Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der Primzahlen. (Zweite Mitteilung.)",
     "volume": "6",
-    "URL": "https://doi.org/10.1007/BF01612081",
+    "URL": "https://doi.org/10.1007/BF01202991",
     "note": "Registry check: Crossref, 2026-12-20; discrepancy reported (CIT-001)."
   },
   {
@@ -470,7 +470,7 @@
     ],
     "container-title": "Dynamical, Spectral, and Arithmetic Zeta Functions",
     "collection-title": "Contemporary Mathematics",
-    "DOI": "10.1090/conm/290/04746",
+    "DOI": "10.1090/conm/290/04578",
     "type": "chapter",
     "id": "odlyzko01",
     "citation-key": "odlyzko01",
@@ -485,7 +485,7 @@
     "publisher": "American Mathematical Society",
     "title": "The 10²²-nd zero of the Riemann zeta function",
     "volume": "290",
-    "URL": "https://doi.org/10.1090/conm/290/04746",
+    "URL": "https://doi.org/10.1090/conm/290/04578",
     "note": "Registry check: Crossref, 2026-12-20; discrepancy reported (CIT-001)."
   },
   {
@@ -1917,7 +1917,7 @@
         "family": "Tarski"
       }
     ],
-    "DOI": "10.2307/2267705",
+    "DOI": "10.1525/9780520348097",
     "type": "article-journal",
     "id": "tarski52",
     "citation-key": "tarski52",
@@ -1933,7 +1933,7 @@
     "publisher": "Association for Symbolic Logic",
     "title": "A Decision Method for Elementary Algebra and Geometry",
     "volume": "17",
-    "URL": "https://doi.org/10.2307/2267705",
+    "URL": "https://doi.org/10.1525/9780520348097",
     "note": "Registry check: Crossref, 2026-12-20; discrepancy reported (CIT-001)."
   },
   {
