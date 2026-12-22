@@ -128,6 +128,49 @@ export function spawnLatexmk(args: string[], spawn: SpawnFn = spawnDocker): Late
 }
 
 /**
+ * The docker CLI being executable says nothing about the daemon answering:
+ * a session that never received the docker group token (usermod whose
+ * re-login did not reach a surviving systemd --user manager — the groups
+ * are fixed at manager start) and a stopped daemon both come back as the
+ * CLIENT exiting non-zero with the reason on stderr.  Left alone the round
+ * loop reports that as a generic "latexmk failed with exit code 1" beside a
+ * log that was never written.  Probe once before the rounds and name the
+ * fix instead (docs/installation.md §2).
+ */
+export function assertDockerReachable(run: SpawnFn = spawnDocker): void {
+  // `docker info` templates the top-level object directly (no `.Server`
+  // wrapper): `.ServerVersion` is the field that survives docker CLI majors.
+  const probe = run('docker', ['info', '--format', '{{.ServerVersion}}']);
+  if (probe.status === 0) return;
+  const detail = `${probe.stderr ?? ''}\n${probe.error?.message ?? ''}`;
+  if (/permission denied while trying to connect/i.test(detail)) {
+    throw new Error(
+      'docker preflight failed: this session carries no docker group token —'
+        + ' the membership is in /etc/group but a surviving systemd --user'
+        + ' manager keeps spawning with the pre-usermod groups; log out fully'
+        + ' (or reboot), or run the build via `sg docker -c ...`'
+        + ' (docs/installation.md §2).'
+    );
+  }
+  if (/cannot connect to the docker daemon|is the docker daemon running/i.test(detail)) {
+    throw new Error(
+      'docker preflight failed: the Docker daemon is not running —'
+        + ' `sudo systemctl start docker` (docs/installation.md §2).'
+    );
+  }
+  if (probe.error?.code === 'ENOENT') {
+    throw new Error(
+      'docker preflight failed: the docker CLI is not installed'
+        + ' (docs/installation.md §2).'
+    );
+  }
+  throw new Error(
+    `docker preflight failed: ${detail.trim() || `exit ${probe.status}`}`
+      + ' (docs/installation.md §2).'
+  );
+}
+
+/**
  * A non-zero latexmk exit is not the only failure mode: a render can exit 0
  * and still leave a truncated, empty or text-less PDF.  The swap only happens
  * once the staged file is a PDF that actually carries extractable text, so a
@@ -296,7 +339,15 @@ export function compilePDF(
     'latexmk', '-pdf', '-interaction=nonstopmode', sourceTex,
   ];
 
-  const run = options.runLatexmk ?? ((): LatexmkResult => spawnLatexmk(args));
+  // The injected runner replaces the whole Docker layer (the property test
+  // fakes it without a TeX installation), so the preflight belongs to the
+  // default runner: probe the daemon before round 1 spends its minutes.
+  const run =
+    options.runLatexmk ??
+    ((): LatexmkResult => {
+      assertDockerReachable();
+      return spawnLatexmk(args);
+    });
 
   const result = run();
 
@@ -317,17 +368,30 @@ export function compilePDF(
     // stale PDF from a previous run is still on disk.
     if (result.status !== 0) {
       const cause = result.error === undefined ? '' : ` (${result.error})`;
-      if (cause === '') printLogTail(`build/${baseName}.log`);
-      // Spawn-level failure (the client itself never ran) names the missing
-      // dependency and the fix instead of leaving "exit code null" to be
+      // A docker-layer rejection never wrote a LaTeX log: the daemon's own
+      // message is the cause, so "(log file … not found)" beside it is noise
+      // that hides the real one (the preflight above usually gets here first;
+      // this covers the daemon dying between the probe and the rounds).
+      const dockerLayer =
+        /permission denied while trying to connect|cannot connect to the docker daemon/i.test(
+          result.stderr
+        );
+      if (cause === '' && !dockerLayer) printLogTail(`build/${baseName}.log`);
+      // Spawn-level failure (the client itself never ran) and a daemon that
+      // rejected the client both name the missing dependency and the fix
+      // instead of leaving "exit code null"/a bare "exit code 1" to be
       // decoded: a docker-less or docker-inaccessible host must fail fast
       // with the actionable cause (docs/installation.md §2).
       const dependencyHint =
-        result.error === undefined
-          ? ''
-          : '\nThe Docker client itself did not run — the reproducible build requires Docker'
+        result.error !== undefined
+          ? '\nThe Docker client itself did not run — the reproducible build requires Docker'
             + ' (docs/installation.md §2): install it and give this user access'
-            + ' (sudo usermod -aG docker "$USER", then re-login).';
+            + ' (sudo usermod -aG docker "$USER", then log out FULLY — a'
+            + ' surviving systemd --user manager keeps the old groups).'
+          : dockerLayer
+            ? '\nThe Docker daemon rejected the client before latexmk ran —'
+              + ' see docs/installation.md §2 (docker group token or daemon state).'
+            : '';
       throw new Error(
         `latexmk failed with exit code ${result.status}${cause}${dependencyHint} - see log tail above.`
       );

@@ -31,7 +31,7 @@
     "scripts/tasks/checksums.ts": "0c83b5bcaf9a5e71d860f6857fc575a568ad4b11bcb069612a86a54765739fb5",
     "scripts/tasks/citation.ts": "9dea10015546c40b38eb4cb12171e95ca5f2495c54ce5fc67934e5feda2d6af8",
     "scripts/tasks/cleanup.ts": "8ed91d51b87a58499f3954deef4cfd44bc03e682d5088c1abeb4c5285584179e",
-    "scripts/tasks/compile.ts": "3b25d8090e4ae0e3c8870391e032dd1eb21f75e0791586a662960c36f147426c",
+    "scripts/tasks/compile.ts": "3f3374433e7ecb00b333d10cb390ba0603437367db8bd52c8a80c0361c47a0fa",
     "scripts/tasks/csl-validate.ts": "7f239d19b2d8f70343199d63125800504a9833dca6fa78c93052bb3721c7039f",
     "scripts/tasks/manifest.ts": "706b8dc2811ce950af6966ad8344cc8206f01c1d4e02be9aa3c4215150af180f",
     "scripts/tasks/merge.ts": "bd473abd0c23f8bc71542144b319e9d910e8f434595498b0c683f7d243b3e86b",
