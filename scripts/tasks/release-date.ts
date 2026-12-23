@@ -47,6 +47,11 @@ export function nextDateReleased(pkgJson: string, sourceDateEpoch: string | unde
   return date;
 }
 
+export function reseedReleaseDateConstant(testSource: string, date: string): { source: string; changed: boolean } {
+  const source = testSource.replace(/^(const DATE_RELEASED_DAY = ')[^']+(';)$/m, `$1${date}$2`);
+  return { source, changed: source !== testSource };
+}
+
 function main(): number {
   const path = 'package.json';
   const pkgJson = readFileSync(path, 'utf8');
@@ -62,7 +67,37 @@ function main(): number {
   } else {
     console.log(`  ✓ ${path} metadata.dateReleased already ${date} (same-day release).`);
   }
+  reseedTestConstant(date);
   return 0;
+}
+
+/**
+ * Upsert `DATE_RELEASED_DAY` in the test that pins `metadata.dateReleased`, in
+ * the same release commit that writes the date itself.  Without this the
+ * constant is hand-reseeded (fd7ad7b, 9b63654) and `validate` goes red at
+ * every release: the assertion compares a literal against a value the release
+ * is about to move.  A repo whose test carries no such constant is reported,
+ * not failed — the test file is per-repository and may restructure.
+ */
+function reseedTestConstant(date: string): void {
+  const path = 'scripts/tests/release-dates.test.ts';
+  let source: string;
+  try {
+    source = readFileSync(path, 'utf8');
+  } catch {
+    return; // this repository carries no release-dates test
+  }
+  if (!/^(const DATE_RELEASED_DAY = ')[^']+(';)$/m.test(source)) {
+    console.log(`  ⚠ ${path}: DATE_RELEASED_DAY not found — constant not reseeded.`);
+    return;
+  }
+  const { source: next, changed } = reseedReleaseDateConstant(source, date);
+  if (changed) {
+    writeFileSync(path, next);
+    console.log(`  ✓ ${path} DATE_RELEASED_DAY → ${date} (same commit as metadata.dateReleased).`);
+  } else {
+    console.log(`  ✓ ${path} DATE_RELEASED_DAY already ${date}.`);
+  }
 }
 
 // Only when invoked directly (the release-it hook), not when a test imports
