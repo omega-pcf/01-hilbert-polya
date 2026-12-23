@@ -106,9 +106,25 @@ interface PackageJson {
 }
 
 /**
+ * The per-artifact identity triple — STRUCTURAL TWIN of the generated
+ * `identity` of `scripts/types.ts` (package-artifacts.schema.json): this
+ * artifact's own language, title and abstract as its manuscript prints
+ * them. Optional and additive: the top-level `description` / `keywords` /
+ * `metadata.abstract` / `metadata.language` stay THE canonical work
+ * identity the deposit renders (RUL-001 P3).
+ */
+interface ArtifactIdentity {
+  language: string;
+  title: string;
+  abstract: string;
+}
+
+/**
  * One entry of package.json's top-level `artifacts` array (multi-artifact
  * build spec §2): stable id, root-relative tex source, output stem, the
- * verbatim `\keywords{...}` body this artifact prints, optional figures.
+ * verbatim `\keywords{...}` body this artifact prints, the optional
+ * per-artifact `identity` triple (own language/title/abstract — IDENT-001
+ * §4, ratified RUL-001 P3), optional figures.
  *
  * This is the STRUCTURAL TWIN of the generated `ArtifactConfig` of
  * `scripts/types.ts`.  `scripts/tasks/citation.ts` is a family file: it must
@@ -122,6 +138,7 @@ interface ArtifactConfig {
   source: string;
   output: string;
   keywordsPrinted: string;
+  identity?: ArtifactIdentity;
   figures?: string[];
 }
 

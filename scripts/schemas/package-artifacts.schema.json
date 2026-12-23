@@ -31,6 +31,33 @@
       "minLength": 1,
       "description": "Verbatim body of this document's \\keywords{...} line; the two documents print DIFFERENT keyword lines, so this is per artifact, not per work (gate: keywords-parity.test.ts iterates the list)."
     },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "title",
+        "abstract"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 639 code of THIS artifact's language (e.g. `spa`, `eng`). Per artifact like keywordsPrinted: the two documents are written in different languages."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "This artifact's own title as its manuscript sets it (\\title), macro-resolved to plain text."
+        },
+        "abstract": {
+          "type": "string",
+          "minLength": 1,
+          "description": "This artifact's own abstract as its manuscript prints it (\\begin{abstract}), macro-resolved to plain text."
+        }
+      },
+      "description": "OPTIONAL: this artifact's identity in its own language — the language/title/abstract triple the manuscript itself prints. ADDITIVE ONLY: the top-level `description` / `keywords` / `metadata.abstract` / `metadata.language` remain THE canonical work identity that the CFF, Zenodo and README projections render (IDENT-001 §4, ratified RUL-001 P3); `deposit.identityArtifact` names the artifact whose identity block must state that canonical identity (gate: deposit-identity.test.ts)."
+    },
     "figures": {
       "type": "array",
       "items": {

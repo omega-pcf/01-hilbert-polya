@@ -4637,6 +4637,23 @@ export interface ArtifactConfig {
    */
   keywordsPrinted: string;
   /**
+   * OPTIONAL: this artifact's identity in its own language — the language/title/abstract triple the manuscript itself prints. ADDITIVE ONLY: the top-level `description` / `keywords` / `metadata.abstract` / `metadata.language` remain THE canonical work identity that the CFF, Zenodo and README projections render (IDENT-001 §4, ratified RUL-001 P3); `deposit.identityArtifact` names the artifact whose identity block must state that canonical identity (gate: deposit-identity.test.ts).
+   */
+  identity?: {
+    /**
+     * ISO 639 code of THIS artifact's language (e.g. `spa`, `eng`). Per artifact like keywordsPrinted: the two documents are written in different languages.
+     */
+    language: string;
+    /**
+     * This artifact's own title as its manuscript sets it (\title), macro-resolved to plain text.
+     */
+    title: string;
+    /**
+     * This artifact's own abstract as its manuscript prints it (\begin{abstract}), macro-resolved to plain text.
+     */
+    abstract: string;
+  };
+  /**
    * OPTIONAL: the image files THIS artifact consumes (paths under images/). Absent/empty = the artifact uses no figure. A gate proves each listed file exists, every \includegraphics of the artifact resolves inside its list, and no file is claimed by two artifacts (spec §8 T10).
    */
   figures?: string[];
