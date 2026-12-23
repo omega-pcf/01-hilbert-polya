@@ -1931,11 +1931,15 @@ references:
       - type: other
         value: urn:isbn:9780080571751
     title: Noncommutative Geometry
-    date-published: 1995-01-01
-    year: 1995
+    date-published: 1994-01-01
+    year: 1994
     isbn: "9780080571751"
     notes: "Registry check: Crossref and DataCite, 2026-12-20; no DOI record
-      (negative title search)."
+      (negative title search). Tension recorded: Elsevier's product page for the
+      carried ISBNs dates the 1st edition November 22, 1994 and INSPIRE-HEP
+      records 1994, 661 pages, while the carried ISBN 9780080571751 is listed as
+      1995-01-17 (Amazon/Google/OpenLibrary). Year ruled 1994 by the owner on
+      2026-12-22 (RUL-001 P5, per SIB-001)."
     publisher:
       name: Academic Press
     type: book
