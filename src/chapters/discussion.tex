@@ -673,22 +673,28 @@ definability, linking the representability degradation
 of~\cref{ssec:comp-landscape} to descriptive complexity.
 
 \emph{Operator precision and the Hilbert--P\'olya gap.}
-The operator~$T^*$ approximates $\mathrm{Im}(\rho)$ with
-bounded error $|T^*(n)-t_n|/t_n < 0.017$ across twelve orders
-of magnitude, but an exact Hilbert--P\'olya operator would
-require this error to vanish identically.  Whether the PCF
-construction can be refined to achieve this is open.
+The operator~$T^*$ reproduces $\mathrm{Im}(\rho)$ of the $n$-th zero
+with relative error below $0.017$ at the 39 heights verified by the
+reproduction script ($n = 31$ to $5\times 10^{11}$; mean $1.27\%$,
+maximum $1.68\%$ at $n \approx 1.5 \times 10^9$), but an exact
+Hilbert--P\'olya operator would require this error to vanish
+identically.  Whether the PCF construction can be refined to achieve
+this is open.
 
 Two observations constrain future approaches.  First, the
 peaked structure (\cref{thm:peaked-bias}) suggests
 that the global maximum of~$R(n) = T^*(n)/t_n$ occurs near
 $n \approx 1.5 \times 10^9$, with monotonic decrease
-thereafter (verified to $n = 10^{12}$).  Second, the
-structural denominator $\ln(\mu n + \sigma)$ outperforms
-the classical Riemann--von~Mangoldt inversion: replacing it
-with the subleading terms of~$N(T)$ increases the error by
-over an order of magnitude.  Closing the residual $1.7\%$
-gap requires a correction compatible with the PCF structure.
+thereafter (verified to $n = 5\times 10^{11}$).  Second, the
+structural denominator $\ln(\mu n + \sigma)$ together with the
+modulation $c(n)$ recovers the smooth zero-counting law: over
+the leading term $2\pi n/\ln n$ the relative error falls from
+$15$--$36\%$ to below $1.7\%$, while against the inverse of the
+smooth Riemann--von~Mangoldt function
+$N(T) = \frac{T}{2\pi}\bigl(\ln\frac{T}{2\pi} - 1\bigr) + \frac{7}{8}$
+it stays at $1.68\%$ ($n = 1.5\times 10^9$) and $1.6\%$
+($n = 5\times 10^{11}$).  Closing the residual $1.7\%$ gap requires
+a correction compatible with the PCF structure.
 
 \emph{Topological and representation-theoretic structure.}
 Directions arising from the Hopf perspective---fiber compactness as
