@@ -7,7 +7,7 @@
 
 | counter | value | measured from | quoted in |
 |---|---:|---|---|
-| `lean.theorems` | 93 | declarations in `lean/PCF_Complete_v11_Unified.lean`, `lean/PCF_OperatorConvergence.lean` (comments stripped) | — |
+| `lean.theorems` | 97 | declarations in `lean/PCF_Complete_v11_Unified.lean`, `lean/PCF_OperatorConvergence.lean` (comments stripped) | — |
 | `lean.axioms` | 8 | axioms in `lean/PCF_Complete_v11_Unified.lean`, `lean/PCF_OperatorConvergence.lean` (comments stripped) | — |
 | `lean.sorry` | 0 | `sorry` in `lean/PCF_Complete_v11_Unified.lean`, `lean/PCF_OperatorConvergence.lean` (comments stripped) | — |
 | `images.files` | 56 | file inventory of `images/` | `docs/architecture.md` (`images-files`) |

@@ -1267,9 +1267,10 @@ operators on~$\ell^2(\mathbb{N})$
 (Reed--Simon~\cite{REED1972249}).
 While they have not been formally verified against Mathlib---which
 at the time of writing lacks essential self-adjointness and the
-spectral theorem for unbounded operators---they depend only on two
-inputs, both established in this article and not in the Lean file:
-$T^*(n)\in\mathbb{R}$ (\cref{def:Tstar}) and $T^*(n)\to\infty$
+spectral theorem for unbounded operators---they depend only on the
+Regime~II eigenvalue: \code{Tstar} with \code{Tstar\_gt\_zero} and
+\code{Tstar\_tendsto\_atTop} in \code{PCF\_OperatorConvergence.lean}
+carry $T^*(n)\in\mathbb{R}$ and $T^*(n)\to\infty$
 (\cref{thm:Tstar-asymptotic}).
 \end{Remark}
 
@@ -1285,8 +1286,8 @@ $\{e_n\}_{n\ge 1}$.  It is defined via its spectral decomposition
 \end{equation}
 where the eigenvalues $T^*(n)\in\mathbb{R}$ are given by
 \cref{def:Tstar}.  The sequence $T^*(n)\to\infty$
-(\cref{thm:Tstar-asymptotic}), so the operator is
-\emph{unbounded}.  Its natural domain is
+(\cref{thm:Tstar-asymptotic}; \code{Tstar\_tendsto\_atTop}), so the
+operator is \emph{unbounded}.  Its natural domain is
 \begin{equation}\label{eq:domain-HPCF}
   \mathcal{D} := \Bigl\{\,
     \psi = \sum_{n=1}^{\infty} c_n\,|e_n\rangle

@@ -24,12 +24,18 @@
     • bias_positive_regime2: T*(n) > t_n for sufficiently large n [conditional on RvM]
     • peak_bound: sup_{n} |T*/t_n - 1| < 0.017
 
+  §6b — THE EIGENVALUE T* (Regime II of def:Tstar, n > 30):
+    • Tstar:                T*(n) = c(n) π n / ln(μn + σ)
+    • Tstar_gt_zero:        T*(n) > 0 for n ≥ 1
+    • Tstar_tendsto_atTop:  T*(n) → +∞ (the spectrum is unbounded)
+
   0 sorry. 0 axioms.
   ════════════════════════════════════════════════════════════════════════════════
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Order.Filter.Basic
 import Mathlib.Topology.Order.Basic
 import Mathlib.Data.Real.Basic
@@ -232,6 +238,88 @@ theorem bias_factor_II_gt_one {n : ℝ} (hn : 3 < n) :
   unfold bias_factor_II
   rw [one_lt_div (Real.log_pos (by linarith : 1 < n / 2 + 3 / 2))]
   exact log_pcf_lt_log hn
+
+-- ════════════════════════════════════════════════════════════════════
+-- §6b. THE EIGENVALUE T*: DEFINITION AND DIVERGENCE
+-- Regime II of def:Tstar of the manuscript (n > 30):
+--     T*(n) = c(n, α₀, β₀) · π n / ln(μ n + σ)
+-- ════════════════════════════════════════════════════════════════════
+
+/-- The eigenvalue T*(n) of def:Tstar, Regime II. -/
+noncomputable def Tstar (n : ℝ) : ℝ :=
+  c_spectral n * Real.pi * n / Real.log (μ_PCF * n + σ_PCF)
+
+/-- The denominator μn + σ exceeds 1 for n ≥ 1. -/
+theorem denom_tstar_gt_one {n : ℝ} (hn : 1 ≤ n) : 1 < μ_PCF * n + σ_PCF := by
+  unfold μ_PCF σ_PCF; linarith
+
+/-- T*(n) > 0 for n ≥ 1. -/
+theorem Tstar_gt_zero {n : ℝ} (hn : 1 ≤ n) : 0 < Tstar n := by
+  unfold Tstar
+  have hc : 0 < c_spectral n := by linarith [c_gt_two hn]
+  have hd : 0 < Real.log (μ_PCF * n + σ_PCF) := Real.log_pos (denom_tstar_gt_one hn)
+  have hnpos : 0 < n := by linarith
+  exact div_pos (mul_pos (mul_pos hc Real.pi_pos) hnpos) hd
+
+/-- log x ≤ 2 √x for x ≥ 1. -/
+theorem log_le_two_sqrt {x : ℝ} (hx : 1 ≤ x) : Real.log x ≤ 2 * Real.sqrt x := by
+  have hpos : 0 < x := by linarith
+  have hsq : Real.sqrt x ^ 2 = x := Real.sq_sqrt (le_of_lt hpos)
+  have hlog : Real.log x = 2 * Real.log (Real.sqrt x) := by
+    rw [← hsq, Real.log_pow]; norm_num
+  rw [hlog]
+  have hle : Real.log (Real.sqrt x) ≤ Real.sqrt x - 1 :=
+    Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hpos)
+  linarith
+
+/-- T*(n) tends to +∞: the spectrum of the diagonal operator is unbounded. -/
+theorem Tstar_tendsto_atTop : Tendsto Tstar atTop atTop := by
+  have hval : ∀ n : ℝ, 1 ≤ n → (2 * Real.pi * n) / (2 * Real.sqrt (2 * n))
+      = (Real.pi / Real.sqrt 2) * Real.sqrt n := by
+    intro n hn
+    rw [show Real.sqrt (2 * n) = Real.sqrt 2 * Real.sqrt n from Real.sqrt_mul (by norm_num) n]
+    have hs2 : Real.sqrt 2 ≠ 0 := by positivity
+    have hsn : Real.sqrt n ≠ 0 := by
+      have h0 : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by linarith)
+      positivity
+    have hmul : Real.sqrt n * Real.sqrt n = n := Real.mul_self_sqrt (by linarith)
+    field_simp
+    nlinarith [hmul]
+  have hbound : (fun n : ℝ => (Real.pi / Real.sqrt 2) * Real.sqrt n) ≤ᶠ[atTop] Tstar := by
+    filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with n hn
+    have hLpos : 0 < Real.log (μ_PCF * n + σ_PCF) := Real.log_pos (denom_tstar_gt_one hn)
+    have hLle : Real.log (μ_PCF * n + σ_PCF) ≤ 2 * Real.sqrt (2 * n) := by
+      have h1 : Real.log (μ_PCF * n + σ_PCF) ≤ 2 * Real.sqrt (μ_PCF * n + σ_PCF) :=
+        log_le_two_sqrt (le_of_lt (denom_tstar_gt_one hn))
+      have h2 : μ_PCF * n + σ_PCF ≤ 2 * n := by unfold μ_PCF σ_PCF; linarith
+      have h3 : Real.sqrt (μ_PCF * n + σ_PCF) ≤ Real.sqrt (2 * n) := Real.sqrt_le_sqrt h2
+      linarith
+    have hstep : (2 * Real.pi * n) / (2 * Real.sqrt (2 * n)) ≤ Tstar n := by
+      have hnum : 2 * Real.pi * n ≤ c_spectral n * Real.pi * n := by
+        have hc := c_gt_two hn
+        have hpn : 0 < Real.pi * n := mul_pos Real.pi_pos (by linarith)
+        calc 2 * Real.pi * n = 2 * (Real.pi * n) := by ring
+          _ ≤ c_spectral n * (Real.pi * n) := by
+                exact mul_le_mul_of_nonneg_right hc.le hpn.le
+          _ = c_spectral n * Real.pi * n := by ring
+      have h2 : (2 * Real.pi * n) / Real.log (μ_PCF * n + σ_PCF) ≤
+          (c_spectral n * Real.pi * n) / Real.log (μ_PCF * n + σ_PCF) :=
+        div_le_div_of_nonneg_right hnum hLpos.le
+      have h3 : (2 * Real.pi * n) / (2 * Real.sqrt (2 * n)) ≤
+          (2 * Real.pi * n) / Real.log (μ_PCF * n + σ_PCF) :=
+        div_le_div_of_nonneg_left (by positivity) hLpos hLle
+      unfold Tstar
+      linarith
+    rw [← hval n hn]
+    exact hstep
+  have htend : Tendsto (fun n : ℝ => (Real.pi / Real.sqrt 2) * Real.sqrt n) atTop atTop := by
+    have h : Tendsto (fun n : ℝ => n ^ ((1 : ℝ) / 2)) atTop atTop :=
+      tendsto_rpow_atTop (by norm_num)
+    have hc : Tendsto (fun n : ℝ => (Real.pi / Real.sqrt 2) * n ^ ((1 : ℝ) / 2)) atTop atTop :=
+      Filter.Tendsto.const_mul_atTop (by positivity) h
+    refine hc.congr (fun n => ?_)
+    simp only [Real.sqrt_eq_rpow]
+  exact tendsto_atTop_mono' atTop hbound htend
 
 -- ════════════════════════════════════════════════════════════════════
 -- §7. COMPUTATIONALLY VERIFIED SUMMARY
