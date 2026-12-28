@@ -29,7 +29,7 @@
    "src/chapters/disclosure.tex": "d62bb920e601c016943b345fcd8a0e95dcc8bf6f18a53b6f6bfc86ec54093d36",
    "src/chapters/discussion.tex": "7c7f791a8f0092936739f140f3078bf413816470b71077c08e269873e1929f73",
    "src/chapters/introduction.tex": "16700a671cd7d95a8c74c9c4c007dbf6e88a0ab8b1e125db6b1efb06e78560bb",
-   "src/chapters/methods.tex": "20608c3327cb5a03e7c7ea38be93f09398275adb43f247d8bbaa07910e1afae1",
+   "src/chapters/methods.tex": "ca9d0223afe0c1d6a68bedc5e010d5b9e24823f7e9621ad7c6b3907ea81b5607",
    "src/chapters/results.tex": "7e5bb27010d576a5bbc5a93bfa8e70ae47e9c4a1077171470e82ce9e6ac53b9a",
    "src/chapters/squeeze.tex": "ad6a51ccdbb1df3294b4711c412f69eb93df53e6fea4a8ee2ac03d2f0ce2089a"
   },
@@ -1397,13 +1397,13 @@
     "traducido": "sin_declarar"
    },
    "etiqueta": "thm:Tstar-asymptotic",
-   "extracto": "Under RH, $\\lim_{n\\to\\infty} T^*(n)/t_n = 1$, where $\\{t_n\\}$ are the heights of non-trivial zeros. The Riemann--von Mangoldt formula gives $t_n\\sim 2\\pi n/\\ln n$, and $c(n)\\to 2$ ensures $T^*(n)\\sim ",
+   "extracto": "$\\lim_{n\\to\\infty} T^*(n)/t_n = 1$, where $\\{t_n\\}$ are the heights of non-trivial zeros. The theorem is unconditional: the Riemann--von Mangoldt law gives $t_n\\sim 2\\pi n/\\ln n$ with no hypothesis on",
    "id": "01-hilbert-polya:thm:Tstar-asymptotic",
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
      1237,
-     1241
+     1243
     ]
    },
    "pagina": null,
@@ -1427,8 +1427,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1279,
-     1282
+     1282,
+     1285
     ]
    },
    "pagina": null,
@@ -1452,8 +1452,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1287,
-     1293
+     1290,
+     1296
     ]
    },
    "pagina": null,
@@ -1477,8 +1477,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1297,
-     1299
+     1300,
+     1302
     ]
    },
    "pagina": null,
@@ -1502,8 +1502,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1311,
-     1318
+     1314,
+     1321
     ]
    },
    "pagina": null,
@@ -1527,8 +1527,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1333,
-     1340
+     1336,
+     1343
     ]
    },
    "pagina": null,
@@ -1552,8 +1552,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1364,
-     1369
+     1367,
+     1372
     ]
    },
    "pagina": null,
@@ -1577,8 +1577,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1394,
-     1405
+     1397,
+     1408
     ]
    },
    "pagina": null,
@@ -1602,8 +1602,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1407,
-     1410
+     1410,
+     1413
     ]
    },
    "pagina": null,
@@ -1627,8 +1627,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1424,
-     1429
+     1427,
+     1432
     ]
    },
    "pagina": null,
@@ -1652,8 +1652,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1441,
-     1448
+     1444,
+     1451
     ]
    },
    "pagina": null,
@@ -1677,8 +1677,8 @@
    "localizacion": {
     "archivo": "src/chapters/methods.tex",
     "lineas": [
-     1522,
-     1529
+     1525,
+     1532
     ]
    },
    "pagina": null,

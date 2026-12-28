@@ -1235,9 +1235,11 @@ The limit $c\to 2 = \sigma+\mu$ is exact by
 \end{proof}
 
 \begin{Theorem}[Asymptotic convergence]\label{thm:Tstar-asymptotic}
-Under RH, $\lim_{n\to\infty} T^*(n)/t_n = 1$, where $\{t_n\}$ are the
-heights of non-trivial zeros. The Riemann--von Mangoldt formula gives
-$t_n\sim 2\pi n/\ln n$, and $c(n)\to 2$ ensures $T^*(n)\sim 2\pi n/\ln n$.
+$\lim_{n\to\infty} T^*(n)/t_n = 1$, where $\{t_n\}$ are the
+heights of non-trivial zeros.  The theorem is unconditional: the
+Riemann--von Mangoldt law gives $t_n\sim 2\pi n/\ln n$ with no
+hypothesis on the zeros, and $c(n)\to 2$ ensures
+$T^*(n)\sim 2\pi n/\ln n$.
 \end{Theorem}
 
 \begin{proof}
@@ -1266,8 +1268,9 @@ operators on~$\ell^2(\mathbb{N})$
 While they have not been formally verified against Mathlib---which
 at the time of writing lacks essential self-adjointness and the
 spectral theorem for unbounded operators---they depend only on two
-Lean-verified inputs: $T^*(n)\in\mathbb{R}$ (\cref{def:Tstar})
-and $T^*(n)\to\infty$ (\cref{thm:Tstar-asymptotic}).
+inputs, both established in this article and not in the Lean file:
+$T^*(n)\in\mathbb{R}$ (\cref{def:Tstar}) and $T^*(n)\to\infty$
+(\cref{thm:Tstar-asymptotic}).
 \end{Remark}
 
 \subsubsection{Setting and definitions}

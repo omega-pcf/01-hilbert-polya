@@ -241,11 +241,11 @@ theorem bias_factor_II_gt_one {n : ℝ} (hn : 3 < n) :
 
 /-- Computational verification results at 25-30 digits:
 
-  • 115 verified zeros, n = 31 to n = 10^12
+  • 39 verified heights (tests/verify_t_star.py), n = 31 to 5 × 10¹¹
   • Global maximum error: 1.681% at n ≈ 1.5 × 10⁹
   • Error < 1.7% for all verified n
   • Ratio peak T*/t_n = 1.01681 at n ≈ 1.5 × 10⁹
-  • Post-peak: confirmed decreasing ratio up to n = 10¹²
+  • Post-peak: confirmed decreasing ratio up to n = 5 × 10¹¹
   • Second T*/t_n = 1 crossing analytically predicted at n ≈ 10⁷⁷
 
   Lifecycle structure:
