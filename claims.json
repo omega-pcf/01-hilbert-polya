@@ -27,10 +27,10 @@
    "src/chapters/categorical.tex": "bf17da6b289bb90cd3119388f4f8ac8b44878772cf0d5c670e76202c283d485d",
    "src/chapters/conclusions.tex": "c55c7688b7c2073e86aa4d8b0b74ffe784156b177b24acfc9d8b4f83188f623e",
    "src/chapters/disclosure.tex": "d62bb920e601c016943b345fcd8a0e95dcc8bf6f18a53b6f6bfc86ec54093d36",
-   "src/chapters/discussion.tex": "7c7f791a8f0092936739f140f3078bf413816470b71077c08e269873e1929f73",
+   "src/chapters/discussion.tex": "942b97ffa09a6e2746e3795b1dab9f964e7308735a8fc6e50006c329b27416f8",
    "src/chapters/introduction.tex": "16700a671cd7d95a8c74c9c4c007dbf6e88a0ab8b1e125db6b1efb06e78560bb",
    "src/chapters/methods.tex": "ca9d0223afe0c1d6a68bedc5e010d5b9e24823f7e9621ad7c6b3907ea81b5607",
-   "src/chapters/results.tex": "7e5bb27010d576a5bbc5a93bfa8e70ae47e9c4a1077171470e82ce9e6ac53b9a",
+   "src/chapters/results.tex": "79c004ae5c179a7a990dbe1c72f4618bd48ec8a43c844d2a9a7e7d4f18cfb8f7",
    "src/chapters/squeeze.tex": "ad6a51ccdbb1df3294b4711c412f69eb93df53e6fea4a8ee2ac03d2f0ce2089a"
   },
   "schema": "omega-pcf/claims@1"
@@ -1702,8 +1702,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     153,
-     165
+     155,
+     167
     ]
    },
    "pagina": null,
@@ -1727,8 +1727,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     201,
-     213
+     203,
+     215
     ]
    },
    "pagina": null,
@@ -1752,8 +1752,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     256,
-     259
+     258,
+     261
     ]
    },
    "pagina": null,
