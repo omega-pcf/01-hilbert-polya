@@ -22,9 +22,16 @@ SPEC-001 §2's counting rules:
 ``estado`` translates the mark the manuscript itself carries
 (``\\tierP…``/``\\tier{X}``/``\\witness{X}`` → ``traducido`` via SPEC-001 §8's
 table, the raw mark kept in ``marca_original``, its file/line in ``attest``)
-and is never deduced: no mark → ``sin_declarar``.  ``capa_E`` collects the
-Lean names the statement prints (``\\LeanInline{…}``, ``\\witness[ids]``).
-``counts`` is computed in the same pass, never copied.
+and is never deduced: no mark → ``sin_declarar``.  This repository is
+tag-free (WD-17), so the declared overlay ``claims.declared.json`` is read
+for the nodes the manuscript does not mark: a mark, where present, still
+wins; otherwise the overlay's ``estados`` entry gives ``traducido``, its
+own line in the overlay is the ``attest``, and — for ``lean`` entries —
+``evidencia`` fills ``capa_E.lean_propio`` (a declaration of the overlay,
+never something the extractor deduces).  No entry either → ``sin_declarar``.
+``capa_E.lean_nombrado`` collects the Lean names the statement prints
+(``\\LeanInline{…}``, ``\\witness[ids]``).  ``counts`` is computed in the
+same pass, never copied.
 
 Output: ``claims.json`` at the repository root (this repo carries no
 ``data/``), written with sorted keys, fixed UTF-8 and no timestamps — two
@@ -51,10 +58,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 ROOT = "main.tex"
 OUT_PATH = REPO / "claims.json"
+DECLARED_REL = "claims.declared.json"
+DECLARED_PATH = REPO / DECLARED_REL
 PACKAGE_PATH = REPO / "package.json"
 SCHEMA = "omega-pcf/claims@1"
 GENERATOR = "scripts/generate/claims.py"
-GENERATOR_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.1.0"
 
 STMT = frozenset({"definition", "lemma", "proposition", "theorem", "corollary",
                   "conjecture", "imported", "assumption", "definicion", "lema",
@@ -332,15 +341,53 @@ def aux_pages() -> dict:
     return pages
 
 
+def load_declared() -> tuple[dict, dict]:
+    """The declared overlay (``claims.declared.json``): entries and line index.
+
+    Returns ``(entries, lines)`` — the overlay's ``estados`` map keyed by
+    node id, and the line of each id in the overlay text (the attest).  A
+    repository without the file returns two empty dicts: every unmarked node
+    stays ``sin_declarar``.
+    """
+    if not DECLARED_PATH.exists():
+        return {}, {}
+    text = DECLARED_PATH.read_text(encoding="utf-8")
+    entries = json.loads(text).get("estados", {})
+    lines = {}
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for node_id in entries:
+            if node_id not in lines and ('"%s"' % node_id) in line:
+                lines[node_id] = line_no
+    missing = [node_id for node_id in entries if node_id not in lines]
+    if missing:
+        raise SystemExit("%s: %d id(s) without a line in the text: %s"
+                         % (DECLARED_REL, len(missing), missing[:3]))
+    return entries, lines
+
+
 # ----------------------------------------------------------------- records
-def build_record(repository: str, node: dict, pages: dict) -> dict:
+def build_record(repository: str, node: dict, pages: dict,
+                 declared: dict | None = None, declared_lines: dict | None = None) -> dict:
     """One ``omega-pcf/claims@1`` node record (SPEC-001 §3 shape)."""
     etiqueta = node["etiqueta"]
+    node_id = "%s:%s" % (repository, etiqueta)
     mark = find_mark(node["body"])
+    lean_propio: list = []
     if mark:
         estado = {"attest": {"archivo": mark["archivo"], "linea": mark["linea"]},
                   "marca_original": mark["marca"],
                   "traducido": MARK_MAP.get(mark["marca"], mark["marca"])}
+    elif declared and node_id in declared:
+        entry = declared[node_id]
+        translated = entry.get("estado", "sin_declarar")
+        if translated not in STATES:
+            raise SystemExit("%s: %s: estado %r fuera de %s"
+                             % (DECLARED_REL, node_id, translated, STATES))
+        estado = {"attest": {"archivo": DECLARED_REL, "linea": (declared_lines or {})[node_id]},
+                  "marca_original": None,
+                  "traducido": translated}
+        if translated == "lean":
+            lean_propio = sorted(entry.get("evidencia", []))
     else:
         estado = {"attest": None, "marca_original": None,
                   "traducido": "sin_declarar"}
@@ -351,7 +398,7 @@ def build_record(repository: str, node: dict, pages: dict) -> dict:
     else:
         pagina, pagina_fuente = None, "sin fuente"
     tipo = "ecuacion" if node["kind"] == "eq" else TIPO[node["env"]]
-    return {"capa_E": {"lean_propio": [], "lean_nombrado": lean_names(node["body"])},
+    return {"capa_E": {"lean_propio": lean_propio, "lean_nombrado": lean_names(node["body"])},
             "estado": estado,
             "etiqueta": etiqueta,
             "extracto": extracto(node["body"]),
@@ -369,10 +416,13 @@ def build() -> dict:
     walker.run()
     pages = aux_pages()
     repository = repository_name()
-    nodes = [build_record(repository, node, pages)
+    declared, declared_lines = load_declared()
+    nodes = [build_record(repository, node, pages, declared, declared_lines)
              for node in sorted(walker.nodes, key=lambda item: item["key"])]
     inputs = dict(walker.inputs)
     inputs["package.json"] = sha256_file(PACKAGE_PATH)   # read for the repository name
+    if declared:
+        inputs[DECLARED_REL] = sha256_file(DECLARED_PATH)  # the declared overlay, when present
 
     equations = sum(1 for node in nodes if node["tipo_de_nodo"] == "ecuacion")
     imported = sum(1 for node in nodes if node["tipo_de_nodo"] == "importado")

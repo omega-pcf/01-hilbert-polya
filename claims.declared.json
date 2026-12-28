@@ -1,0 +1,823 @@
+{
+ "criteria": {
+  "abierto": "conjecture or statement the article declares open",
+  "lean": "proved: the article's proof is stated here and either a Lean declaration of lean/*.lean carries it (named in evidencia) or the proof is prose-level and the nota says so; conditional steps are named in the nota",
+  "literatura": "classical result imported (cited, with its Lean axiom where one exists)",
+  "numerico": "asserted on the strength of the reproduction script (tests/verify_t_star.py) or a quoted computation",
+  "sin_declarar": "no support assigned: definitions, glosses, or derivations with neither a Lean declaration nor a computation"
+ },
+ "estados": {
+  "01-hilbert-polya:conj:bounded-error": {
+   "estado": "abierto",
+   "evidencia": [],
+   "nota": "conjecture (M < 0.017 conjectured from the computed maximum)"
+  },
+  "01-hilbert-polya:cor:critical-dims": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:cor:identification": {
+   "estado": "lean",
+   "evidencia": [
+    "identification_is_corollary"
+   ],
+   "nota": "theorem identification_is_corollary"
+  },
+  "01-hilbert-polya:cor:no-diagonal-tower": {
+   "estado": "lean",
+   "evidencia": [
+    "no_diagonal_tower"
+   ],
+   "nota": "theorem no_diagonal_tower"
+  },
+  "01-hilbert-polya:cor:paradox-avoidance": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "prose corollary"
+  },
+  "01-hilbert-polya:cor:spectral-thm": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose corollary of thm:self-adjoint, not kernel-checked"
+  },
+  "01-hilbert-polya:cor:spectral-values": {
+   "estado": "lean",
+   "evidencia": [
+    "mu_binary",
+    "mu_ternary",
+    "sigma_ternary"
+   ],
+   "nota": "theorems mu_binary, mu_ternary, sigma_ternary"
+  },
+  "01-hilbert-polya:def:E3-point": {
+   "estado": "lean",
+   "evidencia": [
+    "E3_point",
+    "proj_E3_to_C"
+   ],
+   "nota": "structure E3_point, def proj_E3_to_C"
+  },
+  "01-hilbert-polya:def:Omega-hat": {
+   "estado": "lean",
+   "evidencia": [
+    "Omega_hat",
+    "Omega_eigenvalues"
+   ],
+   "nota": "def Omega_hat and def Omega_eigenvalues"
+  },
+  "01-hilbert-polya:def:Omega-norm-tower": {
+   "estado": "lean",
+   "evidencia": [
+    "Omega_norm"
+   ],
+   "nota": "def Omega_norm"
+  },
+  "01-hilbert-polya:def:TernaryLZero": {
+   "estado": "lean",
+   "evidencia": [
+    "TernaryLZero"
+   ],
+   "nota": "structure TernaryLZero"
+  },
+  "01-hilbert-polya:def:Tstar": {
+   "estado": "lean",
+   "evidencia": [
+    "Tstar",
+    "T_star_full"
+   ],
+   "nota": "def Tstar formalizes Regime II; Regime I (alpha(n)) is not defined in the text"
+  },
+  "01-hilbert-polya:def:ZtwentyStar": {
+   "estado": "lean",
+   "evidencia": [
+    "ZtwentyStar"
+   ],
+   "nota": "def ZtwentyStar"
+  },
+  "01-hilbert-polya:def:arith-fragment": {
+   "estado": "lean",
+   "evidencia": [
+    "ArithFragment"
+   ],
+   "nota": "inductive ArithFragment"
+  },
+  "01-hilbert-polya:def:axioms": {
+   "estado": "lean",
+   "evidencia": [
+    "i_sq",
+    "phi_sq",
+    "golden_coupling",
+    "modulus_Omega",
+    "E3_basis",
+    "phi_continued_fraction",
+    "phi_nested_radical"
+   ],
+   "nota": "the seven axioms of PCF_Complete_v11_Unified.lean"
+  },
+  "01-hilbert-polya:def:c-function": {
+   "estado": "lean",
+   "evidencia": [
+    "c_spectral"
+   ],
+   "nota": "def c_spectral"
+  },
+  "01-hilbert-polya:def:canonical-zero": {
+   "estado": "lean",
+   "evidencia": [
+    "canonical_zero"
+   ],
+   "nota": "def canonical_zero"
+  },
+  "01-hilbert-polya:def:cf-seq": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition of the sequence"
+  },
+  "01-hilbert-polya:def:component-norms": {
+   "estado": "lean",
+   "evidencia": [
+    "norm_P",
+    "norm_C",
+    "norm_F",
+    "norm_Omega_val"
+   ],
+   "nota": "norm definitions"
+  },
+  "01-hilbert-polya:def:contractive-cat": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definitional framework; ContractiveCat exists as a structure but not the definition as stated"
+  },
+  "01-hilbert-polya:def:epsilon0": {
+   "estado": "lean",
+   "evidencia": [
+    "epsilon_0"
+   ],
+   "nota": "def epsilon_0"
+  },
+  "01-hilbert-polya:def:galois-functor": {
+   "estado": "lean",
+   "evidencia": [
+    "G",
+    "G_hom",
+    "G_surj"
+   ],
+   "nota": "def G with G_hom, G_surj"
+  },
+  "01-hilbert-polya:def:golden-modulation": {
+   "estado": "lean",
+   "evidencia": [
+    "golden_class"
+   ],
+   "nota": "def golden_class"
+  },
+  "01-hilbert-polya:def:ifs": {
+   "estado": "lean",
+   "evidencia": [
+    "T_IFS"
+   ],
+   "nota": "def T_IFS"
+  },
+  "01-hilbert-polya:def:lattice-pcf": {
+   "estado": "lean",
+   "evidencia": [
+    "M_PCF",
+    "Lambda_PCF"
+   ],
+   "nota": "def M_PCF and def Lambda_PCF"
+  },
+  "01-hilbert-polya:def:legendre-5": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition, no Lean declaration"
+  },
+  "01-hilbert-polya:def:mersenne": {
+   "estado": "lean",
+   "evidencia": [
+    "mersenne",
+    "log_phi"
+   ],
+   "nota": "defs mersenne, log_phi"
+  },
+  "01-hilbert-polya:def:mersenne-correction": {
+   "estado": "lean",
+   "evidencia": [
+    "mersenne_correction"
+   ],
+   "nota": "def mersenne_correction"
+  },
+  "01-hilbert-polya:def:nr-seq": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition of the sequence"
+  },
+  "01-hilbert-polya:def:object-norm": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definitional framework, no Lean declaration"
+  },
+  "01-hilbert-polya:def:omega-root": {
+   "estado": "lean",
+   "evidencia": [
+    "eisenstein_omega"
+   ],
+   "nota": "def eisenstein_omega"
+  },
+  "01-hilbert-polya:def:projection": {
+   "estado": "lean",
+   "evidencia": [
+    "projection_PCF"
+   ],
+   "nota": "def projection_PCF"
+  },
+  "01-hilbert-polya:def:spectral-params": {
+   "estado": "lean",
+   "evidencia": [
+    "mu_n",
+    "sigma_n"
+   ],
+   "nota": "defs mu_n, sigma_n"
+  },
+  "01-hilbert-polya:def:structural-params": {
+   "estado": "lean",
+   "evidencia": [
+    "lambda_alpha",
+    "beta_0",
+    "alpha_0"
+   ],
+   "nota": "defs lambda_alpha, beta_0, alpha_0"
+  },
+  "01-hilbert-polya:def:tau-pcf": {
+   "estado": "lean",
+   "evidencia": [
+    "tau_PCF"
+   ],
+   "nota": "def tau_PCF"
+  },
+  "01-hilbert-polya:def:tower-params": {
+   "estado": "lean",
+   "evidencia": [
+    "lambda_log",
+    "epsilon_scale",
+    "M_sigma"
+   ],
+   "nota": "defs lambda_log, epsilon_scale, M_sigma"
+  },
+  "01-hilbert-polya:def:two-level-norms": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition, no Lean declaration"
+  },
+  "01-hilbert-polya:eq:HPCF-spectral": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition of the diagonal operator; no Lean definition of H_PCF"
+  },
+  "01-hilbert-polya:eq:Tstar-example": {
+   "estado": "numerico",
+   "evidencia": [],
+   "nota": "T*(31) against t_31, reproduced by tests/verify_t_star.py"
+  },
+  "01-hilbert-polya:eq:alpha0-structural": {
+   "estado": "lean",
+   "evidencia": [
+    "alpha_0_structural"
+   ],
+   "nota": "structural derivation of alpha_0"
+  },
+  "01-hilbert-polya:eq:domain-HPCF": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "definition of the domain; no Lean definition"
+  },
+  "01-hilbert-polya:eq:explicit-formula": {
+   "estado": "literatura",
+   "evidencia": [],
+   "nota": "von Mangoldt explicit formula, cited in the background"
+  },
+  "01-hilbert-polya:eq:pentagon-phi-derivation": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "elementary derivation, no Lean declaration"
+  },
+  "01-hilbert-polya:eq:triple": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "notational gloss of the tripartite triple"
+  },
+  "01-hilbert-polya:lem:c-convergence": {
+   "estado": "lean",
+   "evidencia": [
+    "c_tendsto_two",
+    "c_minus_two_rate"
+   ],
+   "nota": "theorems c_tendsto_two, c_minus_two_rate"
+  },
+  "01-hilbert-polya:lem:cf-bounds": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:lem:diagonal-contraction": {
+   "estado": "lean",
+   "evidencia": [
+    "diagonal_contraction"
+   ],
+   "nota": "theorem diagonal_contraction"
+  },
+  "01-hilbert-polya:lem:nr-bounds": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:lem:phi-cf": {
+   "estado": "lean",
+   "evidencia": [
+    "phi_sq"
+   ],
+   "nota": "phi_sq gives phi^2 = phi + 1, the equivalent form; the limit axiom is phi_continued_fraction"
+  },
+  "01-hilbert-polya:lem:phi-nr": {
+   "estado": "lean",
+   "evidencia": [
+    "phi_sq",
+    "phi_nested_radical"
+   ],
+   "nota": "continuation of phi_sq; nr limit is the axiom phi_nested_radical"
+  },
+  "01-hilbert-polya:lem:tower-properties": {
+   "estado": "lean",
+   "evidencia": [
+    "Omega_norm_pos",
+    "Omega_norm_lt_one",
+    "Omega_norm_decreasing",
+    "Omega_norm_tendsto_zero"
+   ],
+   "nota": "the tower lemmas"
+  },
+  "01-hilbert-polya:lem:tower-recurrence": {
+   "estado": "lean",
+   "evidencia": [
+    "epsilon_recurrence"
+   ],
+   "nota": "declared as def epsilon_recurrence"
+  },
+  "01-hilbert-polya:prop:E3-basis": {
+   "estado": "lean",
+   "evidencia": [
+    "E3_basis"
+   ],
+   "nota": "axiom E3_basis"
+  },
+  "01-hilbert-polya:prop:Omega-hat-re": {
+   "estado": "lean",
+   "evidencia": [
+    "Omega_hat_0_re",
+    "Omega_hat_unique_positive_re"
+   ],
+   "nota": "theorems Omega_hat_0_re, Omega_hat_unique_positive_re"
+  },
+  "01-hilbert-polya:prop:ZtwentyStar-card": {
+   "estado": "lean",
+   "evidencia": [
+    "ZtwentyStar_card"
+   ],
+   "nota": "theorem ZtwentyStar_card"
+  },
+  "01-hilbert-polya:prop:add-destroyed": {
+   "estado": "lean",
+   "evidencia": [
+    "mul_preserved_Z20",
+    "add_destroyed"
+   ],
+   "nota": "theorems mul_preserved_Z20, add_destroyed"
+  },
+  "01-hilbert-polya:prop:artin-golden": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:bounds-independent": {
+   "estado": "lean",
+   "evidencia": [
+    "bound_alone_insufficient",
+    "companion_alone_insufficient"
+   ],
+   "nota": "theorems bound_alone_insufficient, companion_alone_insufficient"
+  },
+  "01-hilbert-polya:prop:canonical-zero-works": {
+   "estado": "lean",
+   "evidencia": [
+    "canonical_zero_works"
+   ],
+   "nota": "theorem canonical_zero_works"
+  },
+  "01-hilbert-polya:prop:certainty": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:compact-resolvent": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose argument, not kernel-checked"
+  },
+  "01-hilbert-polya:prop:contraction-factor": {
+   "estado": "lean",
+   "evidencia": [
+    "contraction_factor",
+    "U_strict_contraction"
+   ],
+   "nota": "theorems contraction_factor, U_strict_contraction"
+  },
+  "01-hilbert-polya:prop:critical-mediator": {
+   "estado": "lean",
+   "evidencia": [
+    "norm_Omega_is_half"
+   ],
+   "nota": "the modulus value is Lean; the necessary-and-sufficient claim is prose"
+  },
+  "01-hilbert-polya:prop:cyclotomic": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:density": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose asymptotic from the Riemann-von Mangoldt law"
+  },
+  "01-hilbert-polya:prop:equiv-obstructions": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:exponent-two": {
+   "estado": "lean",
+   "evidencia": [
+    "target_exponent_two",
+    "golden_group_exponent_two"
+   ],
+   "nota": "theorems on exponent two"
+  },
+  "01-hilbert-polya:prop:fiber-partition": {
+   "estado": "lean",
+   "evidencia": [
+    "fibers_exhaustive",
+    "G_fibers_partition"
+   ],
+   "nota": "theorem fibers_exhaustive, G_fibers_partition"
+  },
+  "01-hilbert-polya:prop:fragment-mu": {
+   "estado": "lean",
+   "evidencia": [
+    "fragment_mu_ternary"
+   ],
+   "nota": "theorem fragment_mu_ternary"
+  },
+  "01-hilbert-polya:prop:galois-contraction": {
+   "estado": "lean",
+   "evidencia": [
+    "G_surj",
+    "ker_G_size",
+    "contraction_factor"
+   ],
+   "nota": "the Galois facts and the factor 2 are Lean"
+  },
+  "01-hilbert-polya:prop:golden-unique": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "uniqueness of the positive solution, no Lean declaration"
+  },
+  "01-hilbert-polya:prop:hausdorff": {
+   "estado": "lean",
+   "evidencia": [
+    "hausdorff_dim_eq"
+   ],
+   "nota": "theorem hausdorff_dim_eq"
+  },
+  "01-hilbert-polya:prop:hilb-level": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:met-level": {
+   "estado": "lean",
+   "evidencia": [
+    "met_level"
+   ],
+   "nota": "theorem met_level"
+  },
+  "01-hilbert-polya:prop:omega-properties": {
+   "estado": "lean",
+   "evidencia": [
+    "w_properties"
+   ],
+   "nota": "private theorem w_properties"
+  },
+  "01-hilbert-polya:prop:pentagon-phi": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:pentagonal-planes": {
+   "estado": "lean",
+   "evidencia": [
+    "pentagonal_planes"
+   ],
+   "nota": "theorem pentagonal_planes"
+  },
+  "01-hilbert-polya:prop:premise-A": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "Premise A: enters the Lean as TernaryLZero.bounded_by_mu, not proved there"
+  },
+  "01-hilbert-polya:prop:premise-B": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "Premise B: derived from Premise A and the Hecke axiom"
+  },
+  "01-hilbert-polya:prop:premises-satisfiable": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:set-level": {
+   "estado": "lean",
+   "evidencia": [
+    "lawvere_binary_permits"
+   ],
+   "nota": "theorem lawvere_binary_permits"
+  },
+  "01-hilbert-polya:prop:sextuple-8": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:prop:simple-eigenvalues": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose argument, not kernel-checked"
+  },
+  "01-hilbert-polya:prop:spectral-embedding": {
+   "estado": "lean",
+   "evidencia": [
+    "spectral_mapping"
+   ],
+   "nota": "theorem spectral_mapping"
+  },
+  "01-hilbert-polya:prop:spectral-gap": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose asymptotic from the Riemann-von Mangoldt law"
+  },
+  "01-hilbert-polya:prop:spectral-identities": {
+   "estado": "lean",
+   "evidencia": [
+    "sigma_plus_mu",
+    "spectral_uniqueness"
+   ],
+   "nota": "sigma + mu = 2 and the spectral system"
+  },
+  "01-hilbert-polya:prop:spectral-involution": {
+   "estado": "lean",
+   "evidencia": [
+    "spectral_completeness"
+   ],
+   "nota": "restates spectral_completeness"
+  },
+  "01-hilbert-polya:prop:spectral-uniqueness": {
+   "estado": "lean",
+   "evidencia": [
+    "spectral_uniqueness"
+   ],
+   "nota": "theorem spectral_uniqueness"
+  },
+  "01-hilbert-polya:prop:tower-base": {
+   "estado": "lean",
+   "evidencia": [
+    "tower_base_is_mu3"
+   ],
+   "nota": "theorem tower_base_is_mu3"
+  },
+  "01-hilbert-polya:prop:vigesimal": {
+   "estado": "lean",
+   "evidencia": [
+    "ZtwentyStar_card",
+    "beta_0_from_card"
+   ],
+   "nota": "cardinality and beta_0; the totient identity is prose"
+  },
+  "01-hilbert-polya:thm:Tstar-asymptotic": {
+   "estado": "lean",
+   "evidencia": [
+    "c_tendsto_two",
+    "Tstar_tendsto_atTop"
+   ],
+   "nota": "prose proof; the Riemann-von Mangoldt step is literature and not in Lean"
+  },
+  "01-hilbert-polya:thm:abstract-squeeze": {
+   "estado": "lean",
+   "evidencia": [
+    "rh_squeeze"
+   ],
+   "nota": "the squeeze is Lean (rh_squeeze) for the TernaryLZero predicate"
+  },
+  "01-hilbert-polya:thm:arity-transition": {
+   "estado": "sin_declarar",
+   "evidencia": [],
+   "nota": "no Lean declaration"
+  },
+  "01-hilbert-polya:thm:arity-unique": {
+   "estado": "lean",
+   "evidencia": [
+    "arity_unique"
+   ],
+   "nota": "theorem arity_unique"
+  },
+  "01-hilbert-polya:thm:bias-decomposition": {
+   "estado": "lean",
+   "evidencia": [
+    "bias_factor_I",
+    "bias_factor_II"
+   ],
+   "nota": "definitions in Lean; the decomposition is algebraic"
+  },
+  "01-hilbert-polya:thm:cat-limit": {
+   "estado": "lean",
+   "evidencia": [
+    "categorical_limit_theorem",
+    "Omega_norm_tendsto_zero"
+   ],
+   "nota": "theorems categorical_limit_theorem, Omega_norm_tendsto_zero"
+  },
+  "01-hilbert-polya:thm:cf-converges": {
+   "estado": "lean",
+   "evidencia": [
+    "phi_continued_fraction"
+   ],
+   "nota": "axiom phi_continued_fraction"
+  },
+  "01-hilbert-polya:thm:domain-dense": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose proof (rmk:scope-sa: standard result, not kernel-checked)"
+  },
+  "01-hilbert-polya:thm:ess-sa": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose proof (rmk:scope-sa: not kernel-checked)"
+  },
+  "01-hilbert-polya:thm:fixed-point": {
+   "estado": "lean",
+   "evidencia": [
+    "limit_equals_functional_eq_fixed_point"
+   ],
+   "nota": "the fixed-point identity is Lean; prose otherwise"
+  },
+  "01-hilbert-polya:thm:full-chain": {
+   "estado": "lean",
+   "evidencia": [
+    "full_deductive_chain"
+   ],
+   "nota": "theorem full_deductive_chain"
+  },
+  "01-hilbert-polya:thm:golden-prime-classes": {
+   "estado": "lean",
+   "evidencia": [
+    "primes_land_in_ZtwentyStar"
+   ],
+   "nota": "the residue statement is Lean; the trigonometric formula is prose"
+  },
+  "01-hilbert-polya:thm:hecke": {
+   "estado": "literatura",
+   "evidencia": [
+    "hecke_1920"
+   ],
+   "nota": "Hecke 1920; assumed as axiom hecke_1920"
+  },
+  "01-hilbert-polya:thm:hecke-app": {
+   "estado": "literatura",
+   "evidencia": [
+    "hecke_1920"
+   ],
+   "nota": "Hecke 1920; assumed as axiom hecke_1920"
+  },
+  "01-hilbert-polya:thm:hermiticity": {
+   "estado": "lean",
+   "evidencia": [
+    "Tstar_gt_zero"
+   ],
+   "nota": "prose proof; realness is Lean (Tstar_gt_zero)"
+  },
+  "01-hilbert-polya:thm:hypercube": {
+   "estado": "lean",
+   "evidencia": [
+    "hypercube_card"
+   ],
+   "nota": "theorem hypercube_card"
+  },
+  "01-hilbert-polya:thm:log-correspondence": {
+   "estado": "lean",
+   "evidencia": [
+    "golden_mersenne_correspondence"
+   ],
+   "nota": "declared as def golden_mersenne_correspondence"
+  },
+  "01-hilbert-polya:thm:main-intro": {
+   "estado": "lean",
+   "evidencia": [
+    "rh_squeeze_via_hecke",
+    "master_bridge_v11"
+   ],
+   "nota": "squeeze; Premise A enters as a premise (TernaryLZero.bounded_by_mu)"
+  },
+  "01-hilbert-polya:thm:master-bridge": {
+   "estado": "lean",
+   "evidencia": [
+    "master_bridge_v11"
+   ],
+   "nota": "theorem master_bridge_v11"
+  },
+  "01-hilbert-polya:thm:mersenne-bridge": {
+   "estado": "lean",
+   "evidencia": [
+    "mersenne_bridge"
+   ],
+   "nota": "theorem mersenne_bridge"
+  },
+  "01-hilbert-polya:thm:no-diagonal": {
+   "estado": "lean",
+   "evidencia": [
+    "no_diagonal_tower",
+    "lawvere_ternary_blocks"
+   ],
+   "nota": "the tower form is Lean; the general statement is prose"
+  },
+  "01-hilbert-polya:thm:nr-converges": {
+   "estado": "lean",
+   "evidencia": [
+    "phi_nested_radical"
+   ],
+   "nota": "axiom phi_nested_radical"
+  },
+  "01-hilbert-polya:thm:omega-master": {
+   "estado": "lean",
+   "evidencia": [
+    "Omega_hat_unique_positive_re",
+    "Omega_hat_0_re"
+   ],
+   "nota": "partial: the five listed properties are assembled in prose"
+  },
+  "01-hilbert-polya:thm:peaked-bias": {
+   "estado": "numerico",
+   "evidencia": [],
+   "nota": "verified by the reproduction script (phases by range)"
+  },
+  "01-hilbert-polya:thm:rh-contradiction": {
+   "estado": "lean",
+   "evidencia": [
+    "rh_by_contradiction"
+   ],
+   "nota": "theorem rh_by_contradiction"
+  },
+  "01-hilbert-polya:thm:rh-spectral": {
+   "estado": "lean",
+   "evidencia": [
+    "riemann_hypothesis_spectral",
+    "Omega_hat_unique_positive_re"
+   ],
+   "nota": "the Lean statement is about Omega_hat(k), k : Fin 3; the identification with zeros is the paper's premise"
+  },
+  "01-hilbert-polya:thm:rh-squeeze": {
+   "estado": "lean",
+   "evidencia": [
+    "rh_squeeze",
+    "rh_squeeze_via_hecke"
+   ],
+   "nota": "theorems rh_squeeze, rh_squeeze_via_hecke"
+  },
+  "01-hilbert-polya:thm:self-adjoint": {
+   "estado": "lean",
+   "evidencia": [],
+   "nota": "prose proof (rmk:scope-sa: not kernel-checked)"
+  },
+  "01-hilbert-polya:thm:zeta-factorization": {
+   "estado": "lean",
+   "evidencia": [
+    "char_self_dual"
+   ],
+   "nota": "the real-character step is Lean (char_self_dual); the Euler product map is prose"
+  },
+  "01-hilbert-polya:thm:zeta-forced": {
+   "estado": "lean",
+   "evidencia": [
+    "primes_land_in_ZtwentyStar"
+   ],
+   "nota": "theorem primes_land_in_ZtwentyStar"
+  }
+ },
+ "repository": "01-hilbert-polya",
+ "schema": "omega-pcf/claims-declared@1"
+}

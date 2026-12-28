@@ -5,19 +5,20 @@
   "nodes": 120,
   "own": 113,
   "per_state": {
-   "abierto": 0,
-   "lean": 0,
-   "literatura": 0,
-   "numerico": 0,
-   "sin_declarar": 120
+   "abierto": 1,
+   "lean": 88,
+   "literatura": 3,
+   "numerico": 2,
+   "sin_declarar": 26
   },
-  "sin_declarar": 120,
+  "sin_declarar": 26,
   "sin_etiqueta": 0,
   "statements": 113
  },
  "header": {
-  "generated_by": "scripts/generate/claims.py@1.0.0",
+  "generated_by": "scripts/generate/claims.py@1.1.0",
   "inputs": {
+   "claims.declared.json": "3a334ae4220c7254846c4681f6ee22aa2bf7fa57f2eba1f81897c0416a17276c",
    "main.tex": "27769c2be6bc779c6b7291f39610a585c4dcd4764e41086c328f280e4627e2a5",
    "package.json": "6409e8c71d47515558ad3ff5ff5d9e52097f9682ec9fe21467a13bf7894f5ac0",
    "src/chapters/abstract.tex": "e22be8b10dc0e8fa0bfc3c4440bc4144035bd5e719a831b226749a660f8a7355",
@@ -42,9 +43,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 294
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "literatura"
    },
    "etiqueta": "eq:explicit-formula",
    "extracto": "\\psi(x) = x - \\sum_\\rho \\frac{x^\\rho}{\\rho} - \\log(2\\pi) - \\tfrac{1}{2}\\log(1-x^{-2}),",
@@ -64,12 +68,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "master_bridge_v11",
+     "rh_squeeze_via_hecke"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 728
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:main-intro",
    "extracto": "\\label{thm:main-intro} Within the PCF categorical framework, let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Then $\\mathrm{Re}(\\rho)=1/2$.",
@@ -92,7 +102,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 304
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -114,12 +127,23 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "E3_basis",
+     "golden_coupling",
+     "i_sq",
+     "modulus_Omega",
+     "phi_continued_fraction",
+     "phi_nested_radical",
+     "phi_sq"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 105
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:axioms",
    "extracto": "The PCF framework rests on the following axioms and definitions: \\begin{align} i^2 &= -1, \\label{eq:i-sq} \\\\ \\golden^2 &= \\golden + 1, \\label{eq:phi-sq} \\\\ \\mathrm{fib}(0) = 0,\\quad \\mathrm{fib}(1) = ",
@@ -139,12 +163,20 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "norm_C",
+     "norm_F",
+     "norm_Omega_val",
+     "norm_P"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 137
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:component-norms",
    "extracto": "The three factors carry canonical norms: \\begin{align} \\norm{P} &= \\frac{1}{\\sqrt{3}}, \\label{eq:norm-P} \\\\ \\norm{C} &= 1, \\label{eq:norm-C} \\\\ \\norm{F} &= \\frac{\\sqrt{3}}{2}. \\label{eq:norm-F} \\end{a",
@@ -167,7 +199,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 215
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -192,7 +227,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 147
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -214,12 +252,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "E3_basis"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 366
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:E3-basis",
    "extracto": "The space $\\Ecube$ (\\cref{def:axioms}, \\cref{eq:E3}) admits the basis $\\{1,\\, i,\\, \\golden\\}$.",
@@ -239,12 +282,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "phi_sq"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 334
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:phi-cf",
    "extracto": "\\begin{equation}\\label{eq:phi-continued-frac} \\golden = 1 + \\frac{1}{\\golden}. \\end{equation}",
@@ -264,12 +312,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "phi_nested_radical",
+     "phi_sq"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 341
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:phi-nr",
    "extracto": "\\begin{equation}\\label{eq:phi-nested-radical} \\golden = \\sqrt{1+\\golden}. \\end{equation}",
@@ -292,7 +346,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 488
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -317,7 +374,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 132
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -342,7 +402,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 317
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -364,12 +427,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "phi_continued_fraction"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 655
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:cf-converges",
    "extracto": "\\label{thm:cf-converges} The sequence $\\mathrm{cf}(n)$ is Cauchy and $\\mathrm{cf}(n)\\to\\golden$ as $n\\to\\infty$.",
@@ -392,7 +460,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 210
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -417,7 +488,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 329
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -439,12 +513,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "phi_nested_radical"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 758
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:nr-converges",
    "extracto": "\\label{thm:nr-converges} $\\mathrm{nr}(n)\\to\\golden$ as $n\\to\\infty$.",
@@ -464,12 +543,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "projection_PCF"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 227
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:projection",
    "extracto": "\\begin{equation}\\label{eq:projection-pcf} \\pi_{\\mathrm{PCF}}(a,b,c) = \\frac{ab}{c\\sqrt{3}} \\cdot\\frac{\\pi}{3}. \\end{equation}",
@@ -489,12 +573,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "epsilon_0"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 152
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:epsilon0",
    "extracto": "\\begin{equation}\\label{eq:epsilon0} \\varepsilon_0 = \\frac{\\ln\\golden}{6\\sqrt{3}}. \\end{equation}",
@@ -514,12 +603,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "eisenstein_omega"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 220
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:omega-root",
    "extracto": "\\begin{equation}\\label{eq:omega-root} \\omega = e^{2\\pi i/3}. \\end{equation}",
@@ -539,12 +633,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_eigenvalues",
+     "Omega_hat"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 61
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:Omega-hat",
    "extracto": "The diagonal matrix and its eigenvalue map: \\begin{align} \\OmH &= \\tfrac{1}{2}\\,\\mathrm{diag}(1,\\,\\omega,\\,\\omega^2), \\label{eq:Omega-hat-matrix} \\\\ \\OmH(k) &= \\tfrac{1}{2}\\,\\omega^k, \\qquad k\\in\\{0,1",
@@ -564,12 +664,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Lambda_PCF",
+     "M_PCF"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 182
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:lattice-pcf",
    "extracto": "\\begin{align} M_{\\mathrm{PCF}} &= \\frac{6\\sqrt{3}\\,\\pi}{\\ln\\golden}, \\label{eq:M-pcf} \\\\ \\Lambda_{\\mathrm{PCF}} &= \\langle M_{\\mathrm{PCF}},\\; M_{\\mathrm{PCF}}\\cdot i\\rangle. \\label{eq:Lambda-pcf} \\en",
@@ -589,12 +695,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "tau_PCF"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 251
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:tau-pcf",
    "extracto": "\\begin{align} \\tau_{\\mathrm{PCF}} &= i, \\label{eq:tau-pcf} \\\\ \\omega_E &= e^{2\\pi i/3} \\qquad\\text{(Eisenstein, coincides with~\\cref{eq:omega-root})}, \\label{eq:eisenstein-omega} \\\\ \\text{eigenvalues ",
@@ -614,12 +725,19 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "M_sigma",
+     "epsilon_scale",
+     "lambda_log"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 258
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:tower-params",
    "extracto": "\\begin{align} \\lambda_{\\log} &= \\frac{\\ln 2}{\\ln\\golden}, \\label{eq:lambda-log} \\\\ \\varepsilon(\\sigma) &= \\varepsilon_0\\cdot\\golden^\\sigma, \\label{eq:epsilon-sigma} \\\\ M_\\sigma &= \\golden^\\sigma \\cdot",
@@ -639,12 +757,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "epsilon_recurrence"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 359
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:tower-recurrence",
    "extracto": "\\begin{equation}\\label{eq:tower-recurrence} \\varepsilon(\\sigma+1) = \\golden\\cdot\\varepsilon(\\sigma). \\end{equation}",
@@ -664,12 +787,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "log_phi",
+     "mersenne"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 195
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:mersenne",
    "extracto": "\\begin{align} M(p) &= 2^p - 1, \\label{eq:mersenne-def} \\\\ \\log_\\golden(x) &= \\frac{\\ln x}{\\ln\\golden}. \\label{eq:log-phi} \\end{align}",
@@ -689,12 +818,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "mersenne_bridge"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 743
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:mersenne-bridge",
    "extracto": "\\begin{equation}\\label{eq:mersenne-bridge} \\golden^{\\lambda_{\\log}} = 2, \\qquad\\text{where } \\lambda_{\\log} = \\frac{\\ln 2}{\\ln\\golden} \\approx 1.440 \\;\\text{(\\cref{eq:lambda-log})}. \\end{equation}",
@@ -714,12 +848,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "golden_mersenne_correspondence"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 721
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:log-correspondence",
    "extracto": "There exists a correspondence $\\Phi\\colon\\sigma\\mapsto p_\\sigma$ between levels of the golden tower $R_\\sigma = 3\\golden^\\sigma$ and prime exponents of Mersenne primes $M_p = 2^p - 1$, determined by: ",
@@ -739,12 +878,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "norm_Omega_is_half"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 434
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:critical-mediator",
    "extracto": "The modulus $\\norm{\\Omega} = 1/2 = 2^{-1}$ (\\cref{eq:norm-Omega-half}) is necessary and sufficient for the golden-Mersenne correspondence~\\cref{eq:log-correspondence}: it simultaneously encodes $S_3$ ",
@@ -764,12 +908,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "T_IFS"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 175
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:ifs",
    "extracto": "Let $v_k = \\OmH(k)$ be the eigenvalues~\\cref{eq:Omega-hat-eigenvalues}. The iterated function system is: \\begin{equation}\\label{eq:ifs} T_k(z) = \\tfrac{1}{2}(z - v_k) + v_k, \\qquad k\\in\\{0,1,2\\}. \\end",
@@ -789,12 +938,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "hausdorff_dim_eq"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 493
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:hausdorff",
    "extracto": "\\label{prop:hausdorff} \\begin{equation}\\label{eq:hausdorff-dim} \\dim_H = \\frac{\\ln 3}{\\ln 2}, \\qquad\\text{satisfying}\\quad 2^{\\dim_H} = 3. \\end{equation}",
@@ -814,12 +968,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "E3_point",
+     "proj_E3_to_C"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 53
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:E3-point",
    "extracto": "An $\\Ecube$-point is a triple $(x,y,\\golden y)\\in\\Ecube$ (cf.~\\cref{eq:E3}), with projection: \\begin{equation}\\label{eq:proj-E3-to-C} \\pi\\colon \\Ecube\\to\\mathbb{C}, \\qquad (x,y,\\golden y)\\mapsto x + i",
@@ -842,7 +1002,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 416
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -867,7 +1030,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 15
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -889,12 +1055,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "hypercube_card"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 714
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:hypercube",
    "extracto": "The $k$-dimensional hypercube $H_k = \\{0,1\\}^k$ has $2^k$ vertices. In particular $|H_3| = 2^3 = 8$ and $|H_5| = 2^5 = 32$.",
@@ -914,12 +1085,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "pentagonal_planes"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 524
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:pentagonal-planes",
    "extracto": "The number of distinct axis-aligned plane orientations in $H_5$ is $\\binom{5}{2} = 10 = 2\\times 5$, linking binary and pentagonal structure.",
@@ -939,12 +1115,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "ZtwentyStar_card",
+     "beta_0_from_card"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 604
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:vigesimal",
    "extracto": "$20 = 4\\times 5 = 2^2\\times 5$, with Euler totient \\begin{equation}\\label{eq:vigesimal-totient} \\varphi(20) = \\varphi(4)\\cdot\\varphi(5) = 2\\cdot 4 = 8 = 2^3. \\end{equation} The group of units $\\Ztwent",
@@ -967,7 +1149,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 553
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -992,7 +1177,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 519
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1017,7 +1205,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 299
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1039,12 +1230,19 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "G_surj",
+     "contraction_factor",
+     "ker_G_size"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 479
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:galois-contraction",
    "extracto": "The Galois functor $G: \\Ztwenty \\twoheadrightarrow \\mathbb{Z}_2 \\times \\mathbb{Z}_2$ induces a contraction of the spectral volume by a factor of 2, corresponding to the common modulus $\\mu = 1/2$.",
@@ -1064,12 +1262,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "primes_land_in_ZtwentyStar"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 686
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:golden-prime-classes",
    "extracto": "\\label{thm:golden-prime-classes} For primes $p>5$, the residue $p\\bmod 20\\in\\Ztwenty$ is governed by the golden ratio through: \\begin{equation}\\label{eq:golden-prime-function} G(p) = 2\\sin\\!\\Bigl(\\fra",
@@ -1092,7 +1295,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 441
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1117,7 +1323,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 190
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1142,7 +1351,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 396
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1164,12 +1376,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "sigma_plus_mu",
+     "spectral_uniqueness"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 575
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:spectral-identities",
    "extracto": "The PCF invariants $\\mu = 1/2$, $\\sigma = 3/2$ (\\cref{eq:mu-ternary,eq:sigma-ternary}) satisfy: \\begin{align} \\sigma + \\mu &= 2 = \\dim_{\\mathbb{R}}(\\mathbb{C}), \\label{eq:sigma-plus-mu} \\\\ \\sigma - \\m",
@@ -1189,12 +1407,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "c_spectral"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 118
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:c-function",
    "extracto": "\\begin{equation}\\label{eq:c-function} c(n,\\alpha,\\beta) = 2 + \\frac{\\alpha}{1+\\beta\\ln n}. \\end{equation}",
@@ -1214,12 +1437,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "mersenne_correction"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 203
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:mersenne-correction",
    "extracto": "For $n\\in\\mathbb{N}$, let $\\delta_M(n) := \\min_{p\\in S}|n - M_p|$ where $S = \\{2,3,5,7,13,17,19,31\\}$. The correction: \\begin{equation}\\label{eq:mersenne-correction} C_M(n) = 1 + \\varepsilon_M\\cdot e^",
@@ -1239,12 +1467,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "golden_class"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 168
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:golden-modulation",
    "extracto": "\\begin{equation}\\label{eq:golden-modulation} M_G(n) = \\begin{cases} 1 & \\text{if } n\\bmod 20 \\in \\Ztwenty, \\\\ 0.995 & \\text{otherwise}. \\end{cases} \\end{equation}",
@@ -1264,12 +1497,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "T_star_full",
+     "Tstar"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 83
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:Tstar",
    "extracto": "The operator has two regimes, with transition at $n = 30$ (the last index in generation $G_4 = \\{16,\\ldots,31\\}$ before the pentagonal threshold $2^5 = 32$): \\medskip\\noindent \\textbf{Regime~I} ($n\\le",
@@ -1289,12 +1528,19 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "alpha_0",
+     "beta_0",
+     "lambda_alpha"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 242
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:structural-params",
    "extracto": "\\begin{align} \\lambda_\\alpha &= 20 \\qquad\\text{(vigesimal period)}, \\label{eq:lambda-alpha} \\\\ \\beta_0 &= \\frac{1}{8} = \\frac{1}{|\\Ztwenty|} \\qquad\\text{(inverse group order)}, \\label{eq:beta0} \\\\ \\al",
@@ -1314,12 +1560,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "alpha_0_structural"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 282
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "eq:alpha0-structural",
    "extracto": "\\alpha_0 = \\sigma_3 - \\frac{\\mu_3}{\\lambda_\\alpha} = \\frac{3}{2} - \\frac{1/2}{20} = \\frac{59}{40}.",
@@ -1342,9 +1593,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 277
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "numerico"
    },
    "etiqueta": "eq:Tstar-example",
    "extracto": "T^*(31) = c(31)\\cdot\\frac{\\pi\\cdot 31}{\\ln(31/2 + 3/2)} = c(31)\\cdot\\frac{31\\pi}{\\ln 17},",
@@ -1364,12 +1618,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "c_minus_two_rate",
+     "c_tendsto_two"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 309
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:c-convergence",
    "extracto": "$c(n,\\alpha_0,\\beta_0) \\to 2 = \\sigma + \\mu$ (\\cref{eq:sigma-plus-mu}) as $n\\to\\infty$, with rate $O(1/\\ln n)$.",
@@ -1389,12 +1649,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Tstar_tendsto_atTop",
+     "c_tendsto_two"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 612
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:Tstar-asymptotic",
    "extracto": "$\\lim_{n\\to\\infty} T^*(n)/t_n = 1$, where $\\{t_n\\}$ are the heights of non-trivial zeros. The theorem is unconditional: the Riemann--von Mangoldt law gives $t_n\\sim 2\\pi n/\\ln n$ with no hypothesis on",
@@ -1417,7 +1683,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 272
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1442,7 +1711,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 289
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -1467,9 +1739,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 662
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:domain-dense",
    "extracto": "$\\mathcal{D}$ is dense in~$\\mathcal{H}$.",
@@ -1489,12 +1764,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Tstar_gt_zero"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 707
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:hermiticity",
    "extracto": "$\\tilde{H}_{\\mathrm{PCF}}$ is symmetric on~$\\mathcal{D}$: for all $\\psi,\\phi\\in\\mathcal{D}$, \\[ \\langle\\psi,\\,\\tilde{H}_{\\mathrm{PCF}}\\,\\phi\\rangle = \\langle\\tilde{H}_{\\mathrm{PCF}}\\,\\psi,\\,\\phi\\rangl",
@@ -1517,9 +1797,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 801
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:self-adjoint",
    "extracto": "$\\tilde{H}_{\\mathrm{PCF}}$ is self-adjoint: \\[ \\tilde{H}_{\\mathrm{PCF}}^{\\,*} = \\tilde{H}_{\\mathrm{PCF}}, \\qquad \\operatorname{dom}(\\tilde{H}_{\\mathrm{PCF}}^{\\,*}) = \\mathcal{D}. \\]",
@@ -1542,9 +1825,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 667
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:ess-sa",
    "extracto": "The restriction $\\tilde{H}_{\\mathrm{PCF}}\\!\\upharpoonright_{\\mathcal{D}_0}$ is essentially self-adjoint: its closure equals~$\\tilde{H}_{\\mathrm{PCF}}$.",
@@ -1567,9 +1853,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 39
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "cor:spectral-thm",
    "extracto": "All spectral values of~$\\tilde{H}_{\\mathrm{PCF}}$ are real. By the spectral theorem for unbounded self-adjoint operators~\\cite{REED1972249}, there exists a unique projection-valued measure~$E$ on~$\\ma",
@@ -1592,9 +1881,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 558
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:simple-eigenvalues",
    "extracto": "The eigenvalues of~$\\tilde{H}_{\\mathrm{PCF}}$ are simple: $T^*(n)\\neq T^*(m)$ for $n\\neq m$.",
@@ -1617,9 +1909,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 421
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:compact-resolvent",
    "extracto": "For $z\\notin\\sigma(\\tilde{H}_{\\mathrm{PCF}})$, the resolvent $(\\tilde{H}_{\\mathrm{PCF}} - zI)^{-1}$ is compact. The spectrum is purely discrete: no continuous or residual spectrum exists.",
@@ -1642,9 +1937,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 570
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:spectral-gap",
    "extracto": "The mean eigenvalue spacing satisfies \\begin{equation}\\label{eq:spectral-gap} T^*(n+1) - T^*(n) \\;\\sim\\; \\frac{2\\pi}{\\ln n} \\qquad (n\\to\\infty), \\end{equation} coinciding with the mean spacing of the ",
@@ -1667,9 +1965,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 446
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:density",
    "extracto": "$N_{\\mathrm{PCF}}(T) := \\#\\{n\\in\\mathbb{N} : T^*(n)\\le T\\}$ satisfies \\begin{equation}\\label{eq:density} N_{\\mathrm{PCF}}(T) \\;\\sim\\; \\frac{T}{2\\pi}\\ln T \\qquad (T\\to\\infty), \\end{equation} the same l",
@@ -1689,12 +1990,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "bias_factor_I",
+     "bias_factor_II"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 639
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:bias-decomposition",
    "extracto": "For $n > 30$ (Regime~II): \\begin{equation}\\label{eq:bias-decomp} \\frac{T^*(n)}{t_n} = \\underbrace{\\frac{c(n)}{2}}_{\\substack{\\text{Factor~I:}\\\\\\text{spectral}\\\\\\text{modulation}}} \\;\\cdot\\; \\underbrac",
@@ -1717,9 +2024,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 773
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "numerico"
    },
    "etiqueta": "thm:peaked-bias",
    "extracto": "The ratio $R(n) = T^*(n)/t_n$ satisfies: \\emph{(1)} $R(n) < 1$ for $n \\lesssim 5 \\times 10^3$ \\textup{(Factor~III dominates)}. \\emph{(2)} $R(n) > 1$ and increasing for $5 \\times 10^3 \\lesssim n \\lesss",
@@ -1742,9 +2052,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 10
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "abierto"
    },
    "etiqueta": "conj:bounded-error",
    "extracto": "There exists $M > 0$ such that $|T^*(n) - t_n|/t_n < M$ for all $n \\in \\mathbb{N}$.",
@@ -1764,12 +2077,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "ZtwentyStar"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 91
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:ZtwentyStar",
    "extracto": "\\begin{equation}\\label{eq:ZtwentyStar} \\Ztwenty = \\{1,3,7,9,11,13,17,19\\} \\subset \\mathbb{Z}/20\\mathbb{Z}. \\end{equation}",
@@ -1789,12 +2107,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "ZtwentyStar_card"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 381
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:ZtwentyStar-card",
    "extracto": "\\begin{equation}\\label{eq:ZtwentyStar-card} |\\Ztwenty| = 8. \\end{equation}",
@@ -1814,12 +2137,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "add_destroyed",
+     "mul_preserved_Z20"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 388
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:add-destroyed",
    "extracto": "\\label{prop:add-destroyed} The group $\\Ztwenty$ is closed under multiplication in $\\mathbb{Z}/20\\mathbb{Z}$: \\begin{equation}\\label{eq:mul-preserved} a,b\\in\\Ztwenty \\implies a\\cdot b \\in \\Ztwenty, \\en",
@@ -1839,12 +2168,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "golden_group_exponent_two",
+     "target_exponent_two"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 456
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:exponent-two",
    "extracto": "The Galois group $G\\cong\\mathbb{Z}_2\\times\\mathbb{Z}_2$ satisfies: \\begin{equation}\\label{eq:exponent-two} \\forall g\\in G,\\quad g + g = 0. \\end{equation}",
@@ -1864,12 +2199,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "G_fibers_partition",
+     "fibers_exhaustive"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 464
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:fiber-partition",
    "extracto": "The Galois homomorphism $G\\colon\\Ztwenty\\to\\mathbb{Z}_2\\times\\mathbb{Z}_2$ has four fibers that partition $\\Ztwenty$ into four pairs.",
@@ -1889,12 +2230,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "primes_land_in_ZtwentyStar"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 813
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:zeta-forced",
    "extracto": "\\begin{equation}\\label{eq:primes-in-ZtwentyStar} \\forall p\\text{ prime},\\; p > 5 \\implies p\\bmod 20 \\in \\Ztwenty. \\end{equation}",
@@ -1914,12 +2260,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "ArithFragment"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 98
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:arith-fragment",
    "extracto": "The arithmetic fragment characterizes the theory through the distinction between two categorical arities~$n$: \\begin{equation}\\label{eq:arith-fragment} \\mathrm{ArithFragment} := \\mathrm{binary}~(n{=}2",
@@ -1939,12 +2290,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "fragment_mu_ternary"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 472
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:fragment-mu",
    "extracto": "The spectral parameter $\\mu$ is uniquely determined by the fragment's arity: \\begin{equation}\\label{eq:fragment-mu-ternary} \\mathrm{fragment\\_mu}(\\mathrm{ternary}) = \\mu_3 = \\tfrac{1}{2}. \\end{equatio",
@@ -1964,12 +2320,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "mu_n",
+     "sigma_n"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 234
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:spectral-params",
    "extracto": "\\label{ssec:spectral-params} For arity~$n$: \\begin{align} \\sigma_n &= \\frac{n}{2}, \\label{eq:sigma-n} \\\\ \\mu_n &= 2 - \\frac{n}{2}. \\label{eq:mu-n} \\end{align} These satisfy the spectral completeness r",
@@ -1989,12 +2351,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "arity_unique"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 632
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:arity-unique",
    "extracto": "The conditions $\\mu_n < 1$ (obstruction effective) and $\\mu_n > 0$ (non-degenerate) hold simultaneously if and only if $n=3$.",
@@ -2014,12 +2381,19 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "mu_binary",
+     "mu_ternary",
+     "sigma_ternary"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 44
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "cor:spectral-values",
    "extracto": "At $n=3$: \\begin{align} \\mu_2 &= 1 \\qquad\\text{(binary)}, \\label{eq:mu-binary} \\\\ \\mu_3 &= \\tfrac{1}{2} \\qquad\\text{(ternary)}, \\label{eq:mu-ternary} \\\\ \\sigma_3 &= \\tfrac{3}{2}. \\label{eq:sigma-terna",
@@ -2039,12 +2413,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "diagonal_contraction"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 322
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:diagonal-contraction",
    "extracto": "If $0<t<1$, then $t^2 < t$. In particular, $t\\le t^2$ is impossible.",
@@ -2064,12 +2443,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "lawvere_ternary_blocks",
+     "no_diagonal_tower"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 750
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:no-diagonal",
    "extracto": "Let $\\Omega$ be a tripartite object (\\cref{def:object-norm}) with $\\norm{\\Omega}<1$. Then there is no evaluation $\\mathrm{eval}\\colon\\Omega\\otimes\\Omega\\to\\Omega$ with $\\mathrm{eval}\\circ\\Delta=\\mathr",
@@ -2092,7 +2477,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 451
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2117,7 +2505,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 34
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2139,12 +2530,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "lawvere_binary_permits"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 546
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:set-level",
    "extracto": "$\\mu=1$, diagonal permitted, Lawvere applies.",
@@ -2167,7 +2563,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 500
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2189,12 +2588,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "met_level"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 505
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:met-level",
    "extracto": "$\\mu=1/2<1$ (\\cref{eq:mu-ternary}), Lawvere is blocked.",
@@ -2217,7 +2621,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 627
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2239,12 +2646,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "spectral_uniqueness"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 590
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:spectral-uniqueness",
    "extracto": "The system \\begin{equation}\\label{eq:spectral-system} \\sigma + \\mu = 2, \\qquad \\sigma\\,\\mu = \\tfrac{3}{4} \\end{equation} has the unique solution $\\sigma = 3/2$, $\\mu = 1/2$.",
@@ -2267,7 +2679,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 267
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2289,12 +2704,19 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "G",
+     "G_hom",
+     "G_surj"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 159
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:galois-functor",
    "extracto": "The \\emph{Galois functor} is the surjective group homomorphism \\begin{equation}\\label{eq:galois-functor} G\\colon\\Ztwenty\\longrightarrow\\mathbb{Z}_2\\times\\mathbb{Z}_2, \\qquad G(p\\bmod 20) = \\bigl(\\chi_",
@@ -2314,12 +2736,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "char_self_dual"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 806
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:zeta-factorization",
    "extracto": "The Euler product of $\\zeta(s)$ maps into the categorical framework through four real-character $L$-functions, via \\cref{thm:zeta-forced} and $G$.",
@@ -2339,12 +2766,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_norm"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 69
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:Omega-norm-tower",
    "extracto": "\\begin{equation}\\label{eq:Omega-norm} \\norm{\\Omega}_k = \\left(\\tfrac{1}{2}\\right)^{2^k}, \\qquad k = 0,1,2,\\ldots \\end{equation}",
@@ -2364,12 +2796,20 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_norm_decreasing",
+     "Omega_norm_lt_one",
+     "Omega_norm_pos",
+     "Omega_norm_tendsto_zero"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 349
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "lem:tower-properties",
    "extracto": "The tower norm $\\norm{\\Omega}_k = (1/2)^{2^k}$ consists of eight properties (\\textsc{l}1)--(\\textsc{l}8) that assemble into the convergence structure. The first four define the sequence behavior for a",
@@ -2389,12 +2829,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "no_diagonal_tower"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 27
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "cor:no-diagonal-tower",
    "extracto": "For all $k$, no diagonal morphism exists at level~$k$ (by \\cref{thm:no-diagonal} applied to $\\norm{\\Omega}_k < 1$). No retraction is possible at any level.",
@@ -2414,12 +2859,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "tower_base_is_mu3"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 597
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:tower-base",
    "extracto": "\\begin{equation}\\label{eq:tower-base} \\norm{\\Omega}_0 = \\mu_3 = \\tfrac{1}{2} \\qquad\\text{(\\cref{eq:mu-ternary})}. \\end{equation}",
@@ -2439,12 +2889,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "U_strict_contraction",
+     "contraction_factor"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 426
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:contraction-factor",
    "extracto": "\\begin{equation}\\label{eq:contraction-factor} \\frac{\\mu_2}{\\mu_3} = \\frac{1}{1/2} = 2, \\qquad\\text{and}\\quad \\mu_3 < \\mu_2 \\quad\\text{(strict contraction)}. \\end{equation}",
@@ -2464,12 +2920,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_norm_tendsto_zero",
+     "categorical_limit_theorem"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 647
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:cat-limit",
    "extracto": "The tower $\\{\\norm{\\Omega}_k\\}$ converges to zero, with $\\norm{\\Omega}_0 = \\mu_3$. Components~(L1)--(L8) assemble into the representability tower structure. The triple equality holds: \\begin{equation}",
@@ -2489,12 +2951,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "w_properties"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 512
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:omega-properties",
    "extracto": "The primitive cube root $\\omega = e^{2\\pi i/3}$ (\\cref{eq:omega-root}) satisfies: \\begin{equation}\\label{eq:omega-re-im} \\mathrm{Re}(\\omega) = -\\tfrac{1}{2}, \\qquad \\mathrm{Im}(\\omega) = \\tfrac{\\sqrt{",
@@ -2514,12 +2981,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_hat_0_re",
+     "Omega_hat_unique_positive_re"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 373
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:Omega-hat-re",
    "extracto": "\\begin{equation}\\label{eq:Omega-hat-0-re} \\mathrm{Re}\\bigl(\\OmH(0)\\bigr) = \\tfrac{1}{2}, \\end{equation} and this is the \\emph{unique} eigenvalue with positive real part: \\begin{equation}\\label{eq:Omeg",
@@ -2539,12 +3012,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "spectral_mapping"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 563
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:spectral-embedding",
    "extracto": "Let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Within the PCF categorical framework: \\begin{equation}\\label{eq:spectral-embedding} \\mathrm{Re}(\\rho) \\;\\in\\; \\mathrm{Re}\\b",
@@ -2564,12 +3042,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_hat_unique_positive_re",
+     "riemann_hypothesis_spectral"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 785
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:rh-spectral",
    "extracto": "Let $\\rho$ be a non-trivial zero of~$\\zeta(s)$ with $0<\\mathrm{Re}(\\rho)<1$. Within the PCF categorical framework, $\\mathrm{Re}(\\rho) = 1/2$.",
@@ -2589,12 +3073,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "Omega_hat_0_re",
+     "Omega_hat_unique_positive_re"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 765
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:omega-master",
    "extracto": "The operator $\\OmH$ encodes five properties simultaneously: \\begin{enumerate}[label=(\\arabic*), leftmargin=2.5em] \\item $\\OmH(k) = \\tfrac{1}{2}\\omega^k$ (eigenvalue formula, \\cref{eq:Omega-hat-eigenva",
@@ -2617,9 +3107,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 693
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "literatura"
    },
    "etiqueta": "thm:hecke",
    "extracto": "Let~$\\chi$ be a self-dual Dirichlet character ($\\chi = \\overline{\\chi}$). If $L(\\rho,\\chi) = 0$ with $0 < \\mathrm{Re}(\\rho) < 1$, then $L(1-\\rho,\\chi) = 0$.",
@@ -2639,12 +3132,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "rh_squeeze"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 620
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:abstract-squeeze",
    "extracto": "Let $P$ be a predicate on~$\\mathbb{R}$. Given a universal bound $h_{\\mathrm{ub}}\\colon \\forall t, P(t)\\implies t\\le\\mu_3$ and a Hecke pairing $h_{\\mathrm{hp}}\\colon \\forall t, P(t)\\implies P(1-t)$, th",
@@ -2664,12 +3162,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "TernaryLZero"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 76
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:TernaryLZero",
    "extracto": "A \\emph{ternary $L$-zero} is a real number $\\rho_{\\mathrm{re}}$ satisfying: \\begin{align} 0 &< \\rho_{\\mathrm{re}}, \\label{eq:TLZ-pos} \\\\ \\rho_{\\mathrm{re}} &< 1, \\label{eq:TLZ-strip} \\\\ \\rho_{\\mathrm{",
@@ -2689,12 +3192,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "rh_squeeze",
+     "rh_squeeze_via_hecke"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 793
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:rh-squeeze",
    "extracto": "For any ternary $L$-zero $\\rho_{\\mathrm{re}}$: \\begin{equation}\\label{eq:rh-squeeze} \\rho_{\\mathrm{re}} = \\tfrac{1}{2}. \\end{equation}",
@@ -2714,12 +3223,18 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "bound_alone_insufficient",
+     "companion_alone_insufficient"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 401
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:bounds-independent",
    "extracto": "Neither bound alone suffices: \\begin{align} &\\text{Witness $\\rho_{\\mathrm{re}}=1/3$: upper bound holds, companion fails.} \\label{eq:bound-alone} \\\\ &\\text{Witness $\\rho_{\\mathrm{re}}=2/3$: companion h",
@@ -2742,7 +3257,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 531
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2767,7 +3285,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 536
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2789,12 +3310,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "spectral_completeness"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 583
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:spectral-involution",
    "extracto": "\\begin{equation}\\label{eq:spectral-involution} \\sigma_n = 2 - \\mu_n \\qquad\\text{(restates~\\cref{eq:spectral-completeness})}. \\end{equation} At $n=3$, the ternary involution: \\begin{equation}\\label{eq:",
@@ -2814,12 +3340,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "limit_equals_functional_eq_fixed_point"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 672
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:fixed-point",
    "extracto": "The equation $x = 1-x$ has the unique solution $x = 1/2$, and this~$x$ is~$\\mu_3$. \\begin{equation}\\label{eq:fixed-point-mu3} \\exists!\\, x\\in\\mathbb{R},\\; x = 1-x; \\qquad \\text{that } x = \\mu_3 = \\tfr",
@@ -2839,12 +3370,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "canonical_zero"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 125
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "def:canonical-zero",
    "extracto": "\\begin{equation}\\label{eq:canonical-zero} \\rho_{\\mathrm{re}}^{\\mathrm{can}} = \\tfrac{1}{2}. \\end{equation}",
@@ -2864,12 +3400,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "canonical_zero_works"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 409
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "prop:canonical-zero-works",
    "extracto": "\\label{prop:canonical-zero-works} $\\rho_{\\mathrm{re}}^{\\mathrm{can}} = 1/2$ is a valid ternary $L$-zero (\\cref{def:TernaryLZero}), and satisfies $\\mathrm{rh\\_squeeze}$ (\\cref{thm:rh-squeeze}).",
@@ -2892,7 +3433,10 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 541
+    },
     "marca_original": null,
     "traducido": "sin_declarar"
    },
@@ -2914,12 +3458,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "master_bridge_v11"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 736
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:master-bridge",
    "extracto": "\\label{thm:master-bridge} The complete PCF bridge assembles twelve verified components into a single structure: \\begin{enumerate} \\item Axiomatic framework (\\cref{ssec:axioms}), \\item Component norms ",
@@ -2939,12 +3488,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "identification_is_corollary"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 20
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "cor:identification",
    "extracto": "\\label{cor:identification} The identification $\\mathrm{Re}(\\rho)=1/2$ follows from the master bridge (\\cref{thm:master-bridge}) without additional hypotheses.",
@@ -2964,12 +3518,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "rh_by_contradiction"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 778
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:rh-contradiction",
    "extracto": "\\begin{equation}\\label{eq:rh-contradiction} \\neg(\\rho_{\\mathrm{re}} \\ne \\tfrac{1}{2}). \\end{equation}",
@@ -2989,12 +3548,17 @@
   {
    "capa_E": {
     "lean_nombrado": [],
-    "lean_propio": []
+    "lean_propio": [
+     "full_deductive_chain"
+    ]
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 679
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "lean"
    },
    "etiqueta": "thm:full-chain",
    "extracto": "The complete chain from vigesimal arithmetic to $\\mathrm{Re}(\\rho)=1/2$ proceeds through thirteen verified blocks: \\begin{center} \\small \\begin{tabular}{cll} \\toprule Step & Logic Identifier & Deducti",
@@ -3017,9 +3581,12 @@
     "lean_propio": []
    },
    "estado": {
-    "attest": null,
+    "attest": {
+     "archivo": "claims.declared.json",
+     "linea": 700
+    },
     "marca_original": null,
-    "traducido": "sin_declarar"
+    "traducido": "literatura"
    },
    "etiqueta": "thm:hecke-app",
    "extracto": "Let~$\\chi$ be a self-dual Dirichlet character ($\\chi = \\overline{\\chi}$). If $L(\\rho,\\chi) = 0$ with $0 < \\mathrm{Re}(\\rho) < 1$, then $L(1-\\rho,\\chi) = 0$.",
