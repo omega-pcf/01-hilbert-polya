@@ -18,13 +18,15 @@ $\alpha_0{=}59/40$, $\beta_0{=}1/8$, $\mu{=}1/2$, $\sigma{=}3/2$.
 No parameter is adjusted to minimize error.
 
 \emph{Validation scope.}
-125~zero heights are verified: 10~in Regime~I ($n=1$--$30$)
-and 115~in Regime~II ($n=31$--$10^{12}$).
-Every entry in the tables below is independently reproducible
-from the formula alone.  The complete verification script
-(\code{tests/verify\_t\_star.py}) is available as
-supplementary material and at the project
-repository,\footnote{\url{\pcfrepo}.}
+The reproduction script (\code{tests/verify\_t\_star.py}) verifies 39
+sampled heights of Regime~II, $n=31$ to $5\times10^{11}$: mean error
+$1.27\%$, maximum $1.68\%$ at $n=1.5\times10^{9}$.  The range
+statistics below, and the Regime~I rows, come from the wider
+125-height campaign ($10$ in Regime~I, $n=1$--$30$; $115$ in
+Regime~II, $n=31$--$10^{12}$); the script implements Regime~II.
+Every entry in the tables below is reproducible from the formula
+alone.  The script is available as supplementary material and at the
+project repository,\footnote{\url{\pcfrepo}.}
 
 \begin{figure}[p]
 \centering
@@ -107,11 +109,35 @@ $10^{11}$--$10^{12}$             & 5   & 1.60  & 1.63  & $\downarrow$ \\
 \end{tabular}
 \end{center}
 
+The same sample places the error of~$T^*$ beside the classical
+comparators.  Let $t_n^{\mathrm{RvM}}$ be the inverse of the smooth
+Riemann--von Mangoldt counting function
+$N(T) = \frac{T}{2\pi}\bigl(\ln\frac{T}{2\pi}-1\bigr)+\frac{7}{8}$,
+and $t_n^{(1)} = 2\pi n/\ln n$ its leading term:
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+$n$ & $|T^*(n)-t_n|/t_n$ & $|t_n^{\mathrm{RvM}}-t_n|/t_n$ & $|t_n^{(1)}-t_n|/t_n$ \\
+\midrule
+$10^{3}$         & $0.63\%$ & $4.8\times10^{-2}\%$  & $35.9\%$ \\
+$10^{6}$         & $1.34\%$ & $3.9\times10^{-5}\%$  & $24.2\%$ \\
+$10^{9}$         & $1.68\%$ & $1.1\times10^{-7}\%$  & $18.5\%$ \\
+$5\times10^{11}$ & $1.59\%$ & $1.2\times10^{-10}\%$ & $15.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The smooth inverse is sharper than~$T^*$ by a factor that grows from
+$13$ at $n=10^{3}$ to $1.3\times10^{10}$ at $n=5\times10^{11}$:
+$T^*$ is a closed form for the smooth zero-counting law, not an
+approximation of the individual heights.
+
 Three features distinguish this error profile from a generic numerical fit:
 \\
 \emph{(a)} \textbf{Non-monotonicity.}  The error decreases from $n=31$ to a minimum near $n \approx 5{,}000$ (error $\approx 0.02\%$), then \emph{increases} to a peak at $n \approx 1.5 \times 10^9$ (error $= 1.681\%$), then decreases again.  This structure is predicted by the analytical decomposition of~\cref{ssec:bias}.
 \\
-\emph{(b)} \textbf{Bounded error.}  The absolute relative error $|T^*(n) - t_n|/t_n$ is bounded above by $0.017$ across all 125~verified zeros spanning twelve orders of magnitude.
+\emph{(b)} \textbf{Bounded error.}  The absolute relative error $|T^*(n) - t_n|/t_n$ is bounded above by $0.017$ at the 39 heights verified by the reproduction script ($n=31$ to $5\times10^{11}$; ten orders of magnitude), with the range statistics of the 125-height campaign in the table above.
 \\
 \emph{(c)} \textbf{Parameter rigidity.}  Every parameter in $T^*(n)$ is structurally determined (\cref{ssec:non-circularity}). The values $\{\mu, \sigma, \alpha_0, \beta_0\}$ are not free variables adjusted to minimize spectral error, but unique consequences of the PCF geometry (e.g., the pentagonal contraction $|\ker G|=2$ and $S_3$ symmetry). The error profile is thus an emergent property of the interaction between fixed algebraic invariants and the leading-order Riemann--von~Mangoldt asymptotics.
 
@@ -187,8 +213,8 @@ The ratio $R(n) = T^*(n)/t_n$ satisfies:
 \end{Theorem}
 
 \begin{proof}
-Phases~(1)--(4) are verified computationally across 125~zeros at
-25--30~digit precision.
+Phases~(1)--(4) are verified computationally across the heights of
+the reproduction script at 25--30~digit precision.
 Phase~(5) follows from $c(n) \to 2$
 (\cref{lem:c-convergence}) and $t_n^{\mathrm{RvM}}/t_n \to 1$
 (Riemann--von~Mangoldt). The peak occurs where the convergence rates
@@ -235,7 +261,8 @@ $|T^*(n) - t_n|/t_n < M$ for all $n \in \mathbb{N}$.
 \noindent
 \emph{Computational evidence.}\;
 $M_{\rm obs} = 0.01681 \approx 2/(2d\lambda-1)$ at $n \approx 1.5 \times 10^9$, verified
-across 125~zeros spanning $n = 1$ to $n = 10^{12}$.
+across the 39 sampled heights of the reproduction script ($n=31$ to
+$5\times10^{11}$) and the wider 125-height campaign.
 The peaked structure of \cref{thm:peaked-bias} ensures this is
 a global maximum, not a local one: $R(n)$ is monotonically decreasing
 for all $n > 1.5 \times 10^9$.  We conjecture $M < 0.017$.

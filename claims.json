@@ -19,18 +19,18 @@
   "generated_by": "scripts/generate/claims.py@1.0.0",
   "inputs": {
    "main.tex": "27769c2be6bc779c6b7291f39610a585c4dcd4764e41086c328f280e4627e2a5",
-   "package.json": "2386f505122c88f5228ebfa1cd8da8ee8c2996490a1a315cecd891bb59611eee",
-   "src/chapters/abstract.tex": "90f1dc21bb93b23e39c148a906de9888e499df8a9d2acf7721a6260ef8e073f4",
+   "package.json": "6409e8c71d47515558ad3ff5ff5d9e52097f9682ec9fe21467a13bf7894f5ac0",
+   "src/chapters/abstract.tex": "e22be8b10dc0e8fa0bfc3c4440bc4144035bd5e719a831b226749a660f8a7355",
    "src/chapters/acknowledgments.tex": "a37ef08e4874efaa451d9958fa4b5b68d6ffdd7c43eca79f5e153206fde17f00",
    "src/chapters/appendix.tex": "5e5e72c59156dc94a66b286f524f36046383d8cd156e7e5de4ec5e33b4ce8a89",
    "src/chapters/background.tex": "60cdbfe12557161950ba149d17eea7adfdabf159df8f4ed115cb8e7423c87473",
    "src/chapters/categorical.tex": "bf17da6b289bb90cd3119388f4f8ac8b44878772cf0d5c670e76202c283d485d",
-   "src/chapters/conclusions.tex": "fa3f8fd2cd2d2e3cac47c1447a1c6f331023c2c15bd7ea94f7366a586e6bcf35",
+   "src/chapters/conclusions.tex": "c55c7688b7c2073e86aa4d8b0b74ffe784156b177b24acfc9d8b4f83188f623e",
    "src/chapters/disclosure.tex": "d62bb920e601c016943b345fcd8a0e95dcc8bf6f18a53b6f6bfc86ec54093d36",
-   "src/chapters/discussion.tex": "96e3a09c3cda544a472ed2feda803a112466c124851723f17ccdc3aeef884738",
-   "src/chapters/introduction.tex": "43bbdf3b909ada3babfc170836afe723548ea3b9a1d16ded0a4a1265e8cc6b74",
+   "src/chapters/discussion.tex": "7c7f791a8f0092936739f140f3078bf413816470b71077c08e269873e1929f73",
+   "src/chapters/introduction.tex": "16700a671cd7d95a8c74c9c4c007dbf6e88a0ab8b1e125db6b1efb06e78560bb",
    "src/chapters/methods.tex": "20608c3327cb5a03e7c7ea38be93f09398275adb43f247d8bbaa07910e1afae1",
-   "src/chapters/results.tex": "9b78735d37f5666f79d9e14ad9d2582859bdfced4efa7ac6089cd6eef04cb991",
+   "src/chapters/results.tex": "7e5bb27010d576a5bbc5a93bfa8e70ae47e9c4a1077171470e82ce9e6ac53b9a",
    "src/chapters/squeeze.tex": "ad6a51ccdbb1df3294b4711c412f69eb93df53e6fea4a8ee2ac03d2f0ce2089a"
   },
   "schema": "omega-pcf/claims@1"
@@ -1702,8 +1702,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     127,
-     139
+     153,
+     165
     ]
    },
    "pagina": null,
@@ -1727,8 +1727,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     175,
-     187
+     201,
+     213
     ]
    },
    "pagina": null,
@@ -1752,8 +1752,8 @@
    "localizacion": {
     "archivo": "src/chapters/results.tex",
     "lineas": [
-     230,
-     233
+     256,
+     259
     ]
    },
    "pagina": null,
