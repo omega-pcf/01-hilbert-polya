@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 PCF T* Operator — Complete Verification Script
-Verifies T*(n) against exact Riemann zeros from n=31 to 5*10^11
+Verifies T*(n) against exact Riemann zeros on the declared sample
+`tests/sample_heights.txt`: 115 heights of Regime II, n = 31 to 10^12.
 Using mpmath.zetazero() at 25-30 digit precision.
 
 All parameters are structural (no fitting):
@@ -10,14 +11,18 @@ All parameters are structural (no fitting):
 Alongside T*(n) the table prints the classical comparators for the same
 heights: the inverse of the smooth Riemann–von Mangoldt counting function
 N(T) = T/(2π)·(ln(T/(2π)) − 1) + 7/8 (Newton iteration) and its leading
-term 2πn/ln n.
+term 2πn/ln n.  The per-range statistics printed at the end are the rows of
+the results table of the manuscript.
 """
+from pathlib import Path
 import mpmath, math, time
 mpmath.mp.dps = 25
 
 PI = float(mpmath.pi)
 ALPHA0, BETA0 = 59/40, 1/8
 MU, SIGMA = 0.5, 1.5
+
+SAMPLE = Path(__file__).resolve().parent / "sample_heights.txt"
 
 def c_func(n):
     """Spectral modulation coefficient c(n) → 2 as n → ∞"""
@@ -43,24 +48,27 @@ def one_term(n):
     return 2.0 * PI * n / math.log(n)
 
 # ═══════════════════════════════════════════════════════════════
-#  VERIFICATION POINTS
+#  THE DECLARED SAMPLE AND THE TABLE ROWS
 # ═══════════════════════════════════════════════════════════════
-points = [
-    # Regime II: original range
-    31, 50, 100, 200, 500, 1000, 2000, 5000,
-    10000, 20000, 50000, 100000, 131072,
-    # Extended I: 131K → 10^8
-    200000, 500000, 1000000, 5000000,
-    10000000, 20000000, 50000000, 100000000,
-    # Extended II: 10^8 → peak region
-    200000000, 500000000, 750000000,
-    1000000000, 1500000000,  # ← PEAK
-    # Extended III: post-peak → 5·10^11
-    2000000000, 3000000000, 5000000000,
-    7000000000, 10000000000,
-    15000000000, 20000000000, 30000000000,
-    50000000000, 75000000000, 100000000000,
-    200000000000, 500000000000,
+points = [int(line) for line in SAMPLE.read_text(encoding="utf-8").splitlines()
+          if line.strip() and not line.startswith("#")]
+assert points == sorted(set(points)), "sample_heights.txt: not strictly increasing"
+assert len(points) == 115, "sample_heights.txt: expected 115 heights, found %d" % len(points)
+
+RANGES = [
+    ("31-100", 31, 100),
+    ("101-1,000", 101, 1000),
+    ("1,001-5,000", 1001, 5000),
+    ("5,001-10,000", 5001, 10000),
+    ("10,001-100,000", 10001, 100000),
+    ("100,001-131,072", 100001, 131072),
+    ("131,073-10^6", 131073, 1000000),
+    ("10^6-10^7", 1000001, 10000000),
+    ("10^7-10^9", 10000001, 1000000000),
+    ("peak n=1.5*10^9", 1500000000, 1500000000),
+    ("1.5*10^9-10^10", 1500000001, 10000000000),
+    ("10^10-10^11", 10000000001, 100000000000),
+    ("10^11-10^12", 100000000001, 1000000000000),
 ]
 
 # ═══════════════════════════════════════════════════════════════
@@ -133,8 +141,8 @@ if results:
     print(f"  Peak T*/t_n:        {ratios[peak_idx]:.8f} at n = {results[peak_idx][0]:,}")
     print(f"  Global bound M:     < 0.017 (observed: {max(abs(r-1) for r in ratios):.5f})")
     print()
-    print(f"  Comparator, inverse of the smooth RvM count:  mean |error| {sum(e_rvm)/len(e_rvm):.3e}%  max {max(e_rvm):.3e}%  (at n = {results[max(range(len(e_rvm)), key=lambda i: e_rvm[i])][0]:,})")
-    print(f"  Comparator, leading term 2πn/ln n:            mean |error| {sum(e_1)/len(e_1):.2f}%  min {min(e_1):.2f}%  (at n = {results[min(range(len(e_1)), key=lambda i: e_1[i])][0]:,})")
+    print(f"  Comparator, inverse of the smooth RvM count:  mean |error| {sum(e_rvm)/len(e_rvm):.3e}%  max {max(e_rvm):.3e}%")
+    print(f"  Comparator, leading term 2πn/ln n:            mean |error| {sum(e_1)/len(e_1):.2f}%  min {min(e_1):.2f}%")
     print()
 
     # Post-peak monotonicity check
@@ -144,3 +152,17 @@ if results:
         monotonic = all(post_peak[i][1] >= post_peak[i+1][1] for i in range(len(post_peak)-1))
         print(f"  Post-peak monotonic decrease: {'YES ✓' if monotonic else 'NO ✗'}")
         print(f"    Checked {len(post_peak)} points from n={post_peak[0][0]:,} to n={post_peak[-1][0]:,}")
+
+    # Error by range: the rows of the results table of the manuscript
+    print()
+    print("=" * 126)
+    print("  ERROR BY RANGE")
+    print("=" * 126)
+    print(f"  {'range':>24s} {'N':>4s} {'mean %':>9s} {'max %':>9s}")
+    for label, lo, hi in RANGES:
+        sel = [r for r in results if lo <= r[0] <= hi]
+        if not sel:
+            continue
+        errs = [r[3] for r in sel]
+        print(f"  {label:>24s} {len(sel):>4d} {sum(errs)/len(errs):>9.2f} {max(errs):>9.2f}")
+    print(f"  {'total':>24s} {len(results):>4d} {sum(errors)/len(errors):>9.2f} {max(errors):>9.2f}")

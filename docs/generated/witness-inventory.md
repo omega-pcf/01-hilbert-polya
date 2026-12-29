@@ -31,7 +31,7 @@ Ids carried by `N` marks: **0 ids over 0 distinct**.
 | `\LeanTally` | 0 |
 | `\LeanCW` | 0 |
 | `\leanline` | 0 |
-| `\code` | 104 |
+| `\code` | 110 |
 | `\testref` | 0 |
 | `\witness` | 0 |
 | `\witnessblock` | 0 |

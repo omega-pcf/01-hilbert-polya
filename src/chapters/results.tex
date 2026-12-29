@@ -18,15 +18,16 @@ $\alpha_0{=}59/40$, $\beta_0{=}1/8$, $\mu{=}1/2$, $\sigma{=}3/2$.
 No parameter is adjusted to minimize error.
 
 \emph{Validation scope.}
-The reproduction script (\code{tests/verify\_t\_star.py}) verifies 39
-sampled heights of Regime~II, $n=31$ to $5\times10^{11}$: mean error
-$1.27\%$, maximum $1.68\%$ at $n=1.5\times10^{9}$.  The range
-statistics below, and the Regime~I rows, come from the wider
-125-height campaign ($10$ in Regime~I, $n=1$--$30$; $115$ in
-Regime~II, $n=31$--$10^{12}$); the script implements Regime~II.
-Every entry in the tables below is reproducible from the formula
-alone.  The script is available as supplementary material and at the
-project repository,\footnote{\url{\pcfrepo}.}
+The reproduction script (\code{tests/verify\_t\_star.py}) verifies the
+declared sample \code{tests/sample\_heights.txt}: 115 heights of
+Regime~II, $n=31$ to $10^{12}$ (mean error $0.79\%$, maximum $1.68\%$
+at $n=1.5\times10^{9}$, minimum $0.016\%$ at $n=4{,}457$).  The
+Regime~I row quotes the author's campaign ($10$ heights,
+$n=1$--$30$): the adaptive $\alpha(n)$ of Regime~I is not specified in
+the text, so the script implements Regime~II only.  Every entry of the
+tables is reproducible from the formula alone.  The script is
+available as supplementary material and at the project
+repository,\footnote{\url{\pcfrepo}.}
 
 \begin{figure}[p]
 \centering
@@ -85,26 +86,26 @@ $10^{12}$     & $2.677 \times 10^{11}$ & $2.719 \times 10^{11}$ & 1.58 & \\
 %%% ------------------------------------------------------------------
 
 \begin{center}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
-Range & $N_{\rm zeros}$ & Mean error (\%) & Max error (\%) & Trend \\
+Range & $N_{\rm zeros}$ & Mean error (\%) & Max error (\%) \\
 \midrule
-$n = 1$--$30$ (Regime~I)         & 10  & 2.10  & 9.67  & -- \\
-$n = 31$--$100$                  & 15  & 0.62  & 1.29  & $\downarrow$ \\
-$n = 101$--$1{,}000$             & 15  & 0.88  & 1.05  & $\downarrow$ \\
-$n = 1{,}000$--$5{,}000$         & 15  & 0.30  & 0.62  & $\downarrow$ \\
-$n = 5{,}000$--$10{,}000$        & 15  & 0.16  & 0.28  & $\downarrow$ minimal \\
-$n = 10{,}000$--$10^5$           & 15  & 0.64  & 0.95  & $\uparrow$ \\
-$n = 10^5$--$131{,}072$          & 15  & 0.98  & 1.00  & $\uparrow$ \\
+$n = 1$--$30$ (Regime~I, quoted) & 10  & 2.10  & 9.67  \\
+$n = 31$--$100$                   & 15  & 0.54  & 1.06  \\
+$n = 101$--$1{,}000$              & 15  & 0.89  & 1.10  \\
+$n = 1{,}001$--$5{,}000$          & 15  & 0.31  & 0.62  \\
+$n = 5{,}001$--$10{,}000$         & 15  & 0.16  & 0.28  \\
+$n = 10{,}001$--$10^5$            & 15  & 0.64  & 0.95  \\
+$n = 10^5$--$131{,}072$           & 15  & 0.98  & 1.00  \\
+$n = 131{,}073$--$10^6$           & 4   & 1.18  & 1.34  \\
+$n = 10^6$--$10^7$                & 4   & 1.45  & 1.55  \\
+$n = 10^7$--$10^9$                & 4   & 1.63  & 1.68  \\
+$n = 1.5\times10^{9}$ (peak)      & 1   & 1.68  & 1.68  \\
+$n = 1.7\times10^{9}$--$10^{10}$  & 4   & 1.68  & 1.68  \\
+$n = 10^{10}$--$10^{11}$          & 4   & 1.65  & 1.67  \\
+$n = 10^{11}$--$10^{12}$          & 4   & 1.60  & 1.63  \\
 \midrule
-\multicolumn{5}{c}{\emph{Extended Verification: 115 zeros at 25--30 digit precision}} \\
-$131{,}072$--$10^6$              & 27  & 1.15  & 1.34  & $\uparrow$ \\
-$10^6$--$10^7$                   & 15  & 1.42  & 1.55  & $\uparrow$ \\
-$10^7$--$10^9$                   & 12  & 1.61  & 1.68  & $\uparrow$ \\
-$n \approx 1.5 \times 10^9$      & 1   & \multicolumn{2}{c}{\textbf{1.681 (global peak)}} & peak \\
-$1.5\times 10^9$--$10^{10}$      & 8   & 1.68  & 1.68  & $\downarrow$ \\
-$10^{10}$--$10^{11}$             & 8   & 1.65  & 1.67  & $\downarrow$ \\
-$10^{11}$--$10^{12}$             & 5   & 1.60  & 1.63  & $\downarrow$ \\
+total (Regime~II sample)          & 115 & 0.79  & 1.68  \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -123,23 +124,23 @@ $n$ & $|T^*(n)-t_n|/t_n$ & $|t_n^{\mathrm{RvM}}-t_n|/t_n$ & $|t_n^{(1)}-t_n|/t_n
 $10^{3}$         & $0.63\%$ & $4.8\times10^{-2}\%$  & $35.9\%$ \\
 $10^{6}$         & $1.34\%$ & $3.9\times10^{-5}\%$  & $24.2\%$ \\
 $10^{9}$         & $1.68\%$ & $1.1\times10^{-7}\%$  & $18.5\%$ \\
-$5\times10^{11}$ & $1.59\%$ & $1.2\times10^{-10}\%$ & $15.3\%$ \\
+$10^{12}$       & $1.58\%$ & $9.3\times10^{-11}\%$ & $15.0\%$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 The smooth inverse is sharper than~$T^*$ by a factor that grows from
-$13$ at $n=10^{3}$ to $1.3\times10^{10}$ at $n=5\times10^{11}$;
-$T^*$ is closer only at the two smallest sampled heights, $n=31$ and
-$n=50$, where the smooth inverse errs by $0.75\%$ and $0.99\%$ against
-$0.48\%$ and $0.16\%$.  $T^*$ is a closed form for the smooth
+$13$ at $n=10^{3}$ to $1.7\times10^{10}$ at $n=10^{12}$; $T^*$ is
+closer only at six of the first eight sampled heights ($n\le 100$),
+where the smooth inverse errs by up to $1.21\%$ against at most
+$0.70\%$ for $T^*$.  $T^*$ is a closed form for the smooth
 zero-counting law, not an approximation of the individual heights.
 
 Three features distinguish this error profile from a generic numerical fit:
 \\
 \emph{(a)} \textbf{Non-monotonicity.}  The error decreases from $n=31$ to a minimum near $n \approx 5{,}000$ (error $\approx 0.02\%$), then \emph{increases} to a peak at $n \approx 1.5 \times 10^9$ (error $= 1.681\%$), then decreases again.  This structure is predicted by the analytical decomposition of~\cref{ssec:bias}.
 \\
-\emph{(b)} \textbf{Bounded error.}  The absolute relative error $|T^*(n) - t_n|/t_n$ is bounded above by $0.017$ at the 39 heights verified by the reproduction script ($n=31$ to $5\times10^{11}$; ten orders of magnitude), with the range statistics of the 125-height campaign in the table above.
+\emph{(b)} \textbf{Bounded error.}  The absolute relative error $|T^*(n) - t_n|/t_n$ is bounded above by $0.017$ at the 115 heights of the declared sample ($n=31$ to $10^{12}$; eleven orders of magnitude), with the range statistics in the table above.
 \\
 \emph{(c)} \textbf{Parameter rigidity.}  Every parameter in $T^*(n)$ is structurally determined (\cref{ssec:non-circularity}). The values $\{\mu, \sigma, \alpha_0, \beta_0\}$ are not free variables adjusted to minimize spectral error, but unique consequences of the PCF geometry (e.g., the pentagonal contraction $|\ker G|=2$ and $S_3$ symmetry). The error profile is thus an emergent property of the interaction between fixed algebraic invariants and the leading-order Riemann--von~Mangoldt asymptotics.
 
@@ -263,8 +264,8 @@ $|T^*(n) - t_n|/t_n < M$ for all $n \in \mathbb{N}$.
 \noindent
 \emph{Computational evidence.}\;
 $M_{\rm obs} = 0.01681 \approx 2/(2d\lambda-1)$ at $n \approx 1.5 \times 10^9$, verified
-across the 39 sampled heights of the reproduction script ($n=31$ to
-$5\times10^{11}$) and the wider 125-height campaign.
+across the 115 heights of the declared sample ($n=31$ to
+$10^{12}$).
 The peaked structure of \cref{thm:peaked-bias} ensures this is
 a global maximum, not a local one: $R(n)$ is monotonically decreasing
 for all $n > 1.5 \times 10^9$.  We conjecture $M < 0.017$.
