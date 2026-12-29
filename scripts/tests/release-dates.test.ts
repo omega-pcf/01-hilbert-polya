@@ -54,7 +54,7 @@ function regionOf(text: string): string {
  * the first Zenodo deposit (record 17619487). */
 const FIRST_DEPOSIT_DAY = '2025-11-15';
 /** The declared release date: the value `metadata.dateReleased` must carry. */
-const DATE_RELEASED_DAY = '2026-12-09';
+const DATE_RELEASED_DAY = '2026-12-29';
 
 /**
  * Point `new Date()` / `Date.now()` at a fixed instant and return the

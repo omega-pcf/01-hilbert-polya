@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.9.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.8.0...v2.9.0) (2026-12-29)
+
+### Features
+
+* **artifacts:** port the per-artifact identity family files (RUL-001 P3) ([5d7ea1e](https://github.com/omega-pcf/01-hilbert-polya/commit/5d7ea1e6ca11e6ffc8c73cfd79145066f19c4be2))
+* **build:** propagate F4+F5 (multi-artifact build) and the merged ∞ citation emitter ([d4a6165](https://github.com/omega-pcf/01-hilbert-polya/commit/d4a6165514ce3f03c61ed89158e7d8217f4b10bf))
+* **citation:** word the CFF message for both audiences, skip verify:py without tests/ ([486f54f](https://github.com/omega-pcf/01-hilbert-polya/commit/486f54fdc2d01c144691ab3c8e05690fc9063434))
+* **claims:** count the Spanish statement kinds (SPEC-001 §2) ([45cbb72](https://github.com/omega-pcf/01-hilbert-polya/commit/45cbb7222fb7fbe42a6ab8f84198b70eef034f62))
+* **claims:** declare the 120 node estados in an overlay (WD-17 kept) ([ba81a57](https://github.com/omega-pcf/01-hilbert-polya/commit/ba81a57932ee9090e032d34c01e210ed94499b65))
+* **claims:** emit omega-pcf/claims@1 from our own sources (SPEC-002 §7) ([dc0dd49](https://github.com/omega-pcf/01-hilbert-polya/commit/dc0dd49811e849a6e90937860833486a7f9f134f))
+* **deposit:** versioned Dataverse records with an explicit subject (SPEC-006 §10.6) ([dc5b97c](https://github.com/omega-pcf/01-hilbert-polya/commit/dc5b97c5f2c752ba7bfc9456ac68314739d2fe04))
+* **lean:** define Tstar and prove the divergence of the spectrum ([5f42dea](https://github.com/omega-pcf/01-hilbert-polya/commit/5f42deadc716b0fbabd358316babf4144d54b8dd))
+* **metadata:** emit the preprint preferred-citation (R1, DEC-002 Q5) ([c0d0021](https://github.com/omega-pcf/01-hilbert-polya/commit/c0d0021b89472e016680d92977cda63f18856800))
+* **release:** upsert DATE_RELEASED_DAY with the date the release writes ([d315de0](https://github.com/omega-pcf/01-hilbert-polya/commit/d315de0f883637e258c4ae68fb6abea089aa2a6a))
+
+### Bug Fixes
+
+* **abstract:** state the verified sample and the Riemann-von Mangoldt baseline ([bba25cd](https://github.com/omega-pcf/01-hilbert-polya/commit/bba25cdeed9c4844d0518b41da2dec052b6137e6))
+* **build:** fail fast on a missing Docker client; byte-identity asserts by digest ([8e8599a](https://github.com/omega-pcf/01-hilbert-polya/commit/8e8599adcda15620a6ed07f14f1e315d4b90abed))
+* **build:** fail fast when the docker daemon rejects the client (port of 12-holographic-bridge 8361325) ([da2a64a](https://github.com/omega-pcf/01-hilbert-polya/commit/da2a64a1202103c1323de49a7e9070f5a9612a12))
+* **citation:** apply the MATERIAL registry fixes (CIT-001, triage 2026-12-21) ([3cc11f0](https://github.com/omega-pcf/01-hilbert-polya/commit/3cc11f01ae944437014acf951f9b432a8adbfd77))
+* **citation:** carry the registry verification gate and its evidence ([028e5c3](https://github.com/omega-pcf/01-hilbert-polya/commit/028e5c3450e5497aea9d55040f3c72021888dcb3))
+* **citations:** keep biblatex's protective brace group on literal-list fields ([8ed4e3f](https://github.com/omega-pcf/01-hilbert-polya/commit/8ed4e3fb0dae4fdec0b67ed025bc113467e40138))
+* **citations:** re-date connes95 to 1994 (SIB-001, RUL-001 P5) ([77fc49e](https://github.com/omega-pcf/01-hilbert-polya/commit/77fc49ebce57e4792696133e17a4df403c401c70))
+* **discussion:** compare T* with the smooth Riemann-von Mangoldt inversion ([951a69e](https://github.com/omega-pcf/01-hilbert-polya/commit/951a69ec0cb8259251e715232dfa4825709c0254))
+* **layout:** drop the page break after the table of contents ([232cb1d](https://github.com/omega-pcf/01-hilbert-polya/commit/232cb1dcbd50a4aef916d68cbc3cf797b85a7b02))
+* **metadata:** print the page-1 Received only while metadata.receivedDate is non-blank ([f60f4e4](https://github.com/omega-pcf/01-hilbert-polya/commit/f60f4e44baffd3e7483d1c3d298b6970de58c9ab))
+* **metadata:** propagate DEC-002 — date-released and the printed Received become package.json projections (08 eb52c9d..36de36b) ([6c0189c](https://github.com/omega-pcf/01-hilbert-polya/commit/6c0189c047ef802f5aeb2ddf5aacb0a106f02022))
+* **methods:** drop the unused RH hypothesis and state the Lean scope exactly ([072d499](https://github.com/omega-pcf/01-hilbert-polya/commit/072d49947f1043d33e0cad17aa9349ab6247ddd6))
+* **results:** note the two heights where T* is closer than the smooth inverse ([cb75881](https://github.com/omega-pcf/01-hilbert-polya/commit/cb758816a5fb745cd2600f35f717bb6afa2bc19b))
+* **results:** record the script sample and tabulate the classical comparators ([18298b3](https://github.com/omega-pcf/01-hilbert-polya/commit/18298b3a11e57c0d7b61812bf27299e6d19643ec))
+* **results:** verify the declared 115-height sample and rebuild the range table ([16dd2aa](https://github.com/omega-pcf/01-hilbert-polya/commit/16dd2aaeba847676de90495942191f694d3efe58))
+* **script:** derive the banner from the sample and print the RvM comparators ([12f331b](https://github.com/omega-pcf/01-hilbert-polya/commit/12f331b264c2d13cc65de8dace19d8db4b152756))
+* **witness:** port the census span exclusion and refresh the manifest sha ([61dad49](https://github.com/omega-pcf/01-hilbert-polya/commit/61dad49ba9f5655bc105cd6d65652fc4c33ffb88))
+
 ## [2.8.0](https://github.com/omega-pcf/01-hilbert-polya/compare/v2.7.0...v2.8.0) (2026-12-10)
 
 ### Features
